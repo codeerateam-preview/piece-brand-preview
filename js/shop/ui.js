@@ -32,33 +32,33 @@
       loading: 'Loading…', total_items: 'Total', delivery_to: 'Deliver to', change: 'Change', back_to_cart: 'Back to bag'
     },
     ar: {
-      shop: 'المتجر', cart: 'الشنطة', account: 'حسابي', slogan: 'أكتر من مجرد قطعة',
-      bag: 'شنطتك', empty_bag: 'شنطتك فاضية.', empty_bag_sub: 'القطع اللي تضيفيها هتستناك هنا.',
-      keep_shopping: 'كمّلي فرجة', cart_title: 'شنطت<em>ك</em>', cart_sub: 'كل حاجة هنا محفوظة لك. مفيش أي مبلغ بيتخصم دلوقتي.',
-      item: 'قطعة', items: 'قطع', remove: 'شيل', subtotal: 'الإجمالي الفرعي', shipping: 'الشحن', discount: 'الخصم',
-      total: 'الإجمالي', checkout: 'كمّلي للدفع', coupon: 'كود خصم', apply: 'تطبيق', remove_coupon: 'شيل الكود',
-      calc_at_checkout: 'بيتحسب عند الدفع', free: 'مجاني',
-      secure: 'الدفع تحويل يدوي وإحنا اللي بنأكده. مفيش أي خصم بيحصل هنا.',
-      qty: 'الكمية', out_of_stock: 'فاضل {n} بس', sold_out: 'خلص',
+      shop: 'المتجر', cart: 'الحقيبة', account: 'حسابي', slogan: 'أكثر من مجرد قطعة',
+      bag: 'حقيبتك', empty_bag: 'حقيبتك فارغة.', empty_bag_sub: 'ستبقى القطع التي تضيفها هنا حتى تكون مستعدًا.',
+      keep_shopping: 'متابعة التصفح', cart_title: 'حقيبت<em>ك</em>', cart_sub: 'كل ما هنا محفوظ لك، ولا يُخصم أي مبلغ الآن.',
+      item: 'قطعة', items: 'قطع', remove: 'إزالة', subtotal: 'المجموع الفرعي', shipping: 'الشحن', discount: 'الخصم',
+      total: 'الإجمالي', checkout: 'متابعة الدفع', coupon: 'رمز الخصم', apply: 'تطبيق', remove_coupon: 'إزالة الرمز',
+      calc_at_checkout: 'يُحسب عند الدفع', free: 'مجانًا',
+      secure: 'الدفع تحويل يدوي نؤكده بأنفسنا، ولا يُخصم أي مبلغ من هذه الصفحة.',
+      qty: 'الكمية', out_of_stock: 'المتبقي {n} فقط', sold_out: 'نفدت الكمية',
       checkout_title: 'إتمام <em>الطلب</em>', step_account: 'الحساب', step_address: 'التوصيل', step_pay: 'الدفع', step_review: 'المراجعة',
-      signin: 'دخول', signup: 'حساب جديد', email: 'الإيميل', password: 'الباسورد', fullname: 'الاسم بالكامل', phone: 'رقم الموبايل',
-      have_account: 'عندك حساب بالفعل؟', need_account: 'أول مرة معانا؟', account_required: 'محتاجين حساب عشان تعملي أوردر، عشان قطعك وفواتيرك وحالة الطلب تفضل معاك.',
-      addr_title: 'نوصّل فين؟', governorate: 'المحافظة', city: 'المدينة / المنطقة', street: 'الشارع', building: 'العمارة، الدور، الشقة',
-      landmark: 'علامة مميزة (اختياري)', notes: 'ملاحظة على الطلب (اختياري)', save_addr: 'احفظي العنوان للمرة الجاية',
-      new_addr: 'عنوان جديد', saved_addr: 'عناوين محفوظة', pay_title: 'هتدفعي إزاي؟',
-      pay_manual: 'تحويل يدوي', pay_manual_sub: 'إنستاباي أو محفظة موبايل. بنبعتلك الرقم وأول ما التحويل يوصل بنأكد الطلب.',
-      pay_cod: 'الدفع عند الاستلام', pay_cod_sub: 'تدفعي للمندوب لما الطلب يوصل، لو متاح في منطقتك.',
-      review: 'المراجعة', place_order: 'تأكيد الطلب', placing: 'جاري تسجيل الطلب…',
-      order_note: 'بتأكيد الطلب إنتي بتتأكدي إن بيانات التوصيل اللي فوق صح.',
-      order_placed: 'تم تسجيل الطلب', order_no: 'طلب', thanks: 'شكرًا لك — قطعك محفوظة.',
-      pay_next: 'الخطوة الجاية: حوّلي الإجمالي وابعتيلنا رقم التحويل. الطلب هيفضل «بانتظار الدفع» لحد ما نأكده من لوحة التحكم.',
-      view_order: 'شوف الطلب', track_title: 'حالة <em>الطلب</em>',
-      status_pending: 'بانتظار الدفع', status_confirmed: 'مؤكد', status_packed: 'اتجهّز', status_shipped: 'تم الشحن', status_delivered: 'تم التوصيل', status_cancelled: 'ملغي',
-      account_title: 'حساب<em>ك</em>', orders: 'الطلبات', no_orders: 'مفيش طلبات لسه.', addresses: 'العناوين', signout: 'خروج',
-      cancel_order: 'إلغاء الطلب', cancel_confirm: 'تلغي الطلب ده؟', not_signed: 'سجّلي الدخول عشان تشوفي طلباتك.',
-      login_title: 'سجّلي الدخول لتكمّلي', login_sub: 'شنطتك محفوظة. سجّلي الدخول وكمّلي من حيث ما وقفتي.',
-      err_required: 'املأي الخانة دي.', err_email: 'الإيميل ده شكله مش صح.', err_generic: 'حصلت مشكلة. جربي تاني.',
-      loading: 'جاري التحميل…', total_items: 'الإجمالي', delivery_to: 'التوصيل لـ', change: 'تغيير', back_to_cart: 'رجوع للشنطة'
+      signin: 'تسجيل الدخول', signup: 'إنشاء حساب', email: 'البريد الإلكتروني', password: 'كلمة المرور', fullname: 'الاسم الكامل', phone: 'رقم الهاتف',
+      have_account: 'لديك حساب بالفعل؟', need_account: 'أول مرة معنا؟', account_required: 'يلزم حساب لإتمام الطلب، لتبقى قطعك وفواتيرك وحالة طلبك معك.',
+      addr_title: 'إلى أين نوصل الطلب؟', governorate: 'المحافظة', city: 'المدينة أو المنطقة', street: 'الشارع', building: 'المبنى والدور والشقة',
+      landmark: 'علامة مميزة (اختياري)', notes: 'ملاحظة على الطلب (اختياري)', save_addr: 'احفظ هذا العنوان في المرة القادمة',
+      new_addr: 'استخدام عنوان جديد', saved_addr: 'العناوين المحفوظة', pay_title: 'كيف تدفع؟',
+      pay_manual: 'تحويل يدوي', pay_manual_sub: 'فودافون كاش أو إنستاباي. نرسل إليك بيانات التحويل، ويبقى الطلب غير مدفوع حتى نؤكده.',
+      pay_cod: 'الدفع عند الاستلام', pay_cod_sub: 'تدفع للمندوب عند وصول الطلب، إن كان متاحًا في منطقتك.',
+      review: 'المراجعة', place_order: 'تأكيد الطلب', placing: 'جارٍ تسجيل الطلب…',
+      order_note: 'بتأكيد الطلب فإنك تقر بأن بيانات التوصيل أعلاه صحيحة.',
+      order_placed: 'تم تسجيل الطلب', order_no: 'طلب', thanks: 'شكرًا لك، قطعك محفوظة.',
+      pay_next: 'الخطوة التالية: حوّل المبلغ ثم أرسل إلينا رقم عملية التحويل. يبقى الطلب بانتظار الدفع حتى نؤكده من لوحة التحكم.',
+      view_order: 'عرض الطلب', track_title: 'حالة <em>الطلب</em>',
+      status_pending: 'بانتظار الدفع', status_confirmed: 'مؤكد', status_packed: 'تم التجهيز', status_shipped: 'تم الشحن', status_delivered: 'تم التوصيل', status_cancelled: 'ملغى',
+      account_title: 'حساب<em>ك</em>', orders: 'الطلبات', no_orders: 'لا توجد طلبات بعد.', addresses: 'العناوين', signout: 'تسجيل الخروج',
+      cancel_order: 'إلغاء الطلب', cancel_confirm: 'هل تريد إلغاء هذا الطلب؟', not_signed: 'يرجى تسجيل الدخول لعرض طلباتك.',
+      login_title: 'سجّل الدخول للمتابعة', login_sub: 'حقيبتك محفوظة. سجّل الدخول وتابع من حيث توقفت.',
+      err_required: 'يرجى تعبئة هذا الحقل.', err_email: 'البريد الإلكتروني غير صحيح.', err_generic: 'حدث خطأ، يرجى المحاولة مرة أخرى.',
+      loading: 'جارٍ التحميل…', total_items: 'الإجمالي', delivery_to: 'التوصيل إلى', change: 'تغيير', back_to_cart: 'العودة إلى الحقيبة'
     }
   };
 
@@ -96,7 +96,7 @@
     const L = lang();
     host.innerHTML =
       '<header><div class="hd">' +
-        '<a class="logo" href="../index.html#top" aria-label="Piece"><img class="logo-wordmark" src="../assets/brand/piece-wordmark.png" alt="Piece"><img class="logo-icon" src="../assets/brand/piece-icon.png" alt="Piece"></a>' +
+        '<a class="logo" dir="ltr" href="../index.html#top">Piec<i>e</i></a>' +
         '<nav class="main">' +
           '<a href="../index.html#shop"' + (active === 'shop' ? ' class="on"' : '') + '>' + esc(t('shop')) + '</a>' +
           '<a href="cart.html"' + (active === 'cart' ? ' class="on"' : '') + '>' + esc(t('cart')) + '</a>' +

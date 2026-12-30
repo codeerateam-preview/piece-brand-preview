@@ -14,27 +14,7 @@ insert into pages (slug,title_en,title_ar,intro_en,intro_ar,sections,needs_revie
 insert into pages (slug,title_en,title_ar,intro_en,intro_ar,sections,needs_review,is_published) values ('returns','Returns','الإرجاع','Three days from delivery, and only for a manufacturing defect.','ثلاثة أيام من الاستلام، ولعيب الصناعة فقط.','[{"h_en": "Three days, and one reason", "h_ar": "ثلاثة أيام، وسبب واحد", "p_en": "You have three days from the day the order reaches you. Inside those three days we exchange the piece or take it back for one reason only: a manufacturing defect. That means a fault in the making, not a change of mind.", "p_ar": "لديك ثلاثة أيام من يوم وصول الطلب إليك. وداخل هذه الأيام الثلاثة نستبدل القطعة أو نستعيدها لسبب واحد فقط: عيب صناعة. أي خلل في الصنعة، وليس تغييرًا للرأي."}, {"h_en": "What we do not accept", "h_ar": "ما لا نقبله", "p_en": "We do not accept returns or exchanges for anything else: not for a change of mind, not for a different size or colour chosen after the order, and not as a favour.", "p_ar": "لا نقبل الإرجاع أو الاستبدال لأي سبب آخر: لا لتغيير الرأي، ولا لمقاس أو لون مختلف اختير بعد الطلب، ولا على سبيل المجاملة."}, {"h_en": "How to start", "h_ar": "كيف تبدأ", "p_en": "Write to us through the contact page within the three days, with your order number and a photo of the defect. We answer with what happens next.", "p_ar": "راسلنا من صفحة التواصل داخل الأيام الثلاثة، ومعك رقم الطلب وصورة للعيب. ونرد عليك بما يحدث بعد ذلك.", "cta": true}]',false,true) on conflict (slug) do update set title_en=excluded.title_en,title_ar=excluded.title_ar,intro_en=excluded.intro_en,intro_ar=excluded.intro_ar,sections=excluded.sections,needs_review=excluded.needs_review,updated_at=now();
 insert into pages (slug,title_en,title_ar,intro_en,intro_ar,sections,needs_review,is_published) values ('contact','Contact','تواصل','One hub carries every way to reach us.','مكان واحد يحمل كل طرق الوصول إلينا.','[{"h_en": "Every way to reach us", "h_ar": "كل طرق التواصل", "p_en": "All our links are in one hub: WhatsApp, Instagram, and the rest. Open it and pick the one you prefer.", "p_ar": "كل روابطنا في مكان واحد: واتساب، وإنستغرام، وغيرهما. افتح الرابط واختر ما يريحك.", "hub": true}, {"h_en": "Orders and payment", "h_ar": "الطلبات والدفع", "p_en": "Payment details are on the checkout page, with your order total. For anything about an existing order, send the order number with your message.", "p_ar": "تفاصيل الدفع في صفحة إتمام الطلب، مع إجمالي طلبك. ولأي أمر يخصّ طلبًا قائمًا، أرسل رقم الطلب مع رسالتك."}]',false,true) on conflict (slug) do update set title_en=excluded.title_en,title_ar=excluded.title_ar,intro_en=excluded.intro_en,intro_ar=excluded.intro_ar,sections=excluded.sections,needs_review=excluded.needs_review,updated_at=now();
 
--- shipping zones: the shape the admin screen edits
-create table if not exists shipping_zones (
-  id           uuid primary key default gen_random_uuid(),
-  name_ar      text not null,
-  name_en      text not null,
-  cost_egp     numeric(10,2) not null default 0,
-  governorates text[] not null default '{}',
-  is_active    boolean not null default true,
-  sort_order   int not null default 0,
-  updated_at   timestamptz not null default now()
-);
-alter table shipping_zones enable row level security;
-drop policy if exists "public reads shipping zones" on shipping_zones;
-create policy "public reads shipping zones" on shipping_zones for select using (true);
-drop policy if exists "admin writes shipping zones" on shipping_zones;
-create policy "admin writes shipping zones" on shipping_zones for all using (is_admin()) with check (is_admin());
-delete from shipping_zones where name_en in ('Cairo & Giza','Alexandria & Delta','Upper Egypt & Remote');
-insert into shipping_zones (name_ar,name_en,cost_egp,governorates,sort_order) values
- ('القاهرة والجيزة','Cairo & Giza',65,array['القاهرة','الجيزة'],0),
- ('الإسكندرية والدلتا','Alexandria & Delta',85,array['الإسكندرية','البحيرة','كفر الشيخ','الدقهلية','الغربية','المنوفية','الشرقية','دمياط','بورسعيد','الإسماعيلية','السويس'],10),
- ('الصعيد والمحافظات البعيدة','Upper Egypt & Remote',105,array['بني سويف','الفيوم','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح','شمال سيناء','جنوب سيناء'],20);
+-- shipping zones live in supabase/shipping_zones.sql (the cart agent owns that table).
 
 insert into site_settings (key,value) values ('payment_vodafone_number','"01070245860"'::jsonb) on conflict (key) do update set value=excluded.value, updated_at=now();
 insert into site_settings (key,value) values ('payment_instapay_number','"01070245860"'::jsonb) on conflict (key) do update set value=excluded.value, updated_at=now();
@@ -43,4 +23,4 @@ insert into site_settings (key,value) values ('payment_instapay_link','"https://
 insert into site_settings (key,value) values ('contact_link_hub','"https://qrlynx.link/@piece?via_qr=yPB8ZHqT"'::jsonb) on conflict (key) do update set value=excluded.value, updated_at=now();
 insert into site_settings (key,value) values ('shipping_fee','65'::jsonb) on conflict (key) do update set value=excluded.value, updated_at=now();
 
-select (select count(*) from pages) as pages, (select count(*) from shipping_zones) as zones, (select count(*) from site_settings) as settings;
+select (select count(*) from pages) as pages, (select count(*) from site_settings) as settings;

@@ -49,7 +49,6 @@ declare
   v_disc numeric(10,2) := 0;
   v_ship numeric(10,2) := 0;
   v_total numeric(10,2) := 0;
-  v_free_over numeric(10,2);
   v_item jsonb;
   v_qty int;
   v_price numeric(10,2);
@@ -132,21 +131,15 @@ begin
     end if;
   end if;
 
-  -- 3. shipping from site settings (a plain number or {"amount": n})
-  select case jsonb_typeof(value)
-           when 'number' then (value)::text::numeric
-           when 'object' then coalesce((value->>'amount')::numeric, (value->>'value')::numeric)
-           else null end
-    into v_ship from site_settings where key = 'shipping_fee';
-  v_ship := coalesce(v_ship, 0);
-
-  select case jsonb_typeof(value)
-           when 'number' then (value)::text::numeric
-           when 'object' then coalesce((value->>'amount')::numeric, (value->>'value')::numeric)
-           else null end
-    into v_free_over from site_settings where key = 'free_shipping_over';
-  if v_free_over is not null and v_free_over > 0 and v_sub >= v_free_over then
-    v_ship := 0;
+  -- 3. shipping comes from the zone that covers this governorate, and nowhere else.
+  -- No zone means we cannot quote a price, so the order is refused rather than shipped free.
+  select z.cost_egp into v_ship
+    from shipping_zones z
+   where z.is_active
+     and (p_address->>'governorate') = any(z.governorates)
+   limit 1;
+  if v_ship is null then
+    raise exception 'shipping is not available in % yet', coalesce(nullif(btrim(p_address->>'governorate'), ''), 'this governorate');
   end if;
 
   v_total := greatest(v_sub - v_disc + v_ship, 0);

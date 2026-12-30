@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css?v=20261230b">
-<link rel="stylesheet" href="../css/shop.css?v=20261230b">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/shop.css">
 </head>
 <body class="shop">
 <div id="siteHeader"></div>
@@ -29,14 +29,15 @@
 </main>
 <div id="siteFooter"></div>
 
-<script src="../js/config.js?v=20261230b"></script>
-<script src="../js/shop/sb.js?v=20261230b"></script>
-<script src="../js/shop/cart.js?v=20261230b"></script>
-<script src="../js/shop/ui.js?v=20261230b"></script>
+<script src="../js/config.js"></script>
+<script src="../js/shop/sb.js"></script>
+<script src="../js/shop/cart.js"></script>
+<script src="../js/shop/ui.js"></script>
 <script>
 (function () {
   const DB = window.PieceDB, U = window.PieceUI, t = U.t, $ = id => document.getElementById(id);
   U.applyDir(); U.mountHeader('account'); U.mountFooter();
+  let settings = {};
   const qs = new URLSearchParams(location.search);
   const id = qs.get('id'), no = qs.get('no'), isNew = qs.get('new') === '1';
   const ST = { pending: 'status_pending', confirmed: 'status_confirmed', packed: 'status_packed', shipped: 'status_shipped', delivered: 'status_delivered', cancelled: 'status_cancelled' };
@@ -52,17 +53,48 @@
   }
   chrome();
 
+  function settingText(k) {
+    const v = settings[k];
+    if (v == null) return '';
+    if (typeof v === 'object') return String(v.value != null ? v.value : (v.text != null ? v.text : (v.url || '')));
+    return String(v);
+  }
+  function payBlock(method) {
+    const ar = U.lang() === 'ar';
+    const rows = [];
+    if (method === 'vodafone_cash') {
+      const n = settingText('payment_vodafone_number');
+      if (n) rows.push([ar ? 'رقم المحفظة' : 'Wallet number', n]);
+    } else if (method === 'instapay') {
+      const n = settingText('payment_instapay_number');
+      const a = settingText('payment_instapay_address');
+      const l = settingText('payment_instapay_link');
+      if (n) rows.push([ar ? 'رقم إنستاباي' : 'InstaPay number', n]);
+      if (a) rows.push([ar ? 'عنوان إنستاباي' : 'InstaPay address', a]);
+      if (l) rows.push([ar ? 'رابط الدفع' : 'Payment link', l, true]);
+    }
+    if (!rows.length) return '<div class="fine">' + (ar ? 'سنرسل إليك بيانات التحويل عند تأكيد الطلب.' : 'We send the transfer details when the order is confirmed.') + '</div>';
+    return '<div class="pay-det" style="margin-top:12px">' + rows.map(r =>
+      '<div class="pay-row"><span>' + U.esc(r[0]) + '</span>' +
+      (r[2] ? '<a href="' + U.esc(r[1]) + '" target="_blank" rel="noopener">' + U.esc(r[1]) + '</a>' : '<b dir="ltr">' + U.esc(r[1]) + '</b>') +
+      '</div>').join('') + '</div>';
+  }
+
   function alertBox(kind, msg) { $('alert').innerHTML = '<div class="notice ' + kind + '">' + U.esc(msg) + '</div>'; }
 
   function track(status) {
     const ar = U.lang() === 'ar';
+    if (status === 'cancelled') {
+      return '<div class="t done"><span class="dot"></span><div><b>' + U.esc(ar ? 'تم تسجيل الطلب' : 'Order placed') + '</b><span>' + U.esc(ar ? 'بانتظار التحويل' : 'Waiting for your transfer') + '</span></div></div>' +
+        '<div class="t cancel"><span class="dot"></span><div><b>' + U.esc(ar ? 'تم إلغاء الطلب' : 'Order cancelled') + '</b><span>' + U.esc(ar ? 'أُلغي الطلب ولن يُرسل شيء' : 'Cancelled — nothing will be sent') + '</span></div></div>';
+    }
     const cur = ORDER.indexOf(status);
     const labels = ar ? {
-      pending: ['اتسجل الطلب', 'بنستنى التحويل'],
-      confirmed: ['اتأكد الدفع', 'هنبدأ نجهز قطعك'],
-      packed: ['اتجهّز', 'متغلف وجاهز'],
-      shipped: ['تم الشحن', 'مع المندوب'],
-      delivered: ['تم التوصيل', 'وصل لباب البيت']
+      pending: ['تم تسجيل الطلب', 'بانتظار التحويل'],
+      confirmed: ['تم تأكيد الدفع', 'نبدأ بتجهيز قطعك'],
+      packed: ['تم التجهيز', 'مغلّف وجاهز'],
+      shipped: ['تم الشحن', 'مع مندوب التوصيل'],
+      delivered: ['تم التوصيل', 'وصل إلى باب المنزل']
     } : {
       pending: ['Order placed', 'Waiting for your transfer'],
       confirmed: ['Payment confirmed', 'We start on your pieces'],
@@ -78,14 +110,15 @@
   }
 
   async function boot() {
-    if (!DB.configured) { alertBox('bad', U.lang() === 'ar' ? 'المتجر مش متوصل بقاعدة البيانات.' : 'The store database is not connected.'); return; }
-    if (!id && !no) { alertBox('bad', U.lang() === 'ar' ? 'مفيش رقم طلب.' : 'No order in the link.'); return; }
+    if (!DB.configured) { alertBox('bad', U.lang() === 'ar' ? 'المتجر غير متصل بقاعدة البيانات.' : 'The store database is not connected.'); return; }
+    if (!id && !no) { alertBox('bad', U.lang() === 'ar' ? 'لا يوجد رقم طلب في الرابط.' : 'No order in the link.'); return; }
+    try { settings = await DB.settings(); } catch (e) { settings = {}; }
     let o = null;
     try { o = id ? await DB.order(id) : await DB.orderByNumber(no); }
     catch (e) { alertBox('bad', e.message); return; }
     if (!o) {
-      $('body').innerHTML = '<div class="empty"><h2>' + (U.lang() === 'ar' ? 'مش لاقيين الطلب' : 'Order not found') + '</h2><p>' +
-        (U.lang() === 'ar' ? 'الطلب ده مش على حسابك أو الرابط مش صح.' : 'This order is not on your account, or the link is wrong.') + '</p>' +
+      $('body').innerHTML = '<div class="empty"><h2>' + (U.lang() === 'ar' ? 'لم نجد هذا الطلب' : 'Order not found') + '</h2><p>' +
+        (U.lang() === 'ar' ? 'هذا الطلب ليس على حسابك أو أن الرابط غير صحيح.' : 'This order is not on your account, or the link is wrong.') + '</p>' +
         '<a class="btn btn-blue" href="account.html">' + t('account') + '</a></div>';
       return;
     }
@@ -100,7 +133,7 @@
       '<div class="cart-grid"><div>' +
         '<div class="card">' +
           '<div class="card-h"><h2>' + U.esc(o.order_number || '') + '</h2><span class="pill ' + st + '">' + t(ST[st] || 'status_pending') + '</span></div>' +
-          '<div class="track' + (st === 'cancelled' ? ' cancelled' : '') + '">' + track(st) + '</div>' +
+          '<div class="track">' + track(st) + '</div>' +
         '</div>' +
         '<div class="card">' +
           '<div class="card-h"><h2>' + (U.lang() === 'ar' ? 'القطع' : 'Pieces') + '</h2><span class="mono">' + items.length + '</span></div>' +
@@ -123,6 +156,7 @@
           '<div class="mono-sm">' + (U.lang() === 'ar' ? 'طريقة الدفع' : 'Payment') + '</div>' +
           '<div style="font-size:14px;margin-top:6px">' + U.esc(PAY[pay] ? (U.lang() === 'ar' ? PAY[pay][1] : PAY[pay][0]) : pay) + '</div>' +
           (o.payment_reference ? '<div class="mono-sm" style="margin-top:10px">' + (U.lang() === 'ar' ? 'رقم التحويل' : 'Reference') + '</div><div style="font-size:14px">' + U.esc(o.payment_reference) + '</div>' : '') +
+          (st === 'pending' && (o.payment_status || 'unpaid') !== 'paid' ? payBlock(pay) : '') +
           (st === 'pending' ? '<div class="fine">' + t('pay_next') + '</div>' : '') +
           (st === 'pending' || st === 'confirmed' ? '<button class="btn btn-line" id="cancelBtn" style="width:100%;justify-content:center;margin-top:14px">' + t('cancel_order') + '</button>' : '') +
         '</div>' +

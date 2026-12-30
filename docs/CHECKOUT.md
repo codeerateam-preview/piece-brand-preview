@@ -41,3 +41,14 @@ Verified on a local Postgres with `schema.sql` + `seed.sql` + `checkout.sql` loa
 Stock semantics, decided here and worth keeping: `stock_qty` null means the count has not been set for that piece yet, so it is sellable and nothing is decremented; `stock_qty` 0 means sold out and the order is refused. Every seeded product is currently null, so a stricter rule would block the whole catalogue.
 
 Not yet exercised: placing an order on the live project itself.
+
+## Shipping zones and payment details (Dec 30, after her answers)
+
+- `supabase/shipping_zones.sql` creates `shipping_zones` (name_ar, name_en, cost_egp, governorates text[], is_active, sort_order), its RLS (public reads active rows, admin writes) and the three zones: Cairo & Giza 65, Alexandria & Delta 85, Upper Egypt & Remote 105.
+- The checkout lists governorates with the **Arabic governorate name as the option value**, because that is exactly what `governorates` stores, so the match is exact. English customers see the English name; the stored order keeps the Arabic spelling.
+- The summary shows the zone cost and the zone name before the customer commits. If no active zone covers the chosen governorate, the order button is disabled and the page says shipping is not available there yet; `place_order` refuses the same case server-side.
+- `place_order` reads the fee from `shipping_zones` by governorate and writes it to `orders.shipping_fee`, so a later price change never rewrites an old order.
+- **Deploy order matters:** run `shipping_zones.sql` before the new `checkout.sql`. Without the table every order is refused, which is intended but would look like an outage.
+- Payment methods are Vodafone Cash and InstaPay only (cash on delivery only if `site_settings.cod_enabled` is true). The numbers, the InstaPay address and the InstaPay link come from `site_settings`: `payment_vodafone_number`, `payment_instapay_number`, `payment_instapay_address`, `payment_instapay_link`. Nothing is hardcoded; when a row is missing the page says the details are sent on confirmation instead of showing a blank.
+- The order stays `unpaid` until an admin confirms it. The customer cannot change `payment_status`, and no code path sets it from the browser.
+- All Arabic on these pages is Standard Arabic.

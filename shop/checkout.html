@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css?v=20261230b">
-<link rel="stylesheet" href="../css/shop.css?v=20261230b">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/shop.css">
 </head>
 <body class="shop">
 <div id="siteHeader"></div>
@@ -87,6 +87,7 @@
       </div>
 
       <aside>
+        <div id="shipHint" class="notice bad" hidden style="margin-bottom:12px"></div>
         <div class="summary">
           <h2 id="sumTitle">Summary</h2>
           <div class="sum-row"><span id="sumSubL">Subtotal</span><b id="sumSub">EGP 0</b></div>
@@ -102,23 +103,33 @@
 </main>
 <div id="siteFooter"></div>
 
-<script src="../js/config.js?v=20261230b"></script>
-<script src="../js/shop/sb.js?v=20261230b"></script>
-<script src="../js/shop/cart.js?v=20261230b"></script>
-<script src="../js/shop/ui.js?v=20261230b"></script>
+<script src="../js/config.js"></script>
+<script src="../js/shop/sb.js"></script>
+<script src="../js/shop/cart.js"></script>
+<script src="../js/shop/ui.js"></script>
 <script>
 (function () {
   const C = window.PieceCart, DB = window.PieceDB, U = window.PieceUI, t = U.t;
   const $ = id => document.getElementById(id);
   U.applyDir(); U.mountHeader('cart'); U.mountFooter();
 
-  const GOVS = ['Cairo','Giza','Alexandria','Qalyubia','Port Said','Suez','Dakahlia','Sharqia','Gharbia','Monufia','Beheira','Kafr El Sheikh','Damietta','Ismailia','Faiyum','Beni Suef','Minya','Asyut','Sohag','Qena','Luxor','Aswan','Red Sea','New Valley','Matrouh','North Sinai','South Sinai'];
-  const GOVS_AR = {'Cairo':'القاهرة','Giza':'الجيزة','Alexandria':'الإسكندرية','Qalyubia':'القليوبية','Port Said':'بورسعيد','Suez':'السويس','Dakahlia':'الدقهلية','Sharqia':'الشرقية','Gharbia':'الغربية','Monufia':'المنوفية','Beheira':'البحيرة','Kafr El Sheikh':'كفر الشيخ','Damietta':'دمياط','Ismailia':'الإسماعيلية','Faiyum':'الفيوم','Beni Suef':'بني سويف','Minya':'المنيا','Asyut':'أسيوط','Sohag':'سوهاج','Qena':'قنا','Luxor':'الأقصر','Aswan':'أسوان','Red Sea':'البحر الأحمر','New Valley':'الوادي الجديد','Matrouh':'مطروح','North Sinai':'شمال سيناء','South Sinai':'جنوب سيناء'};
+  // value is the Arabic governorate name: that is what shipping_zones.governorates stores,
+  // so a zone lookup is an exact match and the order keeps one canonical spelling.
+  const GOVS = [
+    ['القاهرة','Cairo'],['الجيزة','Giza'],['الإسكندرية','Alexandria'],['القليوبية','Qalyubia'],
+    ['بورسعيد','Port Said'],['السويس','Suez'],['الدقهلية','Dakahlia'],['الشرقية','Sharqia'],
+    ['الغربية','Gharbia'],['المنوفية','Monufia'],['البحيرة','Beheira'],['كفر الشيخ','Kafr El Sheikh'],
+    ['دمياط','Damietta'],['الإسماعيلية','Ismailia'],['الفيوم','Faiyum'],['بني سويف','Beni Suef'],
+    ['المنيا','Minya'],['أسيوط','Asyut'],['سوهاج','Sohag'],['قنا','Qena'],['الأقصر','Luxor'],
+    ['أسوان','Aswan'],['البحر الأحمر','Red Sea'],['الوادي الجديد','New Valley'],['مطروح','Matrouh'],
+    ['شمال سيناء','North Sinai'],['جنوب سيناء','South Sinai']
+  ];
 
   let items = C.read();
   let discount = C.coupon();
   let user = DB.currentUser();
   let settings = {};
+  let zones = [];
   let addresses = [];
   let chosenAddressId = null;
   let profileName = '';
@@ -159,7 +170,8 @@
     set('sumTotL', t('total'));
     set('placeOrder', t('place_order'));
     set('orderNoteTxt', t('order_note'));
-    $('aGov').innerHTML = '<option value="">—</option>' + GOVS.map(g => '<option value="' + g + '">' + (ar ? (GOVS_AR[g] || g) : g) + '</option>').join('');
+    $('aGov').innerHTML = '<option value="">—</option>' +
+      GOVS.map(g => '<option value="' + U.esc(g[0]) + '">' + U.esc(ar ? g[0] : g[1]) + '</option>').join('');
   }
 
   function steps() {
@@ -204,7 +216,7 @@
         const r = await DB.signUp(email, pass, $('inName').value.trim());
         if (!r.access_token) {
           alertBox('ok', U.lang() === 'ar'
-            ? 'بعتنالك إيميل تأكيد. افتحيه وبعدها سجّلي الدخول.'
+            ? 'أرسلنا إليك رسالة تأكيد. افتحها ثم سجّل الدخول.'
             : 'We sent you a confirmation email. Open it, then sign in.');
           authMode = 'in'; paintAuthTabs(); btn.disabled = false; btn.textContent = t('signin');
           return;
@@ -224,10 +236,10 @@
 
   function friendly(m) {
     const map = {
-      'Invalid login credentials': U.lang() === 'ar' ? 'الإيميل أو الباسورد غلط.' : 'Wrong email or password.',
-      'User already registered': U.lang() === 'ar' ? 'الإيميل ده مسجل بالفعل. سجّلي الدخول.' : 'That email is already registered. Sign in instead.',
-      'Email not confirmed': U.lang() === 'ar' ? 'لازم تأكدي الإيميل الأول.' : 'Confirm your email first.',
-      not_configured: U.lang() === 'ar' ? 'المتجر مش متوصل بقاعدة البيانات.' : 'The store database is not connected.'
+      'Invalid login credentials': U.lang() === 'ar' ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' : 'Wrong email or password.',
+      'User already registered': U.lang() === 'ar' ? 'هذا البريد مسجل بالفعل، يرجى تسجيل الدخول.' : 'That email is already registered. Sign in instead.',
+      'Email not confirmed': U.lang() === 'ar' ? 'يرجى تأكيد بريدك الإلكتروني أولًا.' : 'Confirm your email first.',
+      not_configured: U.lang() === 'ar' ? 'المتجر غير متصل بقاعدة البيانات.' : 'The store database is not connected.'
     };
     return map[m] || m || t('err_generic');
   }
@@ -264,7 +276,7 @@
         '<label class="addr ' + (chosenAddressId === a.id ? 'on' : '') + '" data-id="' + a.id + '">' +
           '<input type="radio" name="addr" value="' + a.id + '"' + (chosenAddressId === a.id ? ' checked' : '') + '>' +
           '<span class="t"><b>' + U.esc(profileName || '') + ' · ' + U.esc(a.phone || '') + '</b>' +
-          '<span>' + U.esc([a.line1, a.line2, a.city, a.governorate].filter(Boolean).join(', ')) + '</span></span>' +
+          '<span dir="auto">' + U.esc((U.lang() === 'ar' ? [a.governorate, a.city, a.line1, a.line2] : [a.line1, a.line2, a.city, a.governorate]).filter(Boolean).join(', ')) + '</span></span>' +
         '</label>').join('') +
       '<div style="margin:6px 0 18px"><button type="button" class="link-btn" id="newAddrBtn">' + t('new_addr') + '</button></div>';
     host.querySelectorAll('.addr').forEach(el => {
@@ -290,6 +302,7 @@
   ['aName','aPhone','aGov','aCity','aStreet','aBld','aLand'].forEach(id => {
     const el = $(id); if (el) el.addEventListener('input', () => { renderReview(); steps(); });
   });
+  $('aGov').addEventListener('change', () => { renderReview(); steps(); });
 
   function addressFromForm() {
     return {
@@ -304,51 +317,101 @@
   function addressOk(a) { return !!(a.full_name && a.phone && a.governorate && a.city && a.line1); }
 
   /* ---------- payment ---------- */
+  function settingText(k) {
+    const v = settings[k];
+    if (v == null) return '';
+    if (typeof v === 'object') return String(v.value != null ? v.value : (v.text != null ? v.text : (v.url || '')));
+    return String(v);
+  }
+  function payDetails() {
+    return {
+      vodafone: settingText('payment_vodafone_number'),
+      instapay: settingText('payment_instapay_number'),
+      instapayAddress: settingText('payment_instapay_address'),
+      instapayLink: settingText('payment_instapay_link')
+    };
+  }
+
   function renderPay() {
     const ar = U.lang() === 'ar';
-    const cod = String(settings.cod_enabled || settings.cash_on_delivery || '').toLowerCase() === 'true';
+    const d = payDetails();
+    const cod = String(settings.cod_enabled || '').toLowerCase() === 'true';
     const opts = [
-      { id: 'instapay', b: ar ? 'إنستاباي' : 'InstaPay', s: ar ? 'تحويل إنستاباي على رقمنا، وإحنا بنأكد الطلب أول ما يوصل.' : 'An InstaPay transfer to our account. We confirm the order when it lands.' },
-      { id: 'vodafone_cash', b: ar ? 'فودافون كاش' : 'Vodafone Cash', s: ar ? 'تحويل على محفظة فودافون كاش بتاعتنا.' : 'A transfer to our Vodafone Cash wallet.' },
-      { id: 'we_pay', b: ar ? 'WE Pay' : 'WE Pay', s: ar ? 'تحويل على محفظة WE Pay.' : 'A transfer to our WE Pay wallet.' },
-      { id: 'orange_cash', b: ar ? 'أورنج كاش' : 'Orange Cash', s: ar ? 'تحويل على محفظة أورنج كاش.' : 'A transfer to our Orange Cash wallet.' }
+      {
+        id: 'instapay', b: ar ? 'إنستاباي' : 'InstaPay',
+        s: ar ? 'تحويل إنستاباي. يبقى الطلب غير مدفوع حتى نؤكده بأنفسنا.' : 'An InstaPay transfer. The order stays unpaid until we confirm it ourselves.',
+        rows: [
+          d.instapay ? [ar ? 'رقم إنستاباي' : 'InstaPay number', d.instapay] : null,
+          d.instapayAddress ? [ar ? 'عنوان إنستاباي' : 'InstaPay address', d.instapayAddress] : null,
+          d.instapayLink ? [ar ? 'رابط الدفع' : 'Payment link', d.instapayLink, true] : null
+        ].filter(Boolean)
+      },
+      {
+        id: 'vodafone_cash', b: ar ? 'فودافون كاش' : 'Vodafone Cash',
+        s: ar ? 'تحويل على محفظة فودافون كاش. يبقى الطلب غير مدفوع حتى نؤكده بأنفسنا.' : 'A transfer to our Vodafone Cash wallet. The order stays unpaid until we confirm it ourselves.',
+        rows: [d.vodafone ? [ar ? 'رقم المحفظة' : 'Wallet number', d.vodafone] : null].filter(Boolean)
+      }
     ];
-    if (cod) opts.push({ id: 'cash_on_delivery', b: t('pay_cod'), s: t('pay_cod_sub') });
+    if (cod) opts.push({ id: 'cash_on_delivery', b: t('pay_cod'), s: t('pay_cod_sub'), rows: [] });
     if (!opts.find(o => o.id === payMethod)) payMethod = opts[0].id;
-    $('payOpts').innerHTML = opts.map(o =>
-      '<label class="pay ' + (payMethod === o.id ? 'on' : '') + '" data-id="' + o.id + '">' +
-        '<input type="radio" name="pay" value="' + o.id + '"' + (payMethod === o.id ? ' checked' : '') + '>' +
-        '<span><b>' + U.esc(o.b) + '</b><span>' + U.esc(o.s) + '</span></span>' +
-      '</label>').join('');
+
+    $('payOpts').innerHTML = opts.map(o => {
+      const on = payMethod === o.id;
+      const rows = (on && o.rows.length) ? '<div class="pay-det">' + o.rows.map(r =>
+        '<div class="pay-row"><span>' + U.esc(r[0]) + '</span>' +
+        (r[2] ? '<a href="' + U.esc(r[1]) + '" target="_blank" rel="noopener">' + U.esc(r[1]) + '</a>' : '<b dir="ltr">' + U.esc(r[1]) + '</b>') +
+        '</div>').join('') + '</div>' : '';
+      const missing = on && !o.rows.length && o.id !== 'cash_on_delivery'
+        ? '<div class="pay-det"><div class="pay-row"><span>' + (ar ? 'بيانات التحويل' : 'Transfer details') + '</span><b>' + (ar ? 'تُرسل إليك عند تأكيد الطلب' : 'Sent to you when the order is confirmed') + '</b></div></div>'
+        : '';
+      return '<label class="pay ' + (on ? 'on' : '') + '" data-id="' + o.id + '">' +
+        '<input type="radio" name="pay" value="' + o.id + '"' + (on ? ' checked' : '') + '>' +
+        '<span style="flex:1"><b>' + U.esc(o.b) + '</b><span>' + U.esc(o.s) + '</span>' + rows + missing + '</span>' +
+      '</label>';
+    }).join('');
+
     $('payOpts').querySelectorAll('.pay').forEach(el => {
       el.onclick = () => {
         payMethod = el.dataset.id;
-        $('payOpts').querySelectorAll('.pay').forEach(x => x.classList.toggle('on', x.dataset.id === payMethod));
-        el.querySelector('input').checked = true;
+        renderPay();
         steps();
       };
     });
   }
 
   /* ---------- totals + review ---------- */
-  function shipFee() {
-    if (shippingFee != null) return Number(shippingFee);
-    const f = Number(settings.shipping_fee);
-    return isFinite(f) ? f : 0;
+  function zoneFor(gov) {
+    if (!gov) return null;
+    return zones.find(z => Array.isArray(z.governorates) && z.governorates.indexOf(gov) !== -1) || null;
   }
+  function chosenGov() {
+    if (chosenAddressId) {
+      const a = addresses.find(x => x.id === chosenAddressId);
+      if (a && a.governorate) return a.governorate;
+    }
+    return $('aGov').value || '';
+  }
+  function shipFee() {
+    const z = zoneFor(chosenGov());
+    return z ? Number(z.cost_egp) || 0 : null;
+  }
+
   function paintTotals() {
+    const ar = U.lang() === 'ar';
     const sub = C.subtotal(items);
     const disc = discount ? Number(discount.amount || 0) : 0;
+    const gov = chosenGov();
+    const zone = zoneFor(gov);
     const fee = shipFee();
-    const freeOver = Number(settings.free_shipping_over);
-    const free = isFinite(freeOver) && freeOver > 0 && sub >= freeOver;
     $('sumSub').textContent = U.money(sub);
     if (disc > 0) { $('discRow').hidden = false; $('sumDisc').textContent = '− ' + U.money(disc); } else $('discRow').hidden = true;
-    $('sumShip').textContent = !settings.shipping_fee && shippingFee == null
-      ? (U.lang() === 'ar' ? 'بيتأكد مننا' : 'Confirmed by us')
-      : (free ? t('free') : U.money(fee));
-    $('sumTot').textContent = U.money(Math.max(0, sub - disc + (free ? 0 : fee)));
-    return { sub, disc, fee: free ? 0 : fee, total: Math.max(0, sub - disc + (free ? 0 : fee)) };
+    const shipEl = $('sumShip');
+    if (!gov) shipEl.textContent = ar ? 'اختر المحافظة' : 'Pick a governorate';
+    else if (zone) shipEl.innerHTML = U.money(fee) + '<div class="zone-name">' + U.esc(ar ? zone.name_ar : zone.name_en) + '</div>';
+    else shipEl.textContent = ar ? 'غير متاح هنا بعد' : 'Not available here yet';
+    const total = Math.max(0, sub - disc + (fee || 0));
+    $('sumTot').textContent = U.money(total);
+    return { sub, disc, fee, total, zone, gov };
   }
 
   function renderReview() {
@@ -357,18 +420,36 @@
     } else {
       $('reviewItems').innerHTML = items.map(it => {
         const name = U.lang() === 'ar' && it.name_ar ? it.name_ar : it.name;
-        return '<div class="oi">' + (it.img ? '<img src="' + U.esc(DB.imgUrl(it.img) || it.img) + '" alt="">' : '') +
-          '<div><div>' + U.esc(name) + '</div><div class="q">' + (it.size ? U.esc(it.size) + ' · ' : '') + '× ' + it.qty + '</div></div>' +
+        const size = (U.lang() === 'ar' && /^one size$/i.test(it.size || '')) ? 'مقاس واحد' : it.size;
+        return '<div class="oi">' + (it.img ? '<img src="' + U.esc(it.img) + '" alt="">' : '') +
+          '<div><div>' + U.esc(name) + '</div><div class="q">' + (size ? U.esc(size) + ' · ' : '') + '× ' + it.qty + '</div></div>' +
           '<div class="p">' + U.money(it.price * it.qty) + '</div></div>';
       }).join('');
     }
     const a = chosenAddressId ? addresses.find(x => x.id === chosenAddressId) : addressFromForm();
-    $('reviewAddr').innerHTML = a && (a.line1 || a.city) ?
+    const ar = U.lang() === 'ar';
+    const addrParts = a ? (ar
+      ? [a.governorate, a.city, a.line1, a.line2]
+      : [a.line1, a.line2, a.city, a.governorate]).filter(Boolean) : [];
+    $('reviewAddr').setAttribute('dir', 'auto');
+    $('reviewAddr').innerHTML = addrParts.length ?
       '<b style="color:var(--ink);font-weight:500">' + t('delivery_to') + '</b><br>' +
-      U.esc([a.full_name || profileName, a.phone, a.line1, a.line2, a.city, a.governorate].filter(Boolean).join(' · ')) : '';
+      U.esc([a.full_name || profileName, a.phone].filter(Boolean).join(' · ')) +
+      '<br><span dir="auto">' + U.esc(addrParts.join(' · ')) + '</span>' : '';
     const T2 = paintTotals();
-    const ready = !!user && !!items.length && (chosenAddressId || addressOk(addressFromForm())) && !placing;
+    const hasAddr = !!(chosenAddressId || addressOk(addressFromForm()));
+    const ready = !!user && !!items.length && hasAddr && !!T2.zone && !placing;
     $('placeOrder').disabled = !ready;
+    const hint = $('shipHint');
+    if (hint) {
+      if (items.length && hasAddr && !T2.zone) {
+        hint.hidden = false;
+        hint.className = 'notice bad';
+        hint.textContent = U.lang() === 'ar'
+          ? 'الشحن غير متاح في هذه المحافظة بعد، فلم نُفعّل تأكيد الطلب. جرّب محافظة أخرى أو تواصل معنا.'
+          : 'Shipping is not available in this governorate yet, so the order cannot be placed. Try another governorate or contact us.';
+      } else hint.hidden = true;
+    }
     return T2;
   }
 
@@ -381,6 +462,12 @@
 
     const addr = chosenAddressId ? addresses.find(a => a.id === chosenAddressId) : addressFromForm();
     if (!addr || (!addr.line1 && !chosenAddressId)) { alertBox('bad', t('err_required')); return; }
+    if (!zoneFor(addr.governorate)) {
+      alertBox('bad', U.lang() === 'ar'
+        ? 'الشحن غير متاح في هذه المحافظة بعد.'
+        : 'Shipping is not available in this governorate yet.');
+      return;
+    }
 
     placing = true;
     const btn = $('placeOrder'); btn.disabled = true; btn.textContent = t('placing');
@@ -414,7 +501,7 @@
         p_note: $('orderNote').value.trim() || null
       };
       const res = await DB.placeOrder(payload);
-      if (!res || !res.order_id) throw new Error(U.lang() === 'ar' ? 'الطلب ماتسجلش.' : 'The order was not created.');
+      if (!res || !res.order_id) throw new Error(U.lang() === 'ar' ? 'لم يتم تسجيل الطلب.' : 'The order was not created.');
       C.clear(); C.setCoupon(null); C.setShipQuote(null);
       location.href = 'order.html?id=' + encodeURIComponent(res.order_id) + '&new=1';
     } catch (e) {
@@ -429,7 +516,7 @@
     paintChrome(); paintAuthTabs();
     if (!DB.configured) {
       alertBox('bad', U.lang() === 'ar'
-        ? 'الصفحة مش متوصلة بقاعدة بيانات المتجر بعد، فمش ممكن تسجيل طلب حقيقي من هنا دلوقتي.'
+        ? 'هذه الصفحة غير متصلة بقاعدة بيانات المتجر بعد، لذا لا يمكن تسجيل طلب حقيقي من هنا الآن.'
         : 'This page is not connected to the store database yet, so a real order cannot be placed from here right now.');
     }
     if (!items.length) {
@@ -438,6 +525,7 @@
     }
     if (DB.configured) {
       try { settings = await DB.settings(); } catch (e) { settings = {}; }
+      try { zones = await DB.shippingZones(); } catch (e) { zones = []; }
       if (user) { const v = await DB.verify(); if (!v) user = null; }
     }
     showSections();

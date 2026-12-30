@@ -11,7 +11,7 @@
   function imgUrl(u) {
     if (!u) return '';
     if (/^(https?:|data:|\/\/)/i.test(u)) return u;
-    return (CFG.assetsBase || '../') + String(u).replace(/^(\.\.\/)+/, '').replace(/^\/+/, '');
+    return (CFG.assetsBase || '../') + String(u).replace(/^\/+/, '');
   }
 
   const PRODUCT_SELECT = 'id,slug,name_en,name_ar,price,compare_at_price,stock_mode,stock_qty,category_id,status,media:product_media(url,kind,sort)';
@@ -137,6 +137,10 @@
     const n = Number(typeof v === 'object' ? (v.amount != null ? v.amount : v.value) : v);
     return isFinite(n) ? n : null;
   }
+  async function shippingZones() {
+    try { return await req('/shipping_zones?select=*&is_active=eq.true&order=sort_order'); }
+    catch (e) { return []; }
+  }
   async function validateCoupon(code, subtotal) {
     if (!code) return null;
     const rows = await req('/rpc/validate_coupon', { method: 'POST', body: { p_code: code, p_subtotal: subtotal } });
@@ -176,7 +180,7 @@
     configured, req, imgUrl,
     session, setSession, isSignedIn, currentUser, refresh, verify, profile,
     signUp, signIn, signOut,
-    products, product, settings, settingNum, validateCoupon, firstImage,
+    products, product, settings, settingNum, validateCoupon, firstImage, shippingZones,
     addresses, addAddress, updateAddress, deleteAddress,
     placeOrder, myOrders, order, orderByNumber, cancelOrder
   };
