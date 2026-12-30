@@ -1,8 +1,8 @@
-import { select, selectOne, update, sb } from '../api.js?v=21';
+import { select, selectOne, update, sb } from '../api.js?v=22';
 import {
   h, t, LANG, money, num, dataTable, badge, pageHead, pager, toast, errText, clear, dateStr,
   STATUS_TONE, PAY_TONE, statusLabel, payLabel, form, modal, mediaUrl,
-} from '../ui.js?v=21';
+} from '../ui.js?v=22';
 
 const STATUSES = ['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
 const PAYS = ['unpaid', 'pending_review', 'paid', 'refunded'];
@@ -40,7 +40,7 @@ async function list(el, ctx) {
       rows: data,
       onRowClick: (r) => { location.hash = `#/orders/${r.id}`; },
       columns: [
-        { label: t('الأوردر', 'Order'), render: (r) => h('div', null, h('div', { class: 'cell-main' }, r.order_number), h('div', { class: 'cell-sub' }, dateStr(r.created_at))) },
+        { label: t('الأوردر', 'Order'), render: (r) => h('div', null, h('div', { class: 'cell-main nw' }, r.order_number), h('div', { class: 'cell-sub' }, dateStr(r.created_at))) },
         { label: t('العميل', 'Customer'), render: (r) => h('div', null, h('div', null, r.customer_name), h('div', { class: 'cell-sub' }, r.phone)) },
         { label: t('المدينة', 'City'), render: (r) => h('span', { class: 'cell-sub' }, `${r.city} · ${r.governorate}`) },
         { label: t('الإجمالي', 'Total'), num: true, render: (r) => money(r.total, r.currency) },
