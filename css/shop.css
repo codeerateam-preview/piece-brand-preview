@@ -164,9 +164,15 @@ hr.sep{border:0;border-top:1px solid var(--line2);margin:18px 0}
 .coupon input{flex:1 1 auto;width:auto;min-width:0}
 
 /* the site's global section padding must not leak into grid columns */
-.cart-grid > section, .cart-grid > div > section{padding:0}
+.cart-grid > section:not([class]), .cart-grid > div > section:not([class]){padding:0}
 .coupon .btn{flex:0 0 auto}
 .coupon input{flex:1 1 0%;min-width:0}
 .btn:disabled{opacity:.45;cursor:not-allowed;pointer-events:none}
 .summary .coupon .btn{width:auto;flex:0 0 auto;padding:0 20px}
 .summary .coupon input{flex:1 1 auto;width:auto}
+
+/* Arabic script must not carry letter-spacing: it breaks the letter joins */
+[dir="rtl"] .field > span,[dir="rtl"] .mono-sm,[dir="rtl"] .crumb,[dir="rtl"] .step,
+[dir="rtl"] .sum-total span,[dir="rtl"] .card-h .mono,[dir="rtl"] .rm,
+[dir="rtl"] .summary .mono-sm,[dir="rtl"] .link-btn,[dir="rtl"] .auth-tabs button,
+[dir="rtl"] .eyebrow{letter-spacing:0}

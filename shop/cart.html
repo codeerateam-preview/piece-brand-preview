@@ -130,11 +130,12 @@
       const low = cap != null && cap <= 3 && cap > 0;
       const out = cap != null && cap <= 0;
       const name = U.lang() === 'ar' && it.name_ar ? it.name_ar : it.name;
+      const sizeLbl = (U.lang() === 'ar' && /^one size$/i.test(it.size || '')) ? 'مقاس واحد' : it.size;
       return '<div class="cart-row" data-i="' + i + '">' +
         '<div class="th">' + (it.img ? '<img src="' + U.esc(it.img) + '" alt="' + U.esc(name) + '">' : '') + '</div>' +
         '<div>' +
           '<div class="nm">' + U.esc(name) + '</div>' +
-          '<div class="meta">' + (it.cat ? '<span>' + U.esc(it.cat) + '</span>' : '') + (it.size ? '<span>' + U.esc(it.size) + '</span>' : '') + '</div>' +
+          '<div class="meta">' + (it.cat && U.lang() !== 'ar' ? '<span>' + U.esc(it.cat) + '</span>' : '') + (sizeLbl ? '<span>' + U.esc(sizeLbl) + '</span>' : '') + '</div>' +
           '<div class="pr">' + U.money(it.price) + '</div>' +
           (out ? '<div class="stock-note">' + t('sold_out') + '</div>' : (low ? '<div class="stock-note stock-low">' + t('out_of_stock', { n: cap }) + '</div>' : '')) +
         '</div>' +
@@ -178,6 +179,8 @@
       dr.hidden = false;
       document.getElementById('sumDisc').textContent = '− ' + U.money(disc);
     } else dr.hidden = true;
+    const shipEl = document.getElementById('sumShip');
+    if (shipEl) shipEl.textContent = t('calc_at_checkout');
     document.getElementById('sumTot').textContent = U.money(Math.max(0, sub - disc));
   }
 
