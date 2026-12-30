@@ -246,6 +246,12 @@ begin
     end if;
   end loop;
 
+  -- a cancelled order must not keep eating a coupon's usage limit
+  if o.discount_code is not null then
+    update discounts set used_count = greatest(used_count - 1, 0)
+      where lower(code) = lower(o.discount_code);
+  end if;
+
   update orders set status = 'cancelled', updated_at = now() where id = o.id;
   return jsonb_build_object('order_id', o.id, 'status', 'cancelled');
 end $$;

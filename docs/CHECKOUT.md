@@ -34,5 +34,8 @@ Run `supabase/checkout.sql` after `schema.sql` and `seed.sql`. It creates:
 
 ## Honest state
 
-Verified against the live project: product read (real prices, names, media), cart re-pricing and stock clamping, coupon endpoint wiring, all four pages render on desktop and mobile, order page not-found path.
-Not yet exercised: placing a real order (needs `checkout.sql` deployed), sign-up/sign-in (needs a mailbox for the confirmation mail), coupon redemption (no `discounts` rows seeded), shipping fee (no `site_settings` rows yet — the page says "Confirmed by us" instead of inventing a number).
+Verified against the live project: sign-up with a real mailbox, the confirmation mail, sign-in, the profile row created by the signup trigger, an address written and read under the customer's own token, the pages loading that real session, product read with real prices and media, cart re-pricing, order page not-found path, all four pages on desktop and mobile in both languages.
+
+Verified on a local Postgres with `schema.sql` + `seed.sql` + `checkout.sql` loaded (Supabase roles stubbed): a full order with a 10% coupon — order `PC-261230-3029`, subtotal 2900, discount 290, shipping 50, total 2660, stock 5→3, an `inventory_movements` row of −2 `order`, `used_count` 1. Free shipping over the threshold took shipping to 0. Overselling was refused with "only 3 left of …" and left stock untouched. Cancel restored stock and the coupon use, and refused a second cancel. `validate_coupon` answered correctly for valid, unknown and below-minimum codes. No session, a bad payment method and a missing address were each refused.
+
+Not yet exercised: placing an order on the live project itself (needs `checkout.sql` deployed there).
