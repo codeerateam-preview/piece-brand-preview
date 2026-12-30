@@ -29,7 +29,7 @@ const TITLES = {
   pages: ['الصفحات', 'Pages'], settings: ['إعدادات الموقع', 'Site settings'], subscribers: ['المشتركون', 'Subscribers'],
 };
 
-const V = '22';   // bump together with the ?v in index.html so a reload always gets fresh code
+const V = '23';   // bump together with the ?v in index.html so a reload always gets fresh code
 let PROFILE = null;
 
 /* ------------------------------------------------------------------ auth */
