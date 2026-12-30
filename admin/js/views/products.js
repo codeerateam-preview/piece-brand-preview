@@ -64,7 +64,9 @@ async function list(el, ctx) {
             r.compare_at_price ? h('div', { class: 'cell-sub', style: { textDecoration: 'line-through' } }, money(r.compare_at_price, r.currency)) : null) },
         { label: t('المخزون', 'Stock'), num: true, render: (r) => r.stock_mode === 'made_to_order'
             ? badge(t('عند الطلب', 'Made to order'), 'blue')
-            : badge(num(r.stock_qty ?? 0), (r.stock_qty ?? 0) <= (r.low_stock_at ?? 2) ? 'red' : 'gray') },
+            : r.stock_qty === null || r.stock_qty === undefined
+              ? badge(t('غير متتبع', 'Not tracked'), 'gray')
+              : badge(num(r.stock_qty), r.stock_qty <= (r.low_stock_at ?? 2) ? 'red' : 'gray') },
         { label: t('الحالة', 'Status'), render: (r) => badge(stLabel(r.status), STATUS_BADGE[r.status]) },
         { label: '', render: (r) => h('div', { style: { display: 'flex', gap: '4px' } },
             h('button', { class: 'btn btn-ghost btn-icon', title: t('تعديل', 'Edit'),

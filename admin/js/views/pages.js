@@ -1,9 +1,10 @@
-import { select, update } from '../api.js';
+import { select, update, insert } from '../api.js';
 import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, dateStr } from '../ui.js';
 
 export async function render(el, params, ctx) {
   const box = h('div');
-  el.append(pageHead(t('الصفحات', 'Pages'), t('من نحن، الأسئلة، الشحن، الاسترجاع، تواصل معنا', 'About, FAQ, shipping, returns, contact')), box);
+  el.append(pageHead(t('الصفحات', 'Pages'), t('من نحن، الأسئلة، الشحن، الاسترجاع، تواصل معنا', 'About, FAQ, shipping, returns, contact'),
+    [h('button', { class: 'btn btn-primary', onClick: () => create() }, t('+ صفحة جديدة', '+ New page'))]), box);
 
   async function draw() {
     const { data } = await select('pages', { order: 'slug', asc: true });
@@ -17,6 +18,27 @@ export async function render(el, params, ctx) {
         ((LANG === 'ar' ? p.body_ar : p.body_en) || '').slice(0, 200) || '—'),
       h('div', { class: 'muted', style: { fontSize: '11.5px' } }, t('آخر تحديث', 'Updated') + ' ' + dateStr(p.updated_at)),
     ))));
+  }
+
+  function create() {
+    const f = form([
+      { key: 'slug', label: t('الرابط', 'Slug'), hint: 'about, faq, shipping, returns, contact', full: true },
+      { key: 'title_ar', label: t('العنوان عربي', 'Title (AR)') },
+      { key: 'title_en', label: t('العنوان إنجليزي', 'Title (EN)') },
+      { key: 'is_published', label: t('منشورة', 'Published'), type: 'checkbox', full: true },
+    ], { is_published: true });
+    modal({
+      title: t('صفحة جديدة', 'New page'), body: f.node,
+      actions: [
+        { label: t('إلغاء', 'Cancel') },
+        { label: t('إنشاء', 'Create'), class: 'btn-primary', onClick: async () => {
+          const v = f.read();
+          if (!v.slug || !v.title_ar || !v.title_en) throw new Error(t('الرابط والعنوان مطلوبين', 'Slug and titles are required'));
+          await insert('pages', v);
+          toast(t('اتعملت', 'Created')); draw();
+        } },
+      ],
+    });
   }
 
   function edit(p) {

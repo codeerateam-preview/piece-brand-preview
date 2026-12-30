@@ -4,7 +4,8 @@ import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear } from 
 export async function render(el, params, ctx) {
   const box = h('div');
   el.append(pageHead(t('الصفحة الرئيسية', 'Homepage sections'),
-    t('نصوص وصور كل قسم في الرئيسية، وترتيب ظهوره', 'Text and imagery for each homepage section, and the order they appear in')), box);
+    t('نصوص وصور كل قسم في الرئيسية، وترتيب ظهوره', 'Text and imagery for each homepage section, and the order they appear in'),
+    [h('button', { class: 'btn btn-primary', onClick: () => create() }, t('+ قسم جديد', '+ New section'))]), box);
 
   async function draw() {
     const { data } = await select('homepage_sections', { order: 'sort', asc: true });
@@ -24,6 +25,28 @@ export async function render(el, params, ctx) {
         (LANG === 'ar' ? s.subtitle_ar : s.subtitle_en) || (LANG === 'ar' ? s.body_ar : s.body_en) || '—'),
       s.image_url ? h('img', { src: s.image_url, alt: '', style: { width: '100%', height: '110px', objectFit: 'cover', borderRadius: '10px', marginTop: '10px' } }) : null,
     ))));
+  }
+
+  function create() {
+    const f = form([
+      { key: 'key', label: t('المفتاح', 'Key'), hint: 'hero, featured, why, shop, looks, video', full: true },
+      { key: 'title_ar', label: t('العنوان عربي', 'Title (AR)') },
+      { key: 'title_en', label: t('العنوان إنجليزي', 'Title (EN)') },
+      { key: 'sort', label: t('الترتيب', 'Sort'), type: 'number' },
+      { key: 'is_visible', label: t('ظاهر', 'Visible'), type: 'checkbox', full: true },
+    ], { is_visible: true, sort: 0 });
+    modal({
+      title: t('قسم جديد', 'New section'), body: f.node,
+      actions: [
+        { label: t('إلغاء', 'Cancel') },
+        { label: t('إنشاء', 'Create'), class: 'btn-primary', onClick: async () => {
+          const v = f.read();
+          if (!v.key) throw new Error(t('المفتاح مطلوب', 'Key is required'));
+          await insert('homepage_sections', { ...v, settings: {} });
+          toast(t('اتعمل', 'Created')); draw();
+        } },
+      ],
+    });
   }
 
   function edit(s) {
