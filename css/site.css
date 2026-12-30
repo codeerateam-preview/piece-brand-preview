@@ -411,3 +411,9 @@ section{padding:var(--sp-section) 0}
   .cart-row{padding:14px}
   .summary,.cart-list{border-radius:14px}
 }
+@media(max-width:700px){
+  .logo{padding:0 4px;min-width:44px}
+  .crumb a{padding:12px 0;display:inline-block}
+  input[type=range]{min-height:44px}
+  .p-icon{min-width:44px;min-height:44px}
+}

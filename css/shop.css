@@ -188,3 +188,16 @@ hr.sep{border:0;border-top:1px solid var(--line2);margin:18px 0}
 .pay-row a{color:var(--blue);word-break:break-all;font-size:12.5px;text-align:end}
 .zone-name{font-family:var(--sans);font-size:11.5px;color:var(--muted);margin-top:2px;font-weight:400}
 .oi .q + .q{margin-top:1px}
+
+/* one type scale (kept in step with site.css) */
+h1,.shop-top h1,.cart-h h1{font-size:clamp(30px,3.1vw,44px);line-height:1.12;letter-spacing:-.01em}
+h2,.summary h2{font-size:clamp(24px,2.4vw,34px);line-height:1.16}
+.cart-row .nm,.oi .nm,.qv-name{font-size:clamp(17px,1.5vw,20px)}
+.pr,.price,.money{font-size:clamp(15px,1.2vw,18px)}
+@media(max-width:700px){
+  h1,.shop-top h1,.cart-h h1{font-size:30px}
+  .logo{padding:0 4px;min-width:44px}
+  .crumb a{padding:12px 0;display:inline-block}
+  input[type=range]{min-height:44px}
+  .p-icon{min-width:44px;min-height:44px}
+}
