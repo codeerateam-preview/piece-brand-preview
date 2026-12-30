@@ -1,5 +1,5 @@
-import { select, insert, update, uploadMedia } from '../api.js?v=18';
-import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, mediaUrl } from '../ui.js?v=18';
+import { select, insert, update, uploadMedia } from '../api.js?v=19';
+import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, mediaUrl } from '../ui.js?v=19';
 
 export async function render(el, params, ctx) {
   const box = h('div');
@@ -7,12 +7,14 @@ export async function render(el, params, ctx) {
     t('نصوص وصور كل قسم في الرئيسية، وترتيب ظهوره', 'Text and imagery for each homepage section, and the order they appear in'),
     [h('button', { class: 'btn btn-primary', onClick: () => create() }, t('+ قسم جديد', '+ New section'))]), box);
 
+  const plain = (v) => (v ? String(v).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '');
+
   async function draw() {
     const { data } = await select('homepage_sections', { order: 'sort', asc: true });
     clear(box).append(h('div', { class: 'grid' }, ...data.map((s) => h('div', { class: 'card' },
       h('div', { class: 'card-h' },
         h('div', null,
-          h('h3', null, (LANG === 'ar' ? s.title_ar : s.title_en) || s.key),
+          h('h3', null, plain(LANG === 'ar' ? s.title_ar : s.title_en) || s.key),
           h('div', { class: 'muted', style: { fontSize: '12px' } }, s.key)),
         h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center' } },
           badge(s.is_visible ? t('ظاهر', 'visible') : t('مخفي', 'hidden'), s.is_visible ? 'green' : 'gray'),
@@ -22,7 +24,7 @@ export async function render(el, params, ctx) {
           } }, s.is_visible ? t('إخفاء', 'Hide') : t('إظهار', 'Show')),
           h('button', { class: 'btn btn-outline btn-sm', onClick: () => edit(s) }, t('تعديل', 'Edit')))),
       h('div', { class: 'muted', style: { fontSize: '13px' } },
-        (LANG === 'ar' ? s.subtitle_ar : s.subtitle_en) || (LANG === 'ar' ? s.body_ar : s.body_en) || '—'),
+        plain((LANG === 'ar' ? s.subtitle_ar : s.subtitle_en) || (LANG === 'ar' ? s.body_ar : s.body_en)) || '—'),
       s.image_url ? h('img', { src: mediaUrl(s.image_url), alt: '', style: { width: '100%', height: '110px', objectFit: 'cover', borderRadius: '10px', marginTop: '10px' } }) : null,
     ))));
   }
