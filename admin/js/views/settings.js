@@ -1,5 +1,5 @@
-import { select, update, insert, remove, sb } from '../api.js?v=11';
-import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, dateStr, money, confirmDialog } from '../ui.js?v=11';
+import { select, update, insert, remove, sb } from '../api.js?v=12';
+import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, dateStr, money, confirmDialog } from '../ui.js?v=12';
 
 /* ---------------------------------------------------------------- shape
    Shipping lives in its own table (owned by the schema, written here):
@@ -85,7 +85,8 @@ export async function render(el, params, ctx) {
         paintShipping();
       },
     }, '×'))));
-    wrap.append(addInput, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onClick: add }, '+'));
+    wrap.append(h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '2px', whiteSpace: 'nowrap' } },
+      addInput, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onClick: add }, '+')));
     return wrap;
   }
 
@@ -101,8 +102,8 @@ export async function render(el, params, ctx) {
     }
 
     const rows = zones.map((z, idx) => {
-      const nameAr = h('input', { type: 'text', value: z.name_ar || '', style: { minWidth: '130px' } });
-      const nameEn = h('input', { type: 'text', value: z.name_en || '', style: { minWidth: '130px' } });
+      const nameAr = h('input', { type: 'text', value: z.name_ar || '', style: { minWidth: '165px' } });
+      const nameEn = h('input', { type: 'text', value: z.name_en || '', style: { minWidth: '165px' } });
       const cost = h('input', { type: 'number', min: '0', step: 'any', value: z.cost_egp ?? '', style: { width: '90px' } });
       nameAr.addEventListener('blur', () => { if (nameAr.value !== z.name_ar) saveZone(z, { name_ar: nameAr.value.trim() }); });
       nameEn.addEventListener('blur', () => { if (nameEn.value !== z.name_en) saveZone(z, { name_en: nameEn.value.trim() }); });
