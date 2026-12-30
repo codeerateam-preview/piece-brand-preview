@@ -343,3 +343,35 @@ td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
 }
 .ico-ext{width:13px;height:13px;margin-inline-start:5px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px}
 #view-site{display:inline-flex;align-items:center;gap:0}
+
+/* ---------- combo box + picker sheet ---------- */
+.combo-wrap{width:100%;min-width:0}
+.combo{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);width:100%;
+  min-height:var(--ctrl-h);padding:9px var(--s3);background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r-sm);font:inherit;font-size:var(--fs-base);color:var(--ink);text-align:start;cursor:pointer}
+.combo:hover{border-color:#c9c2b2}
+.combo:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.combo[disabled]{opacity:.6;cursor:not-allowed}
+.combo-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.combo-label.is-empty{color:var(--muted)}
+.combo-chev{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;opacity:.5}
+.toolbar .combo-wrap{width:auto;flex:0 0 auto}
+.picker{display:flex;flex-direction:column;gap:var(--s3);min-height:0}
+.picker-search{width:100%;min-height:var(--ctrl-h);padding:9px var(--s3);border:1px solid var(--line);
+  border-radius:var(--r-sm);font:inherit;font-size:var(--fs-base);background:var(--card)}
+.picker-list{display:flex;flex-direction:column;gap:6px;max-height:54dvh;overflow:auto;padding:2px}
+.picker-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:48px;
+  padding:10px var(--s4);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);
+  font:inherit;font-size:var(--fs-base);color:var(--ink);text-align:start;cursor:pointer}
+.picker-row:hover{background:var(--cream)}
+.picker-row.on{border-color:var(--ink);background:var(--cream)}
+.picker-txt{flex:1;min-width:0}
+.picker-tick{width:22px;height:22px;flex:0 0 auto;display:inline-grid;place-items:center;border-radius:50%;
+  border:1.5px solid var(--line);color:transparent;font-size:12px;font-weight:700;line-height:1}
+.picker-row.on .picker-tick{background:var(--ink);border-color:var(--ink);color:#fff}
+.picker-empty{padding:var(--s5);text-align:center;color:var(--muted)}
+@media (max-width:720px){
+  .toolbar .combo-wrap{flex:1 1 auto;width:100%}
+  .picker-list{max-height:56dvh}
+}
