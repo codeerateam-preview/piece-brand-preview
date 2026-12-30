@@ -1,5 +1,5 @@
-import { session, myProfile, signIn, signOut, cfg } from './api.js?v=9';
-import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=9';
+import { session, myProfile, signIn, signOut, cfg } from './api.js?v=10';
+import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=10';
 
 const NAV = [
   { group: ['المتجر', 'Store'], items: [
@@ -29,7 +29,7 @@ const TITLES = {
   pages: ['الصفحات', 'Pages'], settings: ['إعدادات الموقع', 'Site settings'], subscribers: ['المشتركون', 'Subscribers'],
 };
 
-const V = '9';   // bump together with the ?v in index.html so a reload always gets fresh code
+const V = '10';   // bump together with the ?v in index.html so a reload always gets fresh code
 let PROFILE = null;
 
 /* ------------------------------------------------------------------ auth */
