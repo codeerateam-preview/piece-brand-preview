@@ -1,8 +1,8 @@
-import { select, selectOne, insert, update, remove, uploadMedia, cfg, slugify } from '../api.js?v=21';
+import { select, selectOne, insert, update, remove, uploadMedia, cfg, slugify } from '../api.js?v=24';
 import {
   h, t, LANG, money, num, dataTable, badge, pageHead, pager, form, modal, confirmDialog,
-  toast, errText, clear, dateStr, STATUS_TONE, mediaUrl,
-} from '../ui.js?v=21';
+  toast, errText, clear, dateStr, STATUS_TONE, mediaUrl, comboBox,
+} from '../ui.js?v=24';
 
 const STATUS_LABEL = { draft: ['مسودة', 'Draft'], published: ['منشور', 'Published'], hidden: ['مخفي', 'Hidden'] };
 const STATUS_BADGE = { draft: 'amber', published: 'green', hidden: 'gray' };
@@ -29,12 +29,18 @@ async function list(el, ctx) {
   const toolbar = h('div', { class: 'toolbar' },
     h('input', { type: 'search', class: 'grow', placeholder: t('ابحث بالاسم…', 'Search by name…'),
       onInput: (e) => { state.search = e.target.value; state.page = 0; draw(); } }),
-    h('select', { onChange: (e) => { state.cat = e.target.value; state.page = 0; draw(); }, style: { width: '190px' } },
-      h('option', { value: '' }, t('كل الأقسام', 'All categories')),
-      ...cats.map((c) => h('option', { value: c.id }, (c.parent_id ? '— ' : '') + (LANG === 'ar' ? c.name_ar : c.name_en)))),
-    h('select', { onChange: (e) => { state.status = e.target.value; state.page = 0; draw(); }, style: { width: '150px' } },
-      h('option', { value: '' }, t('كل الحالات', 'All statuses')),
-      ...Object.keys(STATUS_LABEL).map((s) => h('option', { value: s }, stLabel(s)))),
+    comboBox({
+      value: state.cat, width: '190px', title: t('القسم', 'Category'),
+      options: [{ value: '', label: t('كل الأقسام', 'All categories') },
+        ...cats.map((c) => ({ value: c.id, label: (c.parent_id ? '— ' : '') + (LANG === 'ar' ? c.name_ar : c.name_en) }))],
+      onChange: (v) => { state.cat = v; state.page = 0; draw(); },
+    }),
+    comboBox({
+      value: state.status, width: '150px', title: t('الحالة', 'Status'),
+      options: [{ value: '', label: t('كل الحالات', 'All statuses') },
+        ...Object.keys(STATUS_LABEL).map((s) => ({ value: s, label: stLabel(s) }))],
+      onChange: (v) => { state.status = v; state.page = 0; draw(); },
+    }),
   );
 
   async function draw() {
@@ -162,8 +168,8 @@ async function editor(el, id, ctx) {
       { key: 'compare_at_price', label: t('السعر قبل الخصم', 'Compare-at price'), type: 'number', min: 0, hint: t('لو حبيتي', 'optional') },
       { key: 'currency', label: t('العملة', 'Currency'), type: 'text', hint: t('EGP افتراضي', 'EGP by default') },
       { key: 'category_id', label: t('القسم', 'Category'), type: 'select',
-        options: [{ value: '', label: t('بدون قسم', 'No category') },
-          ...cats.map((c) => ({ value: c.id, label: (c.parent_id ? '— ' : '') + (LANG === 'ar' ? c.name_ar : c.name_en) }))] },
+        options: [...cats.map((c) => ({ value: c.id, label: (c.parent_id ? '— ' : '') + (LANG === 'ar' ? c.name_ar : c.name_en) })),
+          { value: '', label: t('بدون قسم', 'No category') }] },
       { key: 'status', label: t('الحالة', 'Status'), type: 'select',
         options: Object.keys(STATUS_LABEL).map((s) => ({ value: s, label: stLabel(s) })) },
       { key: 'is_featured', label: t('منتج مميز', 'Featured'), type: 'checkbox', checkLabel: t('يظهر في المميز', 'Show as featured'), full: true },
