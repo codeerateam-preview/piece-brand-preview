@@ -95,6 +95,66 @@ export function confirmDialog(msg, { danger = false, label } = {}) {
   });
 }
 
+
+/* ---------------- combo box: searchable sheet, ordered, one choice ---------------- */
+function openPicker({ title, options, value, onPick }) {
+  let current = value;
+  const many = options.length > 6;
+  const search = many
+    ? h('input', { type: 'search', class: 'picker-search', dir: 'auto', placeholder: t('دوّر…', 'Search…') })
+    : null;
+  const list = h('div', { class: 'picker-list' });
+  const paint = () => {
+    const q = (search && search.value ? search.value : '').trim().toLowerCase();
+    clear(list);
+    const shown = options.filter((o) => !q || String(o.label).toLowerCase().includes(q));
+    if (!shown.length) { list.append(h('div', { class: 'picker-empty' }, t('مفيش نتائج', 'No matches'))); return; }
+    for (const o of shown) {
+      const on = String(o.value) === String(current);
+      list.append(h('button', {
+        type: 'button', class: `picker-row${on ? ' on' : ''}`, 'aria-pressed': on ? 'true' : 'false',
+        onClick: () => { current = o.value; paint(); },
+      }, h('span', { class: 'picker-txt' }, o.label),
+         h('span', { class: 'picker-tick', 'aria-hidden': 'true' }, on ? '\u2713' : '')));
+    }
+  };
+  paint();
+  if (search) search.addEventListener('input', paint);
+  modal({
+    title: title || t('اختار', 'Choose'),
+    body: h('div', { class: 'picker' }, search, list),
+    actions: [
+      { label: t('بلاش', 'Cancel'), class: 'btn-outline' },
+      { label: t('تأكيد', 'Confirm'), class: 'btn-primary', onClick: (close) => { onPick(current); close(); } },
+    ],
+  });
+  if (search) setTimeout(() => search.focus(), 80);
+}
+
+export function comboBox({ id, name, options = [], value = '', disabled = false, placeholder, title, onChange, width }) {
+  const hidden = h('input', { type: 'hidden', id, name });
+  hidden.value = value === undefined || value === null ? '' : value;
+  const label = h('span', { class: 'combo-label' });
+  const chev = h('svg', { class: 'combo-chev', viewBox: '0 0 24 24', 'aria-hidden': 'true' },
+    h('path', { d: 'M6 9l6 6 6-6' }));
+  const btn = h('button', { type: 'button', class: 'combo', disabled: disabled || undefined,
+    style: width ? { width } : undefined }, label, chev);
+  const sync = () => {
+    const cur = options.find((o) => String(o.value) === String(hidden.value));
+    label.textContent = cur ? cur.label : (placeholder || t('اختار…', 'Choose…'));
+    label.classList.toggle('is-empty', !cur);
+  };
+  sync();
+  btn.addEventListener('click', () => openPicker({
+    title: title || placeholder || t('اختار', 'Choose'),
+    options, value: hidden.value,
+    onPick: (v) => { hidden.value = v; sync(); if (onChange) onChange(v); },
+  }));
+  const wrap = h('div', { class: 'combo-wrap' }, hidden, btn);
+  Object.defineProperty(wrap, 'value', { get: () => hidden.value, set: (v) => { hidden.value = v; sync(); } });
+  return wrap;
+}
+
 /* ---------------- form builder ---------------- */
 export function form(fields, values = {}) {
   const inputs = {};
@@ -115,11 +175,10 @@ export function form(fields, values = {}) {
         input.value = v === undefined || v === null ? '' : JSON.stringify(v, null, 2);
         break;
       case 'select':
-        input = h('select', common, ...(f.options || []).map((o) => {
-          const opt = h('option', { value: o.value }, o.label);
-          if (String(o.value) === String(v ?? '')) opt.selected = true;
-          return opt;
-        }));
+        input = comboBox({
+          id, name: f.key, options: f.options || [], value: v ?? '', disabled: f.disabled,
+          placeholder: f.placeholder || t('اختار…', 'Choose…'), title: f.label,
+        });
         break;
       case 'checkbox':
         input = h('input', { ...common, type: 'checkbox' });
