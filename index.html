@@ -1073,7 +1073,7 @@ function applyLang(){
   $("searchInput").placeholder=t("search_ph");
   const sortMap={featured:"sort_featured",low:"sort_low",high:"sort_high",name:"sort_name"};
   document.querySelectorAll("#sortSel option").forEach(o=>{o.textContent=t(sortMap[o.value]||o.value);});
-  const fp=document.querySelector(".f-price");if(fp)fp.childNodes[0].textContent=t("maxprice")+" ";
+  const fp=document.querySelector(".f-price");if(fp)fp.childNodes[0].textContent=t("maxprice")+" ";$("priceLabel").textContent=fmt(fMax);
   $("langBtn").textContent=lang==="ar"?"EN":"ع";
   renderChips();renderGrid();renderWish();renderBag();renderLooks();renderVideos();
   $("cmpCount").textContent=t("cmp_tray")+" ("+cmp.length+")";
