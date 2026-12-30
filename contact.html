@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Contact — Piece</title>
-<meta name="description" content="How to reach PIECE: one hub with every link.">
+<meta name="description" content="PIECE is a name for the things made by hand in Egypt, and for the people whose hands make them.">
 <link rel="icon" type="image/png" href="assets/brand/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@
 <header>
   <div class="hd">
     <a class="logo" href="index.html#top"><img class="logo-wordmark" src="assets/brand/piece-wordmark.png" alt="PIECE — More than just a piece"><img class="logo-icon" src="assets/brand/piece-icon.png" alt="PIECE"></a>
-    <nav class="main"><a href="index.html#shop"><span class="lang-en">Shop</span><span class="lang-ar">تسوّق</span></a><a href="about.html"><span class="lang-en">About</span><span class="lang-ar">عن المتجر</span></a><a href="faq.html"><span class="lang-en">FAQ</span><span class="lang-ar">أسئلة</span></a><a href="shipping.html"><span class="lang-en">Shipping</span><span class="lang-ar">الشحن</span></a><a href="returns.html"><span class="lang-en">Returns</span><span class="lang-ar">الإرجاع</span></a><a href="contact.html" class="on"><span class="lang-en">Contact</span><span class="lang-ar">تواصل</span></a></nav>
+    <nav class="main"><a href="index.html#shop"><span class="lang-en">Shop</span><span class="lang-ar">تسوّق</span></a><a href="about.html" class="on"><span class="lang-en">About</span><span class="lang-ar">عن المتجر</span></a><a href="faq.html"><span class="lang-en">FAQ</span><span class="lang-ar">أسئلة</span></a><a href="shipping.html"><span class="lang-en">Shipping</span><span class="lang-ar">الشحن</span></a><a href="returns.html"><span class="lang-en">Returns</span><span class="lang-ar">الإرجاع</span></a><a href="contact.html"><span class="lang-en">Contact</span><span class="lang-ar">تواصل</span></a></nav>
     <div class="hd-search">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17160F" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="pageSearch" type="text" placeholder="Search pieces, materials, moods…" aria-label="Search products">
@@ -31,26 +31,20 @@
     </a>
   </div>
 </header>
-<main id="top">
-<section class="wrap pg-head">
-  <div class="eyebrow"><span class="lang-en">Contact</span><span class="lang-ar">تواصل</span></div>
-  <h1 class="pg-h1"><span class="lang-en">Contact</span><span class="lang-ar">تواصل</span></h1>
-  <p class="lede"><span class="lang-en">One hub carries every way to reach us.</span><span class="lang-ar">مكان واحد يحمل كل طرق الوصول إلينا.</span></p>
-</section>
-<section class="wrap pg-body">
-<h2 class="pg-h2"><span class="lang-en">One place for every way to reach us</span><span class="lang-ar">مكان واحد لكل طرق التواصل</span></h2>
-<p class="pg-p"><span class="lang-en">All our links are in one hub: WhatsApp, Instagram, and the rest. Open it and pick the one you prefer.</span><span class="lang-ar">كل روابطنا في مكان واحد: واتساب، وإنستغرام، وغيرهما. افتح الرابط واختر ما يريحك.</span></p>
-<p class="pg-p"><a class="btn btn-blue" href="https://qrlynx.link/@piece?via_qr=yPB8ZHqT" target="_blank" rel="noopener"><span class="lang-en">Open our links</span><span class="lang-ar">افتح روابطنا</span></a></p>
-<p class="pg-p"><a href="https://qrlynx.link/@piece?via_qr=yPB8ZHqT" target="_blank" rel="noopener" style="word-break:break-all">https://qrlynx.link/@piece?via_qr=yPB8ZHqT</a></p>
-<h2 class="pg-h2"><span class="lang-en">Orders and payment</span><span class="lang-ar">الطلبات والدفع</span></h2>
-<p class="pg-p"><span class="lang-en">Payment details are on the checkout page, with your order total. For anything about an existing order, send the order number with your message.</span><span class="lang-ar">تفاصيل الدفع في صفحة إتمام الطلب، مع إجمالي طلبك. ولأي أمر يخصّ طلبًا قائمًا، أرسل رقم الطلب مع رسالتك.</span></p>
-</section>
-</main>
+<main id="top" data-page="contact">
+  <section class="wrap pg-head">
+    <div class="eyebrow" id="pgEyebrow">CONTACT</div>
+    <h1 class="pg-h1" id="pgTitle"></h1>
+    <p class="lede" id="pgIntro"></p>
+  </section>
+  <section class="wrap pg-body" id="pgBody"></section>
+</main></main>
 <footer>
   <div class="wrap">
     <div class="f-grid">
       <div>
         <div class="f-logo">Piec<i>e</i></div>
+        <p style="margin-top:6px"><a href="https://qrlynx.link/@piece?via_qr=yPB8ZHqT" target="_blank" rel="noopener"><span class="lang-en">All our links</span><span class="lang-ar">كل روابطنا</span></a></p>
         <p><span class="lang-en">A Cairo brand of pieces worked by hand in small edits. Fewer pieces, made to stay.</span><span class="lang-ar">علامة من القاهرة لقطع تُصنع باليد بدفعات صغيرة. قطع أقل، تبقى أطول.</span></p>
       </div>
       <div>
@@ -74,6 +68,7 @@
     </div>
   </div>
 </footer>
-<script src="js/pages.js?v=20261230e"></script>
+<script src="js/config.js?v=20261230e"></script>
+<script src="js/page.js?v=20261230e"></script>
 </body>
 </html>

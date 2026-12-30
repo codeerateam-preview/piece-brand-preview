@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Shipping — Piece</title>
-<meta name="description" content="Shipping inside Egypt, priced by zone.">
+<meta name="description" content="PIECE is a name for the things made by hand in Egypt, and for the people whose hands make them.">
 <link rel="icon" type="image/png" href="assets/brand/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@
 <header>
   <div class="hd">
     <a class="logo" href="index.html#top"><img class="logo-wordmark" src="assets/brand/piece-wordmark.png" alt="PIECE — More than just a piece"><img class="logo-icon" src="assets/brand/piece-icon.png" alt="PIECE"></a>
-    <nav class="main"><a href="index.html#shop"><span class="lang-en">Shop</span><span class="lang-ar">تسوّق</span></a><a href="about.html"><span class="lang-en">About</span><span class="lang-ar">عن المتجر</span></a><a href="faq.html"><span class="lang-en">FAQ</span><span class="lang-ar">أسئلة</span></a><a href="shipping.html" class="on"><span class="lang-en">Shipping</span><span class="lang-ar">الشحن</span></a><a href="returns.html"><span class="lang-en">Returns</span><span class="lang-ar">الإرجاع</span></a><a href="contact.html"><span class="lang-en">Contact</span><span class="lang-ar">تواصل</span></a></nav>
+    <nav class="main"><a href="index.html#shop"><span class="lang-en">Shop</span><span class="lang-ar">تسوّق</span></a><a href="about.html" class="on"><span class="lang-en">About</span><span class="lang-ar">عن المتجر</span></a><a href="faq.html"><span class="lang-en">FAQ</span><span class="lang-ar">أسئلة</span></a><a href="shipping.html"><span class="lang-en">Shipping</span><span class="lang-ar">الشحن</span></a><a href="returns.html"><span class="lang-en">Returns</span><span class="lang-ar">الإرجاع</span></a><a href="contact.html"><span class="lang-en">Contact</span><span class="lang-ar">تواصل</span></a></nav>
     <div class="hd-search">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17160F" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="pageSearch" type="text" placeholder="Search pieces, materials, moods…" aria-label="Search products">
@@ -31,23 +31,14 @@
     </a>
   </div>
 </header>
-<main id="top">
-<section class="wrap pg-head">
-  <div class="eyebrow"><span class="lang-en">Shipping</span><span class="lang-ar">الشحن</span></div>
-  <h1 class="pg-h1"><span class="lang-en">Shipping</span><span class="lang-ar">الشحن</span></h1>
-  <p class="lede"><span class="lang-en">Every order travels inside Egypt, priced by governorate zone.</span><span class="lang-ar">كل طلب يسافر داخل مصر، وسعره بحسب منطقة المحافظة.</span></p>
-</section>
-<section class="wrap pg-body">
-<h2 class="pg-h2"><span class="lang-en">Two times, not one</span><span class="lang-ar">وقتان، لا وقت واحد</span></h2>
-<p class="pg-p"><span class="lang-en">A piece that is ready leaves us quickly. A piece made to your order is made first, then shipped, and the making time is written on its page. The total wait is the two times added together.</span><span class="lang-ar">القطعة الجاهزة تخرج منّا سريعًا. والقطعة التي تُصنع بحسب طلبك تُصنع أولًا ثم تُشحن، ومدة التصنيع مكتوبة في صفحتها. وإجمالي الانتظار هو مجموع المدتين.</span></p>
-<h2 class="pg-h2"><span class="lang-en">Where we ship, and what it costs</span><span class="lang-ar">إلى أين نشحن، وبكم</span></h2>
-<p class="pg-p"><span class="lang-en">We ship inside Egypt, priced by zone:</span><span class="lang-ar">نشحن داخل مصر، والسعر بحسب المنطقة:</span></p>
-<div class="zone-table"><div class="zone-row"><span><span class="lang-en">Cairo and Giza</span><span class="lang-ar">القاهرة والجيزة</span></span><b>EGP 65</b></div><div class="zone-row"><span><span class="lang-en">Alexandria and the Delta</span><span class="lang-ar">الإسكندرية والدلتا</span></span><b>EGP 85</b></div><div class="zone-row"><span><span class="lang-en">Upper Egypt and the far governorates</span><span class="lang-ar">الصعيد والمحافظات البعيدة</span></span><b>EGP 105</b></div></div>
-<p class="pg-p"><span class="lang-en">The zone is set from the governorate on your delivery address, and the shipping cost appears in the order summary before you confirm.</span><span class="lang-ar">تُحدَّد المنطقة من المحافظة في عنوان التوصيل، ويظهر سعر الشحن في ملخّص الطلب قبل التأكيد.</span></p>
-<h2 class="pg-h2"><span class="lang-en">Payment</span><span class="lang-ar">الدفع</span></h2>
-<p class="pg-p"><span class="lang-en">Payment details are shown at checkout, with the order total.</span><span class="lang-ar">تفاصيل الدفع تظهر في صفحة إتمام الطلب، مع إجمالي الطلب.</span></p>
-</section>
-</main>
+<main id="top" data-page="shipping">
+  <section class="wrap pg-head">
+    <div class="eyebrow" id="pgEyebrow">SHIPPING</div>
+    <h1 class="pg-h1" id="pgTitle"></h1>
+    <p class="lede" id="pgIntro"></p>
+  </section>
+  <section class="wrap pg-body" id="pgBody"></section>
+</main></main>
 <footer>
   <div class="wrap">
     <div class="f-grid">
@@ -77,6 +68,7 @@
     </div>
   </div>
 </footer>
-<script src="js/pages.js?v=20261230e"></script>
+<script src="js/config.js?v=20261230e"></script>
+<script src="js/page.js?v=20261230e"></script>
 </body>
 </html>
