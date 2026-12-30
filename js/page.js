@@ -96,8 +96,8 @@
   }
   Promise.all([
     get('pages?slug=eq.' + encodeURIComponent(slug) + '&select=slug,title_en,title_ar,body_en,body_ar,is_published&limit=1'),
-    get('shipping_zones?select=name_en,name_ar,cost_egp,is_active,sort_order&order=sort_order.asc'),
-    get('site_settings?select=key,value')
+    get('shipping_zones?select=name_en,name_ar,cost_egp,is_active,sort_order&order=sort_order.asc').catch(function () { return []; }),
+    get('site_settings?select=key,value').catch(function () { return []; })
   ]).then(function (res) {
     PAGE = (res[0] || [])[0] || null;
     ZONES = res[1] || [];
