@@ -24,6 +24,8 @@ small{font-size:12px}
 
 /* ---------- brand mark ---------- */
 .auth-logo{width:210px;max-width:78%;height:auto;display:block;margin:0 auto}
+.auth-brand img{max-width:100%;height:auto}
+.auth-card{overflow:hidden}
 .side-logo{width:34px;height:34px;object-fit:contain;background:var(--paper);border-radius:9px;padding:2px;flex:0 0 auto}
 .brand-mark{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--paper);
   display:grid;place-items:center;font-weight:700;font-size:20px;font-family:Georgia,"Times New Roman",serif;flex:0 0 auto}
