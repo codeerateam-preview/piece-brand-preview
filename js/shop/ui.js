@@ -3,7 +3,7 @@
 (function () {
   const T = {
     en: {
-      shop: 'Shop', cart: 'Cart', account: 'Account', slogan: 'More than just a piece', city: 'Cairo',
+      shop: 'Shop', cart: 'Cart', account: 'Account', slogan: 'More than just a piece', city_name: 'Cairo',
       bag: 'Your bag', empty_bag: 'Your bag is empty.', empty_bag_sub: 'Pieces you add will wait here until you are ready.',
       keep_shopping: 'Keep looking', cart_title: 'Your <em>bag</em>', cart_sub: 'Everything here is held for you. Nothing is charged yet.',
       item: 'item', items: 'items', remove: 'Remove', subtotal: 'Subtotal', shipping: 'Shipping', discount: 'Discount',
@@ -32,7 +32,7 @@
       loading: 'Loading…', total_items: 'Total', delivery_to: 'Deliver to', change: 'Change', back_to_cart: 'Back to bag'
     },
     ar: {
-      shop: 'المتجر', cart: 'الشنطة', account: 'حسابي', slogan: 'أكتر من مجرد قطعة', city: 'القاهرة',
+      shop: 'المتجر', cart: 'الشنطة', account: 'حسابي', slogan: 'أكتر من مجرد قطعة', city_name: 'القاهرة',
       bag: 'شنطتك', empty_bag: 'شنطتك فاضية.', empty_bag_sub: 'القطع اللي تضيفيها هتستناك هنا لحد ما تكوني جاهزة.',
       keep_shopping: 'كمّلي فرجة', cart_title: 'شنطت<em>ك</em>', cart_sub: 'كل حاجة هنا محفوظة لك، ومفيش أي مبلغ بيتخصم دلوقتي.',
       item: 'قطعة', items: 'قطع', remove: 'شيل', subtotal: 'الإجمالي قبل الشحن', shipping: 'الشحن', discount: 'الخصم',
@@ -126,7 +126,7 @@
       '<footer style="border-top:1px solid var(--line);margin-top:clamp(40px,7vw,80px);padding:26px 0;background:var(--paper)">' +
         '<div class="shop-wrap" style="display:flex;gap:14px;justify-content:space-between;flex-wrap:wrap;align-items:center">' +
           '<div class="mono" style="font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)">Piece — ' + esc(t('slogan')) + '</div>' +
-          '<div class="mono" style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)">© ' + new Date().getFullYear() + ' PIECE · ' + esc(t('city')) + '</div>' +
+          '<div class="mono" style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)">© ' + new Date().getFullYear() + ' PIECE · ' + esc(t('city_name')) + '</div>' +
         '</div></footer>';
   }
 
