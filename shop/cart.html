@@ -132,7 +132,7 @@
       const name = U.lang() === 'ar' && it.name_ar ? it.name_ar : it.name;
       const sizeLbl = (U.lang() === 'ar' && /^one size$/i.test(it.size || '')) ? 'مقاس واحد' : it.size;
       return '<div class="cart-row" data-i="' + i + '">' +
-        '<div class="th">' + (it.img ? '<img src="' + U.esc(it.img) + '" alt="' + U.esc(name) + '">' : '') + '</div>' +
+        '<div class="th">' + (it.img ? '<img src="' + U.esc(DB.imgUrl(it.img) || it.img) + '" alt="' + U.esc(name) + '">' : '') + '</div>' +
         '<div>' +
           '<div class="nm">' + U.esc(name) + '</div>' +
           '<div class="meta">' + (it.cat && U.lang() !== 'ar' ? '<span>' + U.esc(it.cat) + '</span>' : '') + (sizeLbl ? '<span>' + U.esc(sizeLbl) + '</span>' : '') + '</div>' +

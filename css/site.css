@@ -371,3 +371,4 @@ footer li a:hover{color:#fff}
 .vd-prod .vp-price{font-family:var(--mono);font-size:12px;color:var(--blue)}
 .vd-prod .btn{padding:9px 14px;font-size:12px}
 @media(max-width:960px){.vd-player{max-height:none}}
+@media(max-width:700px){#acctBtn{display:none}}

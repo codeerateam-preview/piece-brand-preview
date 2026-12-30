@@ -96,7 +96,7 @@
     const L = lang();
     host.innerHTML =
       '<header><div class="hd">' +
-        '<a class="logo" dir="ltr" href="../index.html#top">Piec<i>e</i></a>' +
+        '<a class="logo" href="../index.html#top" aria-label="Piece"><img class="logo-wordmark" src="../assets/brand/piece-wordmark.png" alt="Piece"><img class="logo-icon" src="../assets/brand/piece-icon.png" alt="Piece"></a>' +
         '<nav class="main">' +
           '<a href="../index.html#shop"' + (active === 'shop' ? ' class="on"' : '') + '>' + esc(t('shop')) + '</a>' +
           '<a href="cart.html"' + (active === 'cart' ? ' class="on"' : '') + '>' + esc(t('cart')) + '</a>' +
