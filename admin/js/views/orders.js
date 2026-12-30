@@ -1,8 +1,8 @@
-import { select, selectOne, update, sb } from '../api.js?v=22';
+import { select, selectOne, update, sb } from '../api.js?v=24';
 import {
   h, t, LANG, money, num, dataTable, badge, pageHead, pager, toast, errText, clear, dateStr,
-  STATUS_TONE, PAY_TONE, statusLabel, payLabel, form, modal, mediaUrl,
-} from '../ui.js?v=22';
+  STATUS_TONE, PAY_TONE, statusLabel, payLabel, form, modal, mediaUrl, comboBox,
+} from '../ui.js?v=24';
 
 const STATUSES = ['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
 const PAYS = ['unpaid', 'pending_review', 'paid', 'refunded'];
@@ -25,9 +25,12 @@ async function list(el, ctx) {
   const toolbar = h('div', { class: 'toolbar' },
     h('input', { type: 'search', class: 'grow', placeholder: t('رقم الأوردر أو اسم العميل أو التليفون…', 'Order number, customer or phone…'),
       onInput: (e) => { state.search = e.target.value; state.page = 0; draw(); } }),
-    h('select', { style: { width: '170px' }, onChange: (e) => { state.status = e.target.value; state.page = 0; draw(); } },
-      h('option', { value: '' }, t('كل الحالات', 'All statuses')),
-      ...STATUSES.map((s) => h('option', { value: s }, statusLabel(s)))),
+    comboBox({
+      value: state.status, width: '170px', title: t('الحالة', 'Status'),
+      options: [{ value: '', label: t('كل الحالات', 'All statuses') },
+        ...STATUSES.map((s) => ({ value: s, label: statusLabel(s) }))],
+      onChange: (v) => { state.status = v; state.page = 0; draw(); },
+    }),
   );
 
   async function draw() {
@@ -64,12 +67,14 @@ async function detail(el, id, ctx) {
     profile = data;
   }
 
-  const statusSel = h('select', { style: { width: '170px' } }, ...STATUSES.map((s) => {
-    const op = h('option', { value: s }, statusLabel(s)); if (s === o.status) op.selected = true; return op;
-  }));
-  const paySel = h('select', { style: { width: '170px' } }, ...PAYS.map((s) => {
-    const op = h('option', { value: s }, payLabel(s)); if (s === o.payment_status) op.selected = true; return op;
-  }));
+  const statusSel = comboBox({
+    value: o.status, width: '170px', title: t('حالة الأوردر', 'Order status'),
+    options: STATUSES.map((s) => ({ value: s, label: statusLabel(s) })),
+  });
+  const paySel = comboBox({
+    value: o.payment_status, width: '170px', title: t('حالة الدفع', 'Payment status'),
+    options: PAYS.map((s) => ({ value: s, label: payLabel(s) })),
+  });
   const note = h('textarea', { rows: 3, placeholder: t('ملاحظة داخلية مش بتظهر للعميل', 'Internal note, never shown to the customer') });
   note.value = o.admin_note || '';
   const refInput = h('input', { type: 'text', placeholder: t('رقم عملية المحفظة / إنستاباي', 'Wallet / InstaPay transaction ref') });
