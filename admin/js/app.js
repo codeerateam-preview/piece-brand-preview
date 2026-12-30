@@ -29,7 +29,7 @@ const TITLES = {
   pages: ['الصفحات', 'Pages'], settings: ['إعدادات الموقع', 'Site settings'], subscribers: ['المشتركون', 'Subscribers'],
 };
 
-const V = '3';   // bump together with the ?v in index.html so a reload always gets fresh code
+const V = '4';   // bump together with the ?v in index.html so a reload always gets fresh code
 let PROFILE = null;
 
 /* ------------------------------------------------------------------ auth */
@@ -43,6 +43,8 @@ function paintAuthCopy() {
   document.getElementById('lbl-pass').textContent = t('كلمة المرور', 'Password');
   document.getElementById('auth-submit').textContent = t('دخول', 'Sign in');
   document.getElementById('to-site').textContent = t('← العودة للمتجر', '← Back to store');
+  const al = document.getElementById('auth-lang');
+  if (al) al.textContent = LANG === 'ar' ? 'English' : 'العربية';
 }
 
 function authError(msg) {
@@ -67,6 +69,11 @@ document.getElementById('auth-form').addEventListener('submit', async (ev) => {
     btn.disabled = false;
     btn.textContent = t('دخول', 'Sign in');
   }
+});
+
+document.getElementById('auth-lang').addEventListener('click', () => {
+  setLang(LANG === 'ar' ? 'en' : 'ar');
+  paintAuthCopy();
 });
 
 document.getElementById('logout').addEventListener('click', async () => { await signOut(); location.reload(); });
