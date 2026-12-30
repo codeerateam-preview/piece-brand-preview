@@ -1,5 +1,5 @@
-import { select, update, insert, remove, sb } from '../api.js?v=16';
-import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, dateStr, money, confirmDialog } from '../ui.js?v=16';
+import { select, update, insert, remove, sb } from '../api.js';
+import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, dateStr, money, confirmDialog } from '../ui.js';
 
 /* ---------------------------------------------------------------- shape
    Shipping lives in its own table (owned by the schema, written here):
@@ -247,6 +247,7 @@ export async function render(el, params, ctx) {
         { label: t('احفظ', 'Save'), class: 'btn-primary', onClick: async () => {
           let v;
           try { v = f.read(); } catch (e) { throw new Error(t('JSON غير صحيح', 'Invalid JSON')); }
+          if (!v.key && s) v.key = s.key;   // the key field is disabled when editing, so read() drops it
           if (!v.key) throw new Error(t('لازم المفتاح', 'Key is required'));
           await writeSetting(v.key, v.value);
           const fresh = await readSettings();
