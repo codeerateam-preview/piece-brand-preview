@@ -52,10 +52,16 @@
 
   function render() {
     if (!PAGE) return;
-    document.getElementById('pgTitle').textContent = lang === 'ar' ? (PAGE.title_ar || PAGE.title_en) : (PAGE.title_en || PAGE.title_ar);
+    document.getElementById('pgTitle').textContent = lang === 'ar' ? (PAGE.title_ar || '') : (PAGE.title_en || '');
     document.getElementById('pgIntro').textContent = '';
-    var body = lang === 'ar' ? (PAGE.body_ar || PAGE.body_en) : (PAGE.body_en || PAGE.body_ar);
+    // one language per page: an English page never shows Arabic body copy, or the other way round
+    var body = lang === 'ar' ? (PAGE.body_ar || '') : (PAGE.body_en || '');
     var out = [];
+    if (!String(body).trim()) {
+      var empty = lang === 'ar' ? 'الصفحة دي لسه مش مكتوبة بالعربي.' : 'This page is not written in English yet.';
+      document.getElementById('pgBody').innerHTML = '<p class="pg-p">' + empty + '</p>';
+      return;
+    }
     blocks(body).forEach(function (b) {
       var lines = b.split('\n');
       var head = lines[0].indexOf('## ') === 0 ? lines.shift().slice(3) : '';
