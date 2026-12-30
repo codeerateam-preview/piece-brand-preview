@@ -1,5 +1,5 @@
-import { session, myProfile, signIn, signOut, cfg } from './api.js?v=21';
-import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=21';
+import { session, myProfile, signIn, signOut, cfg } from './api.js?v=22';
+import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=22';
 
 const NAV = [
   { group: ['المتجر', 'Store'], items: [
@@ -29,7 +29,7 @@ const TITLES = {
   pages: ['الصفحات', 'Pages'], settings: ['إعدادات الموقع', 'Site settings'], subscribers: ['المشتركون', 'Subscribers'],
 };
 
-const V = '21';   // bump together with the ?v in index.html so a reload always gets fresh code
+const V = '22';   // bump together with the ?v in index.html so a reload always gets fresh code
 let PROFILE = null;
 
 /* ------------------------------------------------------------------ auth */
@@ -114,7 +114,8 @@ async function boot() {
 function showAuth() { appEl.hidden = true; authEl.hidden = false; paintAuthCopy(); }
 
 function paintChrome() {
-  document.getElementById('view-site').textContent = t('المتجر ↗', 'Store ↗');
+  document.getElementById('view-site').innerHTML =
+    `<span>${t('المتجر', 'Store')}</span><svg class="ico-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>`;
   document.getElementById('lang-toggle').textContent = LANG === 'ar' ? 'EN' : 'ع';
   const nav = document.getElementById('nav');
   clear(nav);
