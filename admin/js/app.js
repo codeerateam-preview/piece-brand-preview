@@ -29,6 +29,7 @@ const TITLES = {
   pages: ['الصفحات', 'Pages'], settings: ['إعدادات الموقع', 'Site settings'], subscribers: ['المشتركون', 'Subscribers'],
 };
 
+const V = '3';   // bump together with the ?v in index.html so a reload always gets fresh code
 let PROFILE = null;
 
 /* ------------------------------------------------------------------ auth */
@@ -133,7 +134,7 @@ async function route() {
   if (!known.includes(id)) { viewEl.replaceChildren(h('div', { class: 'empty' }, t('الصفحة غير موجودة', 'Page not found'))); return; }
   viewEl.replaceChildren(h('div', { class: 'loading' }, t('جارٍ التحميل…', 'Loading…')));
   try {
-    const mod = await import(`./views/${id}.js`);
+    const mod = await import(`./views/${id}.js?v=${V}`);
     clear(viewEl);
     await mod.render(viewEl, params, { profile: PROFILE, go: (p) => { location.hash = p; } });
   } catch (e) {
