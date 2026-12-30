@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css">
-<link rel="stylesheet" href="../css/shop.css">
+<link rel="stylesheet" href="../css/site.css?v=20261230h">
+<link rel="stylesheet" href="../css/shop.css?v=20261230h">
 </head>
 <body class="shop">
 <div id="siteHeader"></div>
@@ -73,10 +73,10 @@
 </main>
 <div id="siteFooter"></div>
 
-<script src="../js/config.js"></script>
-<script src="../js/shop/sb.js"></script>
-<script src="../js/shop/cart.js"></script>
-<script src="../js/shop/ui.js"></script>
+<script src="../js/config.js?v=20261230h"></script>
+<script src="../js/shop/sb.js?v=20261230h"></script>
+<script src="../js/shop/cart.js?v=20261230h"></script>
+<script src="../js/shop/ui.js?v=20261230h"></script>
 <script>
 (function () {
   const DB = window.PieceDB, U = window.PieceUI, t = U.t, $ = id => document.getElementById(id);
@@ -120,13 +120,13 @@
     try {
       if (authMode === 'up') {
         const r = await DB.signUp(email, pass, $('inName').value.trim());
-        if (!r.access_token) { alertBox('ok', U.lang() === 'ar' ? 'أرسلنا إليك رسالة تأكيد.' : 'We sent you a confirmation email.'); authMode = 'in'; paintTabs(); return; }
+        if (!r.access_token) { alertBox('ok', U.lang() === 'ar' ? 'بعتنالك إيميل تأكيد.' : 'We sent you a confirmation email.'); authMode = 'in'; paintTabs(); return; }
       } else await DB.signIn(email, pass);
       user = DB.currentUser();
       await boot();
     } catch (err) {
       alertBox('bad', err.message === 'Invalid login credentials'
-        ? (U.lang() === 'ar' ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' : 'Wrong email or password.')
+        ? (U.lang() === 'ar' ? 'الإيميل أو الباسورد مش صح.' : 'Wrong email or password.')
         : (err.message || t('err_generic')));
     } finally { btn.disabled = false; btn.textContent = authMode === 'in' ? t('signin') : t('signup'); }
   };
@@ -168,7 +168,7 @@
     host.innerHTML = '';
     try {
       const rows = await DB.addresses();
-      if (!rows.length) { host.innerHTML = '<p style="color:var(--muted)">' + (U.lang() === 'ar' ? 'لا توجد عناوين محفوظة.' : 'No saved addresses yet.') + '</p>'; return; }
+      if (!rows.length) { host.innerHTML = '<p style="color:var(--muted)">' + (U.lang() === 'ar' ? 'مفيش عناوين محفوظة.' : 'No saved addresses yet.') + '</p>'; return; }
       host.innerHTML = rows.map(a =>
         '<div class="addr" style="cursor:default" data-id="' + a.id + '">' +
           '<span class="t" style="flex:1"><b>' + U.esc(a.label || '') + ' · ' + U.esc(a.phone || '') + '</b>' +
@@ -205,7 +205,7 @@
     paint(); paintTabs();
     $('authCard').hidden = !!user;
     $('accountBody').hidden = !user;
-    if (!DB.configured) alertBox('bad', U.lang() === 'ar' ? 'المتجر غير متصل بقاعدة البيانات.' : 'The store database is not connected.');
+    if (!DB.configured) alertBox('bad', U.lang() === 'ar' ? 'المتجر مش متوصل بقاعدة البيانات.' : 'The store database is not connected.');
     if (user) { await loadOrders(); await loadAddresses(); }
   }
   boot();

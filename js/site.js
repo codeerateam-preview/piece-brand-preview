@@ -132,7 +132,7 @@ $("openCmp").onclick=()=>{
     ["Category",items.map(p=>p.cat).join("</div><div>")],
     ["Fit",items.map(p=>p.fit).join("</div><div>")],
     ["Material",items.map(p=>((lang==="ar"&&p.mats_ar)?p.mats_ar:p.mats)[0][1]).join("</div><div>")],
-    ["Sizes",items.map(p=>p.sizes.join(" · ")).join("</div><div>")]];
+    ["Sizes",items.map(p=>p.sizes.map(sizeLabel).join(" · ")).join("</div><div>")]];
   t.innerHTML=rows.map(r=>`<div class="cmp-row" style="grid-template-columns:120px repeat(${items.length},1fr)"><div class="c-label">${r[0]}</div><div>${r[1]}</div></div>`).join("");
   $("cmp").showModal();
 };
@@ -149,7 +149,7 @@ function openQV(p){
   $("qvMats").innerHTML=((lang==="ar"&&p.mats_ar)?p.mats_ar:p.mats).map(m=>`<b>${m[0]}</b> — ${m[1]}`).join("<br>")+`<br><b>FIT</b> — ${p.fit}`;
   $("qvFront").className="on";$("qvBack").className="";$("qvBack").style.display=p.back?"":"none";$("qvBack").style.display=$("qvFront").style.display=p.back?"":"none";$("qvBack").style.display=$("qvFront").style.display=p.back?"":"none";
   const sz=$("qvSizes");sz.innerHTML="";
-  p.sizes.forEach(s=>{
+  p.sizes.forEach(s=>{s=sizeLabel(s);
     const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=s;
     b.onclick=()=>{qvSize=s;sz.querySelectorAll(".chip").forEach(c=>c.classList.remove("sel"));b.classList.add("sel");};
     sz.appendChild(b);
@@ -284,6 +284,7 @@ const CATS_AR={"All":"الكل","Bags":"شنط","Tops":"توبات","Dresses":"�
 const AR={};
 P.forEach(p=>{const a=AR[p.id];if(a){p.name_ar=a.n;p.story_ar=a.s;p.fit_ar=a.f;}});
 window.__STARTERS=JSON.parse(JSON.stringify(P));
+function sizeLabel(v){return lang==="ar"&&/^one size$/i.test(String(v||"").trim())?"مقاس واحد":v;}
 function L(p,f){return lang==="ar"?(p[f+"_ar"]||p[f]):p[f];}
 function catName(c){return lang==="ar"?(CATS_AR[c]||c):c;}
 const MATS_AR={"Yarn":"الخيط","Hook":"الإبرة","Motif":"الموتيف","Trim":"الحافة","Edge":"الحافة","Pockets":"الجيوب","Brim":"الحافة","Stuffing":"الحشو","Ring":"الحلقة","Set":"المجموعة","Shell":"الخامة","Cut":"القصّة","Care":"العناية","Lining":"البطانة","Fit":"القصّة","Strap":"السير","Sole":"النعل","Size":"المقاس"};
@@ -357,9 +358,9 @@ try_hint_t:"غرفة القياس",try_hint_p:"اختاري قطع من الشر
 front:"قدام",back:"ورا",size_lbl:"الحجم",rot_lbl:"تدوير",remove_layer:"شيلي القطعة دي",clear_all:"امسحي الكل",
 try_note:"بورد بروتوتايب: صورة كل قطعة بتتركّب على بورد واحدة عشان تكوّني اللوك كله. مفيش أي صورة ليكي مطلوبة أو بتتاخد.",
 lk_eyeb:"تسوقي اللوك",lk_h2:"تسوقي <em>اللوك.</em>",lk_sub:"صورة واحدة فيها كل القطع. دوسي على أي نقطة تفتحلك القطعة بسعرها ومقاساتها، وبعدين نزّليها شلتك.",lk_in:"في اللوك ده",lk_total:"إجمالي اللوك",lk_note:"كل نقطة بتفتح نفس المنتج بنفس السعر والمقاسات اللي في جريد المتجر — كتالوج واحد ومفيش تكرار.",
-vd_eyeb:"فيديو قابل للشراء",vd_h2:"اتفرجي عليه، <em>وبعدين البسيه.</em>",vd_sub:"فيديوهات قصيرة للدفعة. تشغيل وإيقاف وكتم وشاشة كاملة — والقطعة اللي على الشاشة على بعد ضغطة من شلتك.",vd_now:"على الشاشة دلوقتي",vd_empty_t:"الفيديوهات لسه بتتقص.",vd_empty_p:"المشغّل جاهز — تشغيل وإيقاف وصوت وشاشة كاملة ووسم القطعة — وهينزل مع أول كليب.",vd_panel_t:"القسم ده هيعمل إيه",vd_panel_p:"كل كليب بيشيل وسم القطعة بتاعه: الاسم والسعر وزرار بيودّي لنفس الشلة.",
+vd_eyeb:"فيديو قابل للشراء",vd_h2:"اتفرجي عليه، <em>وبعدين البسيه.</em>",vd_sub:"فيديوهات قصيرة للدفعة. تشغيل وإيقاف وكتم وشاشة كاملة — والقطعة اللي على الشاشة على بعد ضغطة من شلتك.",vd_now:"على الشاشة دلوقتي",vd_empty_t:"الفيديوهات لسه بتتقص.",vd_empty_p:"المشغّل جاهز — تشغيل وإيقاف وصوت وشاشة كاملة ووسم القطعة — وهينزل مع أول كليب.",vd_panel_t:"القسم ده هيعمل إيه",vd_panel_p:"كل كليب بيشيل وسم القطعة بتاعه: الاسم والسعر وزرار بيودّي لنفس الشنطة.",
 wish_t:"المفضلة",bag_t:"شلتك",total_lbl:"الإجمالي",checkout_btn:"إتمام الشراء",
-checkout_note:"<b>مفيش دفع بيحصل هنا.</b> الشلة بتحفظ قطعك وإنتي بتتفرجي.",
+checkout_note:"<b>مفيش دفع بيحصل هنا.</b> الشنطة بتحفظ قطعك وإنتي بتتفرجي.",
 wish_empty:"لسه مفيش حاجة.<br>دوسي على القلب على أي قطعة.",bag_empty:"شلتك فاضية.<br>الدفعة مستنياكي.",
 cmp_t:"جنب بعض",cmp_tray:"قارني",cmp_piece:"القطعة",cmp_price:"السعر",cmp_cat:"القسم",cmp_fit:"القصّة",cmp_mat:"الخامة",cmp_sizes:"المقاسات",
 qv_add:"ضيفي للشلة",qv_wish:"♡ المفضلة",qv_wished:"♥ محفوظة",qv_try:"جرّبيها",qv_size_link:"مش متأكدة؟ اعرفي مقاسك ↓",qv_comp:"بيكمّلوا اللوك",drop01:"دروب 01",
@@ -495,7 +496,7 @@ $("openCmp").onclick=()=>{
     [t("cmp_cat"),[""].concat(items.map(p=>catName(p.cat)))],
     [t("cmp_fit"),[""].concat(items.map(p=>L(p,"fit")))],
     [t("cmp_mat"),[""].concat(items.map(p=>((lang==="ar"&&p.mats_ar)?p.mats_ar:p.mats)[0][1]))],
-    [t("cmp_sizes"),[""].concat(items.map(p=>p.sizes.join(" · ")))]];
+    [t("cmp_sizes"),[""].concat(items.map(p=>p.sizes.map(sizeLabel).join(" · ")))]];
   $("cmpTable").innerHTML=rows.map(r=>`<div class="cmp-row" style="grid-template-columns:120px repeat(${items.length},1fr)"><div class="c-label">${r[0]}</div>${r[1].slice(1).map(c=>`<div>${c}</div>`).join("")}</div>`).join("");
   $("cmp").showModal();
 };
@@ -514,7 +515,7 @@ function renderBag(){
     const q=it.qty||1;total+=it.price*q;
     const prod=P.find(x=>x.id===it.id||(x.uuid&&x.uuid===it.id));const nm=prod?L(prod,"name"):it.name;const ct=prod?catName(prod.cat):it.cat;
     const d=document.createElement("div");d.className="dr-item";
-    d.innerHTML=`<img src="${String(it.img||"").replace(/^(\.\.\/)+/,"")}" alt="${nm}"><div><div class="b-name">${nm}</div><div class="b-meta">${t("size_pre")} ${it.size} · ${ct}${q>1?` · ×${q}`:""}</div><div class="b-price">${fmt(it.price*q)}</div></div><button class="b-rm" aria-label="Remove ${nm}">✕</button>`;
+    d.innerHTML=`<img src="${String(it.img||"").replace(/^(\.\.\/)+/,"")}" alt="${nm}"><div><div class="b-name">${nm}</div><div class="b-meta">${t("size_pre")} ${sizeLabel(it.size)} · ${ct}${q>1?` · ×${q}`:""}</div><div class="b-price">${fmt(it.price*q)}</div></div><button class="b-rm" aria-label="Remove ${nm}">✕</button>`;
     d.querySelector(".b-rm").onclick=()=>{bag.splice(i,1);save();syncBadges();renderBag();};
     w.appendChild(d);
   });
@@ -528,7 +529,7 @@ function openQV(p){
   $("qvMats").innerHTML=((lang==="ar"&&p.mats_ar)?p.mats_ar:p.mats).map(m=>`<b>${matLabel(m[0])}</b> — ${m[1]}`).join("<br>")+`<br><b>${matLabel("Fit")}</b> — ${L(p,"fit")}`;
   $("qvFront").className="on";$("qvBack").className="";$("qvBack").style.display=p.back?"":"none";$("qvBack").style.display=$("qvFront").style.display=p.back?"":"none";$("qvBack").style.display=$("qvFront").style.display=p.back?"":"none";
   const sz=$("qvSizes");sz.innerHTML="";
-  p.sizes.forEach(s=>{
+  p.sizes.forEach(s=>{s=sizeLabel(s);
     const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=s;
     b.onclick=()=>{qvSize=s;sz.querySelectorAll(".chip").forEach(c=>c.classList.remove("sel"));b.classList.add("sel");};
     sz.appendChild(b);

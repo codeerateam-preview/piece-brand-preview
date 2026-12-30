@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css">
-<link rel="stylesheet" href="../css/shop.css">
+<link rel="stylesheet" href="../css/site.css?v=20261230h">
+<link rel="stylesheet" href="../css/shop.css?v=20261230h">
 </head>
 <body class="shop">
 <div id="siteHeader"></div>
@@ -70,10 +70,10 @@
 </main>
 <div id="siteFooter"></div>
 
-<script src="../js/config.js"></script>
-<script src="../js/shop/sb.js"></script>
-<script src="../js/shop/cart.js"></script>
-<script src="../js/shop/ui.js"></script>
+<script src="../js/config.js?v=20261230h"></script>
+<script src="../js/shop/sb.js?v=20261230h"></script>
+<script src="../js/shop/cart.js?v=20261230h"></script>
+<script src="../js/shop/ui.js?v=20261230h"></script>
 <script>
 (function () {
   const C = window.PieceCart, DB = window.PieceDB, U = window.PieceUI, t = U.t;
@@ -108,9 +108,9 @@
 
   if (!DB.configured) {
     document.getElementById('connNotice').innerHTML =
-      '<div class="notice warn"><b>' + (U.lang() === 'ar' ? 'هذه الصفحة غير متصلة بقاعدة بيانات المتجر بعد.' : 'This page is not connected to the store database yet.') +
+      '<div class="notice warn"><b>' + (U.lang() === 'ar' ? 'الصفحة دي مش متوصلة بقاعدة بيانات المتجر لسه.' : 'This page is not connected to the store database yet.') +
       '</b> ' + (U.lang() === 'ar'
-        ? 'الحقيبة تعمل ومحفوظة على هذا الجهاز، لكن الأسعار والمخزون ورموز الخصم لا يمكن التحقق منها قبل ربط قاعدة البيانات.'
+        ? 'الشنطة شغالة ومحفوظة على الجهاز، لكن الأسعار والمخزون وأكواد الخصم مش هيتأكدوا غير لما قاعدة البيانات تتوصل.'
         : 'The bag works and is saved on this device, but stock, prices and coupon codes cannot be checked until the Supabase keys are in place.') + '</div>';
   }
 
@@ -130,7 +130,10 @@
       const low = cap != null && cap <= 3 && cap > 0;
       const out = cap != null && cap <= 0;
       const name = U.lang() === 'ar' && it.name_ar ? it.name_ar : it.name;
-      const sizeLbl = (U.lang() === 'ar' && /^one size$/i.test(it.size || '')) ? 'مقاس واحد' : it.size;
+      const oneSize = /^one size$/i.test(it.size || '');
+      const sizeLbl = !it.size ? '' : (U.lang() === 'ar'
+        ? (oneSize ? 'مقاس واحد' : ('المقاس ' + it.size))
+        : (oneSize ? 'One size' : ('Size ' + it.size)));
       return '<div class="cart-row" data-i="' + i + '">' +
         '<div class="th">' + (it.img ? '<img src="' + U.esc(it.img) + '" alt="' + U.esc(name) + '">' : '') + '</div>' +
         '<div>' +
@@ -206,7 +209,7 @@
         }
         return it;
       });
-      if (changed) { items = C.write(items); U.toast(U.lang() === 'ar' ? 'حُدِّثت الأسعار من المتجر' : 'Prices were updated from the store'); }
+      if (changed) { items = C.write(items); U.toast(U.lang() === 'ar' ? 'الأسعار اتحدّثت من المتجر' : 'Prices were updated from the store'); }
       // clamp quantities to available stock
       items = items.map(it => {
         const p = byId[it.id];
@@ -221,7 +224,7 @@
       render();
     } catch (e) {
       document.getElementById('connNotice').innerHTML =
-        '<div class="notice bad">' + (U.lang() === 'ar' ? 'تعذّر قراءة المنتجات من قاعدة البيانات الآن. ' : 'Could not read the products from the database right now. ') + U.esc(e.message) + '</div>';
+        '<div class="notice bad">' + (U.lang() === 'ar' ? 'مش قادرين نقرأ المنتجات من قاعدة البيانات دلوقتي. ' : 'Could not read the products from the database right now. ') + U.esc(e.message) + '</div>';
     }
   }
 
@@ -232,7 +235,7 @@
     if (!code) { C.setCoupon(null); discount = null; msg.className = 'coupon-msg'; msg.textContent = ''; paintTotals(); return; }
     if (!DB.configured) {
       msg.className = 'coupon-msg bad';
-      msg.textContent = U.lang() === 'ar' ? 'يُتحقق من رمز الخصم عبر المتجر، والمتجر غير متصل بقاعدة البيانات بعد.' : 'Coupons are checked against the store, which is not connected yet.';
+      msg.textContent = U.lang() === 'ar' ? 'كود الخصم بيتأكد من المتجر، والمتجر مش متوصل بقاعدة البيانات لسه.' : 'Coupons are checked against the store, which is not connected yet.';
       return;
     }
     msg.className = 'coupon-msg'; msg.textContent = '…';
@@ -241,12 +244,12 @@
       if (!res || !res.valid) {
         discount = null; C.setCoupon(null);
         msg.className = 'coupon-msg bad';
-        msg.textContent = (res && res.message) || (U.lang() === 'ar' ? 'هذا الرمز غير صالح.' : 'That code is not valid.');
+        msg.textContent = (res && res.message) || (U.lang() === 'ar' ? 'الكود ده مش شغال.' : 'That code is not valid.');
       } else {
         discount = { code: res.code, amount: Number(res.amount) || 0, kind: res.kind };
         C.setCoupon(discount);
         msg.className = 'coupon-msg ok';
-        msg.textContent = (U.lang() === 'ar' ? 'تم تطبيق الرمز: ' : 'Applied: ') + discount.code + ' (−' + U.money(discount.amount) + ')';
+        msg.textContent = (U.lang() === 'ar' ? 'الكود اتطبق: ' : 'Applied: ') + discount.code + ' (−' + U.money(discount.amount) + ')';
       }
     } catch (e) {
       discount = null; C.setCoupon(null);
@@ -259,7 +262,7 @@
   document.getElementById('toCheckout').onclick = () => {
     if (!items.length) return;
     const blocked = items.find(it => { const st = stockInfo[it.id]; return st && st.stock_mode === 'stock' && st.stock_qty != null && Number(st.stock_qty) <= 0; });
-    if (blocked) { U.toast(U.lang() === 'ar' ? 'أزل القطع التي نفدت أولًا' : 'Remove the sold-out pieces first'); return; }
+    if (blocked) { U.toast(U.lang() === 'ar' ? 'شيل القطع اللي خلصت الأول' : 'Remove the sold-out pieces first'); return; }
     if (discount) C.setCoupon(discount);
     location.href = 'checkout.html';
   };

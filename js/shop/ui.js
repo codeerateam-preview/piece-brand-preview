@@ -32,33 +32,33 @@
       loading: 'Loading…', total_items: 'Total', delivery_to: 'Deliver to', change: 'Change', back_to_cart: 'Back to bag'
     },
     ar: {
-      shop: 'المتجر', cart: 'الحقيبة', account: 'حسابي', slogan: 'أكثر من مجرد قطعة',
-      bag: 'حقيبتك', empty_bag: 'حقيبتك فارغة.', empty_bag_sub: 'ستبقى القطع التي تضيفها هنا حتى تكون مستعدًا.',
-      keep_shopping: 'متابعة التصفح', cart_title: 'حقيبت<em>ك</em>', cart_sub: 'كل ما هنا محفوظ لك، ولا يُخصم أي مبلغ الآن.',
-      item: 'قطعة', items: 'قطع', remove: 'إزالة', subtotal: 'المجموع الفرعي', shipping: 'الشحن', discount: 'الخصم',
-      total: 'الإجمالي', checkout: 'متابعة الدفع', coupon: 'رمز الخصم', apply: 'تطبيق', remove_coupon: 'إزالة الرمز',
-      calc_at_checkout: 'يُحسب عند الدفع', free: 'مجانًا',
-      secure: 'الدفع تحويل يدوي نؤكده بأنفسنا، ولا يُخصم أي مبلغ من هذه الصفحة.',
-      qty: 'الكمية', out_of_stock: 'المتبقي {n} فقط', sold_out: 'نفدت الكمية',
-      checkout_title: 'إتمام <em>الطلب</em>', step_account: 'الحساب', step_address: 'التوصيل', step_pay: 'الدفع', step_review: 'المراجعة',
-      signin: 'تسجيل الدخول', signup: 'إنشاء حساب', email: 'البريد الإلكتروني', password: 'كلمة المرور', fullname: 'الاسم الكامل', phone: 'رقم الهاتف',
-      have_account: 'لديك حساب بالفعل؟', need_account: 'أول مرة معنا؟', account_required: 'يلزم حساب لإتمام الطلب، لتبقى قطعك وفواتيرك وحالة طلبك معك.',
-      addr_title: 'إلى أين نوصل الطلب؟', governorate: 'المحافظة', city: 'المدينة أو المنطقة', street: 'الشارع', building: 'المبنى والدور والشقة',
-      landmark: 'علامة مميزة (اختياري)', notes: 'ملاحظة على الطلب (اختياري)', save_addr: 'احفظ هذا العنوان في المرة القادمة',
-      new_addr: 'استخدام عنوان جديد', saved_addr: 'العناوين المحفوظة', pay_title: 'كيف تدفع؟',
-      pay_manual: 'تحويل يدوي', pay_manual_sub: 'فودافون كاش أو إنستاباي. نرسل إليك بيانات التحويل، ويبقى الطلب غير مدفوع حتى نؤكده.',
-      pay_cod: 'الدفع عند الاستلام', pay_cod_sub: 'تدفع للمندوب عند وصول الطلب، إن كان متاحًا في منطقتك.',
-      review: 'المراجعة', place_order: 'تأكيد الطلب', placing: 'جارٍ تسجيل الطلب…',
-      order_note: 'بتأكيد الطلب فإنك تقر بأن بيانات التوصيل أعلاه صحيحة.',
-      order_placed: 'تم تسجيل الطلب', order_no: 'طلب', thanks: 'شكرًا لك، قطعك محفوظة.',
-      pay_next: 'الخطوة التالية: حوّل المبلغ ثم أرسل إلينا رقم عملية التحويل. يبقى الطلب بانتظار الدفع حتى نؤكده من لوحة التحكم.',
-      view_order: 'عرض الطلب', track_title: 'حالة <em>الطلب</em>',
-      status_pending: 'بانتظار الدفع', status_confirmed: 'مؤكد', status_packed: 'تم التجهيز', status_shipped: 'تم الشحن', status_delivered: 'تم التوصيل', status_cancelled: 'ملغى',
-      account_title: 'حساب<em>ك</em>', orders: 'الطلبات', no_orders: 'لا توجد طلبات بعد.', addresses: 'العناوين', signout: 'تسجيل الخروج',
-      cancel_order: 'إلغاء الطلب', cancel_confirm: 'هل تريد إلغاء هذا الطلب؟', not_signed: 'يرجى تسجيل الدخول لعرض طلباتك.',
-      login_title: 'سجّل الدخول للمتابعة', login_sub: 'حقيبتك محفوظة. سجّل الدخول وتابع من حيث توقفت.',
-      err_required: 'يرجى تعبئة هذا الحقل.', err_email: 'البريد الإلكتروني غير صحيح.', err_generic: 'حدث خطأ، يرجى المحاولة مرة أخرى.',
-      loading: 'جارٍ التحميل…', total_items: 'الإجمالي', delivery_to: 'التوصيل إلى', change: 'تغيير', back_to_cart: 'العودة إلى الحقيبة'
+      shop: 'المتجر', cart: 'الشنطة', account: 'حسابي', slogan: 'أكتر من مجرد قطعة',
+      bag: 'شنطتك', empty_bag: 'شنطتك فاضية.', empty_bag_sub: 'القطع اللي تضيفيها هتستناك هنا لحد ما تكوني جاهزة.',
+      keep_shopping: 'كمّلي فرجة', cart_title: 'شنطت<em>ك</em>', cart_sub: 'كل حاجة هنا محفوظة لك، ومفيش أي مبلغ بيتخصم دلوقتي.',
+      item: 'قطعة', items: 'قطع', remove: 'شيل', subtotal: 'الإجمالي قبل الشحن', shipping: 'الشحن', discount: 'الخصم',
+      total: 'الإجمالي', checkout: 'كمّلي الأوردر', coupon: 'كود خصم', apply: 'تطبيق', remove_coupon: 'شيل الكود',
+      calc_at_checkout: 'بيتحسب عند الدفع', free: 'مجاني',
+      secure: 'الدفع تحويل يدوي وإحنا اللي بنأكده، ومفيش أي مبلغ بيتخصم من هنا.',
+      qty: 'الكمية', out_of_stock: 'فاضل {n} بس', sold_out: 'خلص',
+      checkout_title: 'كمّلي <em>الأوردر</em>', step_account: 'الحساب', step_address: 'التوصيل', step_pay: 'الدفع', step_review: 'المراجعة',
+      signin: 'دخول', signup: 'حساب جديد', email: 'الإيميل', password: 'الباسورد', fullname: 'الاسم بالكامل', phone: 'رقم الموبايل',
+      have_account: 'عندك حساب بالفعل؟', need_account: 'أول مرة معانا؟', account_required: 'محتاجين حساب عشان تعملي أوردر، عشان قطعك وفواتيرك وحالة الأوردر تفضل معاك.',
+      addr_title: 'نوصّل فين؟', governorate: 'المحافظة', city: 'المدينة أو المنطقة', street: 'الشارع', building: 'العمارة والدور والشقة',
+      landmark: 'علامة مميزة (اختياري)', notes: 'ملاحظة على الأوردر (اختياري)', save_addr: 'احفظي العنوان للمرة الجاية',
+      new_addr: 'عنوان جديد', saved_addr: 'عناوين محفوظة', pay_title: 'هتدفعي إزاي؟',
+      pay_manual: 'تحويل يدوي', pay_manual_sub: 'فودافون كاش أو إنستاباي. بنبعتلك بيانات التحويل، والأوردر بيفضل مش مدفوع لحد ما نأكده.',
+      pay_cod: 'الدفع عند الاستلام', pay_cod_sub: 'تدفعي للمندوب لما الأوردر يوصل، لو متاح في منطقتك.',
+      review: 'المراجعة', place_order: 'أكدي الأوردر', placing: 'بنعمل الأوردر…',
+      order_note: 'لما تأكدي الأوردر، إنتي بتأكدي إن بيانات التوصيل اللي فوق صح.',
+      order_placed: 'الأوردر اتسجل', order_no: 'أوردر', thanks: 'شكرًا، قطعك محفوظة.',
+      pay_next: 'الخطوة الجاية: حوّلي المبلغ وابعتيلنا رقم التحويل. الأوردر هيفضل مستني الدفع لحد ما نأكده من لوحة التحكم.',
+      view_order: 'شوف الأوردر', track_title: 'حالة <em>الأوردر</em>',
+      status_pending: 'مستني الدفع', status_confirmed: 'اتأكد', status_packed: 'اتجهز', status_shipped: 'اتشحن', status_delivered: 'اتوصل', status_cancelled: 'ملغي',
+      account_title: 'حساب<em>ك</em>', orders: 'الأوردرات', no_orders: 'مفيش أوردرات لسه.', addresses: 'العناوين', signout: 'خروج',
+      cancel_order: 'إلغاء الأوردر', cancel_confirm: 'تلغي الأوردر ده؟', not_signed: 'سجّلي الدخول عشان تشوفي أوردراتك.',
+      login_title: 'سجّلي الدخول لتكمّلي', login_sub: 'شنطتك محفوظة. سجّلي الدخول وكمّلي من حيث ما وقفتي.',
+      err_required: 'املأي الخانة دي.', err_email: 'الإيميل ده شكله مش صح.', err_generic: 'حصلت مشكلة، جربي تاني.',
+      loading: 'لحظة…', total_items: 'الإجمالي', delivery_to: 'التوصيل لـ', change: 'تغيير', back_to_cart: 'رجوع للشنطة'
     }
   };
 
@@ -84,8 +84,10 @@
     if (!s) return '';
     const d = new Date(s);
     try {
-      return d.toLocaleDateString(lang() === 'ar' ? 'ar-EG' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) +
-        ' · ' + d.toLocaleTimeString(lang() === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+      // Latin digits everywhere: the prices use them, so the dates must match
+      const loc = lang() === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
+      return d.toLocaleDateString(loc, { day: '2-digit', month: 'short', year: 'numeric' }) +
+        ' · ' + d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
     } catch (e) { return d.toISOString().slice(0, 16).replace('T', ' '); }
   }
 
