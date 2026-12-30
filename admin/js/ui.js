@@ -208,8 +208,10 @@ export function dateStr(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
   const loc = LANG === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
-  return d.toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' }) +
-    ' · ' + d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+  const date = d.toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' });
+  const time = d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+  /* non-breaking spaces keep the date and the am/pm marker on one line */
+  return `${date} \u00b7 ${time}`.replace(/ /g, '\u00a0');
 }
 /* media stored relative to the site root ("assets/p1.jpg") must resolve from /admin/ */
 export function mediaUrl(u) {
