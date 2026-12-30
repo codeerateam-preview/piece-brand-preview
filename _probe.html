@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>probe</title>
+<style>html,body{margin:0;background:#eee}iframe{border:0;background:#fff;display:block}</style></head>
+<body>
+<script>
+window.PROBE={done:false,results:[]};
+(async function(){
+  const W=parseInt(new URLSearchParams(location.search).get('w')||'390',10);
+  const pages=(new URLSearchParams(location.search).get('p')||'index.html,shop/cart.html,shop/checkout.html,shop/account.html,shop/order.html,about.html,faq.html,privacy.html,returns.html,shipping.html,contact.html').split(',');
+  const fr=document.createElement('iframe');
+  fr.style.width=W+'px'; fr.style.height='900px';
+  document.body.appendChild(fr);
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  for(const p of pages){
+    await new Promise(res=>{fr.onload=()=>res();fr.src=p+'?probe='+Date.now();});
+    await sleep(1400);
+    try{
+      const w=fr.contentWindow,d=w.document;
+      const iw=w.innerWidth;
+      const over=[];
+      d.querySelectorAll('body *').forEach(e=>{const b=e.getBoundingClientRect();
+        if(b.width>0&&(b.right>iw+1||b.left<-1)){over.push((e.id?'#'+e.id:e.tagName.toLowerCase()+'.'+String(e.className||'').split(' ')[0])+'['+Math.round(b.left)+','+Math.round(b.right)+']');}});
+      const small=[];
+      d.querySelectorAll('a,button,input,select,textarea,[role=button]').forEach(e=>{const b=e.getBoundingClientRect();
+        if(b.width>0&&b.height>0&&(b.height<44||b.width<44)){small.push((e.id?'#'+e.id:e.tagName.toLowerCase()+'.'+String(e.className||'').split(' ')[0])+' '+Math.round(b.width)+'x'+Math.round(b.height));}});
+      const fs=s=>{const e=d.querySelector(s);return e?Math.round(parseFloat(w.getComputedStyle(e).fontSize)*10)/10:null;};
+      PROBE.results.push({page:p,iw,sw:d.documentElement.scrollWidth,over:over.slice(0,8),overCount:over.length,
+        smallCount:small.length,small:small.slice(0,8),
+        h1:fs('h1'),h2:fs('h2.sec')||fs('h2'),h3:fs('h3'),body:fs('p'),price:fs('.pr')||fs('.price')||fs('.p-price')||fs('.price b'),
+        h1Text:(d.querySelector('h1')||{}).textContent?d.querySelector('h1').textContent.trim().slice(0,30):''});
+    }catch(e){PROBE.results.push({page:p,error:String(e)});}
+  }
+  PROBE.done=true;
+})();
+</script>
+</body></html>
