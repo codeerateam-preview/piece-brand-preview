@@ -1,5 +1,6 @@
 /* PIECE admin — DOM + i18n helpers. No framework, no build step. */
-import { icon } from './icons.js?v=27';
+import { icon } from './icons.js?v=28';
+export { icon };
 
 const LANG_KEY = 'piece-admin-lang';
 export let LANG = localStorage.getItem(LANG_KEY) || 'ar';

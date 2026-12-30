@@ -1,8 +1,8 @@
-import { select, selectOne, update, sb } from '../api.js?v=27';
+import { select, selectOne, update, sb } from '../api.js?v=28';
 import {
   h, t, LANG, money, num, dataTable, badge, pageHead, pager, toast, errText, clear, dateStr,
   STATUS_TONE, PAY_TONE, statusLabel, payLabel, form, modal, mediaUrl, comboBox, searchField, icon,
-} from '../ui.js?v=27';
+} from '../ui.js?v=28';
 
 const STATUSES = ['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
 const PAYS = ['unpaid', 'pending_review', 'paid', 'refunded'];
