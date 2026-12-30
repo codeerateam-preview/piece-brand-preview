@@ -1,5 +1,5 @@
-import { select, countRows } from '../api.js?v=21';
-import { h, t, money, num, dateStr, dataTable, badge, statusLabel, STATUS_TONE, payLabel, PAY_TONE, pageHead, LANG } from '../ui.js?v=21';
+import { select, countRows } from '../api.js?v=22';
+import { h, t, money, num, dateStr, dataTable, badge, statusLabel, STATUS_TONE, payLabel, PAY_TONE, pageHead, LANG } from '../ui.js?v=22';
 
 export async function render(el, params, ctx) {
   const [published, draft, orders, pending, subs] = await Promise.all([
@@ -41,7 +41,7 @@ export async function render(el, params, ctx) {
           rows: orders.data,
           onRowClick: (r) => { location.hash = `#/orders/${r.id}`; },
           columns: [
-            { label: t('الأوردر', 'Order'), render: (r) => h('div', null, h('div', { class: 'cell-main' }, r.order_number), h('div', { class: 'cell-sub' }, r.customer_name)) },
+            { label: t('الأوردر', 'Order'), render: (r) => h('div', null, h('div', { class: 'cell-main nw' }, r.order_number), h('div', { class: 'cell-sub' }, r.customer_name)) },
             { label: t('الإجمالي', 'Total'), num: true, render: (r) => money(r.total) },
             { label: t('الحالة', 'Status'), render: (r) => badge(statusLabel(r.status), STATUS_TONE[r.status]) },
             { label: t('الدفع', 'Payment'), render: (r) => badge(payLabel(r.payment_status), PAY_TONE[r.payment_status]) },
