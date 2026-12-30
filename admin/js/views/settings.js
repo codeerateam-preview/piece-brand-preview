@@ -1,5 +1,5 @@
-import { select, insert, update, sb } from '../api.js?v=6';
-import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, dateStr } from '../ui.js?v=6';
+import { select, insert, update, sb } from '../api.js?v=7';
+import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, dateStr } from '../ui.js?v=7';
 
 /* keys the storefront reads; the editor also allows any new key */
 const KNOWN = {
