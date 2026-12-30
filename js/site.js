@@ -197,7 +197,7 @@ function syncBadges(){$("bagCount").textContent=bag.reduce((a,it)=>a+(it.qty||1)
 const LOOKS=[
  {id:"look-01",img:"assets/look-01.jpg",t_en:"Daylight, easy",t_ar:"نهار، على مهلي",
   s_en:"The sea dress and the cream bag, shot in the studio before the heat.",
-  s_ar:"فستان البحر والشنطة الكريمي، في الاستوديو قبل الحر.",
+  s_ar:"فستان البحر والشنطة الكريمي، قبل ما الحر يبدأ.",
   spots:[{pid:"p8",x:46,y:42},{pid:"p3",x:68,y:62}]},
  {id:"look-02",img:"assets/look-02.jpg",t_en:"Home, slow",t_ar:"بيت، على مهله",
   s_en:"The blue throw and the textured cushion, in the corner that gets the morning.",
