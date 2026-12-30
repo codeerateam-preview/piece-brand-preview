@@ -101,7 +101,7 @@ function openPicker({ title, options, value, onPick }) {
   let current = value;
   const many = options.length > 6;
   const search = many
-    ? h('input', { type: 'search', class: 'picker-search', dir: 'auto', placeholder: t('دوّر…', 'Search…') })
+    ? h('input', { type: 'search', class: 'picker-search', dir: LANG === 'ar' ? 'rtl' : 'ltr', placeholder: t('دوّر…', 'Search…') })
     : null;
   const list = h('div', { class: 'picker-list' });
   const paint = () => {
