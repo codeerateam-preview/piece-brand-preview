@@ -15,3 +15,18 @@
 .draft-note{background:var(--card,#fff);border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:12px;padding:16px 18px;font-size:14.5px;line-height:1.6;color:var(--muted);margin:0 0 26px}
 .draft-note b{color:var(--ink)}
 @media(max-width:700px){.pg-body{padding-bottom:80px}}
+
+/* language switching: both languages live in the markup, one is shown */
+.lang-ar{display:none}
+[data-lang="ar"] .lang-en{display:none}
+[data-lang="ar"] .lang-ar{display:inline}
+[data-lang="ar"] body{direction:rtl;text-align:right}
+[data-lang="ar"] .eyebrow{flex-direction:row-reverse}
+[data-lang="ar"] .pg-p,[data-lang="ar"] .qa p{text-align:right}
+[data-lang="ar"] .qa summary{flex-direction:row-reverse}
+[data-lang="ar"] .pg-h1,[data-lang="ar"] .pg-h2{letter-spacing:0}
+
+/* shipping zones */
+.zone-table{max-width:820px;border-top:1px solid var(--line);margin:6px 0 18px}
+.zone-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:16.5px}
+.zone-row b{font-family:var(--mono);font-size:14px;color:var(--blue);white-space:nowrap}

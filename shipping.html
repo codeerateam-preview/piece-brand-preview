@@ -1,38 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Shipping — Piece</title>
-<meta name="description" content="Everything about how an order travels, from the making to your door.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Piece">
-<meta property="og:title" content="Shipping — Piece">
-<meta property="og:image" content="assets/brand/piece-wordmark.png">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Shipping inside Egypt, priced by zone.">
 <link rel="icon" type="image/png" href="assets/brand/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=20261230c">
-<link rel="stylesheet" href="css/pages.css?v=20261230c">
+<link rel="stylesheet" href="css/site.css?v=20261230e">
+<link rel="stylesheet" href="css/pages.css?v=20261230e">
 </head>
 <body>
 <header>
   <div class="hd">
     <a class="logo" href="index.html#top"><img class="logo-wordmark" src="assets/brand/piece-wordmark.png" alt="PIECE — More than just a piece"><img class="logo-icon" src="assets/brand/piece-icon.png" alt="PIECE"></a>
-    <nav class="main">
-      <a href="index.html#shop">Shop</a>
-      <a href="about.html">About</a>
-      <a href="faq.html">FAQ</a>
-      <a href="shipping.html" class="on">Shipping</a>
-      <a href="returns.html">Returns</a>
-      <a href="contact.html">Contact</a>
-    </nav>
+    <nav class="main"><a href="index.html#shop"><span class="lang-en">Shop</span><span class="lang-ar">تسوّق</span></a><a href="about.html"><span class="lang-en">About</span><span class="lang-ar">عن المتجر</span></a><a href="faq.html"><span class="lang-en">FAQ</span><span class="lang-ar">أسئلة</span></a><a href="shipping.html" class="on"><span class="lang-en">Shipping</span><span class="lang-ar">الشحن</span></a><a href="returns.html"><span class="lang-en">Returns</span><span class="lang-ar">الإرجاع</span></a><a href="contact.html"><span class="lang-en">Contact</span><span class="lang-ar">تواصل</span></a></nav>
     <div class="hd-search">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17160F" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="pageSearch" type="text" placeholder="Search pieces, materials, moods…" aria-label="Search products">
     </div>
+    <button class="hd-btn" id="langBtn" aria-label="Switch language" style="width:auto;padding:0 15px;border-radius:100px;font-family:var(--mono);font-size:12px;letter-spacing:.05em">ع</button>
     <a class="hd-btn" id="acctBtn" href="shop/account.html" aria-label="Account">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17160F" stroke-width="2"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.6 20c1.4-3.6 4-5.4 7.4-5.4s6 1.8 7.4 5.4"/></svg>
     </a>
@@ -44,40 +33,19 @@
 </header>
 <main id="top">
 <section class="wrap pg-head">
-  <div class="eyebrow">SHIPPING</div>
-  <h1 class="pg-h1">Shipping</h1>
-  <p class="lede">Everything about how an order travels, from the making to your door.</p>
+  <div class="eyebrow"><span class="lang-en">Shipping</span><span class="lang-ar">الشحن</span></div>
+  <h1 class="pg-h1"><span class="lang-en">Shipping</span><span class="lang-ar">الشحن</span></h1>
+  <p class="lede"><span class="lang-en">Every order travels inside Egypt, priced by governorate zone.</span><span class="lang-ar">كل طلب يسافر داخل مصر، وسعره بحسب منطقة المحافظة.</span></p>
 </section>
 <section class="wrap pg-body">
-<div class="draft-note"><b>Draft.</b> Part of this page is marked for review before it goes live. Anything in curly braces is her answer, not ours, and stays visible until she gives it.</div>
-<h2 class="pg-h2">Two times, not one</h2>
-<p class="pg-p">Making, then shipping</p>
-<p class="pg-p">A piece that is ready leaves us quickly. A piece made to your order is made first, then shipped, and the making time is written on its page. The total wait is the two times added together.</p>
-<h2 class="pg-h2">Where we ship</h2>
-<p class="pg-p">Where we ship</p>
-<p class="pg-p">{shipping_zones}</p>
-<h2 class="pg-h2">Cost</h2>
-<p class="pg-p">Shipping cost</p>
-<p class="pg-p">{shipping_cost}</p>
-<p class="pg-p">The exact cost appears at checkout, before you confirm the order.</p>
-<h2 class="pg-h2">Delivery time</h2>
-<p class="pg-p">Time with the courier</p>
-<p class="pg-p">{shipping_time}</p>
-<h2 class="pg-h2">Tracking</h2>
-<p class="pg-p">Following the order</p>
-<p class="pg-p">Your account shows where the order stands: waiting for payment, confirmed, in the making, shipped, delivered. When the courier takes it, the order moves to shipped.</p>
-<h2 class="pg-h2">Packing</h2>
-<p class="pg-p">Packing</p>
-<p class="pg-p">Each piece is wrapped to travel, so it arrives in the state it left in. If the parcel reaches you damaged, keep the packaging and write to us.</p>
-<h2 class="pg-h2">Delays</h2>
-<p class="pg-p">If it is late</p>
-<p class="pg-p">Couriers and holidays can slow an order down. If yours passes the time we gave you, write to us with the order number and we will chase it.</p>
-<h2 class="pg-h2">Address</h2>
-<p class="pg-p">Check the address</p>
-<p class="pg-p">An order goes to the address you enter, so check it before you confirm. If it is wrong, write to us before the order ships.</p>
-<h2 class="pg-h2">Outside Egypt</h2>
-<p class="pg-p">Outside Egypt</p>
-<p class="pg-p">Not yet. Orders are sent inside Egypt for now.</p>
+<h2 class="pg-h2"><span class="lang-en">Two times, not one</span><span class="lang-ar">وقتان، لا وقت واحد</span></h2>
+<p class="pg-p"><span class="lang-en">A piece that is ready leaves us quickly. A piece made to your order is made first, then shipped, and the making time is written on its page. The total wait is the two times added together.</span><span class="lang-ar">القطعة الجاهزة تخرج منّا سريعًا. والقطعة التي تُصنع بحسب طلبك تُصنع أولًا ثم تُشحن، ومدة التصنيع مكتوبة في صفحتها. وإجمالي الانتظار هو مجموع المدتين.</span></p>
+<h2 class="pg-h2"><span class="lang-en">Where we ship, and what it costs</span><span class="lang-ar">إلى أين نشحن، وبكم</span></h2>
+<p class="pg-p"><span class="lang-en">We ship inside Egypt, priced by zone:</span><span class="lang-ar">نشحن داخل مصر، والسعر بحسب المنطقة:</span></p>
+<div class="zone-table"><div class="zone-row"><span><span class="lang-en">Cairo and Giza</span><span class="lang-ar">القاهرة والجيزة</span></span><b>EGP 65</b></div><div class="zone-row"><span><span class="lang-en">Alexandria and the Delta</span><span class="lang-ar">الإسكندرية والدلتا</span></span><b>EGP 85</b></div><div class="zone-row"><span><span class="lang-en">Upper Egypt and the far governorates</span><span class="lang-ar">الصعيد والمحافظات البعيدة</span></span><b>EGP 105</b></div></div>
+<p class="pg-p"><span class="lang-en">The zone is set from the governorate on your delivery address, and the shipping cost appears in the order summary before you confirm.</span><span class="lang-ar">تُحدَّد المنطقة من المحافظة في عنوان التوصيل، ويظهر سعر الشحن في ملخّص الطلب قبل التأكيد.</span></p>
+<h2 class="pg-h2"><span class="lang-en">Payment</span><span class="lang-ar">الدفع</span></h2>
+<p class="pg-p"><span class="lang-en">Payment details are shown at checkout, with the order total.</span><span class="lang-ar">تفاصيل الدفع تظهر في صفحة إتمام الطلب، مع إجمالي الطلب.</span></p>
 </section>
 </main>
 <footer>
@@ -85,29 +53,30 @@
     <div class="f-grid">
       <div>
         <div class="f-logo">Piec<i>e</i></div>
-        <p>PIECE. Pieces made by hand in Egypt. More than just a piece.</p>
+        <p style="margin-top:6px"><a href="https://qrlynx.link/@piece?via_qr=yPB8ZHqT" target="_blank" rel="noopener"><span class="lang-en">All our links</span><span class="lang-ar">كل روابطنا</span></a></p>
+        <p><span class="lang-en">A Cairo brand of pieces worked by hand in small edits. Fewer pieces, made to stay.</span><span class="lang-ar">علامة من القاهرة لقطع تُصنع باليد بدفعات صغيرة. قطع أقل، تبقى أطول.</span></p>
       </div>
       <div>
-        <h5>The shop</h5>
-        <li><a href="index.html#shop">Shop all pieces</a></li>
-        <li><a href="index.html#looks">Shop the look</a></li>
-        <li><a href="index.html#videos">Shoppable video</a></li>
-        <li><a href="shop/account.html">Your account</a></li>
+        <h5><span class="lang-en">The shop</span><span class="lang-ar">المتجر</span></h5>
+        <li><a href="index.html#shop"><span class="lang-en">Shop all pieces</span><span class="lang-ar">تسوّق كل القطع</span></a></li>
+        <li><a href="index.html#looks"><span class="lang-en">Shop the look</span><span class="lang-ar">تسوّق اللوك</span></a></li>
+        <li><a href="index.html#videos"><span class="lang-en">Shoppable video</span><span class="lang-ar">فيديو قابل للتسوّق</span></a></li>
+        <li><a href="shop/account.html"><span class="lang-en">Your account</span><span class="lang-ar">حسابك</span></a></li>
       </div>
       <div>
-        <h5>The details</h5>
-        <li><a href="about.html">About PIECE</a></li>
-        <li><a href="faq.html">Questions</a></li>
-        <li><a href="shipping.html">Shipping</a></li>
-        <li><a href="returns.html">Returns</a></li>
-        <li><a href="contact.html">Contact</a></li>
+        <h5><span class="lang-en">The brand</span><span class="lang-ar">العلامة</span></h5>
+        <li><a href="about.html"><span class="lang-en">About PIECE</span><span class="lang-ar">عن PIECE</span></a></li>
+        <li><a href="faq.html"><span class="lang-en">Questions</span><span class="lang-ar">أسئلة</span></a></li>
+        <li><a href="shipping.html"><span class="lang-en">Shipping</span><span class="lang-ar">الشحن</span></a></li>
+        <li><a href="returns.html"><span class="lang-en">Returns</span><span class="lang-ar">الإرجاع</span></a></li>
+        <li><a href="contact.html"><span class="lang-en">Contact</span><span class="lang-ar">تواصل</span></a></li>
       </div>
     </div>
     <div class="f-bottom">
-      <b>Piece — More than just a piece.</b> Cairo. © 2026 Piece, Cairo.
+      <b>Piece — More than just a piece.</b> <span class="lang-en">Cairo. © 2026 Piece, Cairo.</span><span class="lang-ar">القاهرة. © 2026 PIECE، القاهرة.</span>
     </div>
   </div>
 </footer>
-<script src="js/pages.js?v=20261230c"></script>
+<script src="js/pages.js?v=20261230e"></script>
 </body>
 </html>
