@@ -1,5 +1,5 @@
-import { session, myProfile, signIn, signOut, cfg } from './api.js';
-import { h, t, setLang, LANG, toast, errText, clear } from './ui.js';
+import { session, myProfile, signIn, signOut, cfg } from './api.js?v=6';
+import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=6';
 
 const NAV = [
   { group: ['المتجر', 'Store'], items: [

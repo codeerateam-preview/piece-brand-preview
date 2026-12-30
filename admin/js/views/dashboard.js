@@ -1,5 +1,5 @@
-import { select, countRows } from '../api.js';
-import { h, t, money, num, dateStr, dataTable, badge, statusLabel, STATUS_TONE, payLabel, PAY_TONE, pageHead, LANG } from '../ui.js';
+import { select, countRows } from '../api.js?v=6';
+import { h, t, money, num, dateStr, dataTable, badge, statusLabel, STATUS_TONE, payLabel, PAY_TONE, pageHead, LANG } from '../ui.js?v=6';
 
 export async function render(el, params, ctx) {
   const [published, draft, orders, pending, subs] = await Promise.all([
