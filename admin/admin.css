@@ -367,9 +367,9 @@ td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
 .picker-row:hover{background:var(--cream)}
 .picker-row.on{border-color:var(--ink);background:var(--cream)}
 .picker-txt{flex:1;min-width:0}
-.picker-tick{width:22px;height:22px;flex:0 0 auto;display:inline-grid;place-items:center;border-radius:50%;
-  border:1.5px solid var(--line);color:transparent;font-size:12px;font-weight:700;line-height:1}
-.picker-row.on .picker-tick{background:var(--ink);border-color:var(--ink);color:#fff}
+.picker-tick{width:22px;height:22px;flex:0 0 auto;display:inline-grid;place-items:center;border-radius:6px;
+  border:0;color:transparent;font-size:13px;font-weight:700;line-height:1}
+.picker-row.on .picker-tick{background:var(--ink);color:#fff}
 .picker-empty{padding:var(--s5);text-align:center;color:var(--muted)}
 @media (max-width:720px){
   .toolbar .combo-wrap{flex:1 1 auto;width:100%}
