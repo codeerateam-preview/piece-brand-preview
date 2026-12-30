@@ -1,8 +1,8 @@
-import { select, selectOne, insert, update, remove, uploadMedia, cfg, slugify } from '../api.js?v=29';
+import { select, selectOne, insert, update, remove, uploadMedia, cfg, slugify } from '../api.js?v=30';
 import {
   h, t, LANG, money, num, dataTable, badge, pageHead, pager, form, modal, confirmDialog,
   toast, errText, clear, dateStr, STATUS_TONE, mediaUrl, comboBox,
-} from '../ui.js?v=29';
+} from '../ui.js?v=30';
 
 const STATUS_LABEL = { draft: ['مسودة', 'Draft'], published: ['منشور', 'Published'], hidden: ['مخفي', 'Hidden'] };
 const STATUS_BADGE = { draft: 'amber', published: 'green', hidden: 'gray' };
