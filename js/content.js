@@ -1,0 +1,106 @@
+/* PIECE — the homepage reads its words and its items from the database.
+   Same markup, same styles, same section order: only the source changes.
+   If a row is missing or empty, the page keeps the copy already in the HTML. */
+(function () {
+  var CFG = window.PIECE_CFG || {};
+  if (!CFG.url || !CFG.anonKey) return;
+  var H = { apikey: CFG.anonKey, Authorization: 'Bearer ' + CFG.anonKey };
+  var SECTIONS = {};
+
+  function lang() { try { return localStorage.getItem('piece_lang') || 'en'; } catch (e) { return 'en'; } }
+  function pick(row, base) {
+    if (!row) return '';
+    var l = lang();
+    var v = l === 'ar' ? (row[base + '_ar'] || row[base + '_en']) : (row[base + '_en'] || row[base + '_ar']);
+    return v == null ? '' : String(v).trim();
+  }
+  function put(sel, text, asHtml) {
+    if (!text) return;
+    var el = document.querySelector(sel);
+    if (!el) return;
+    if (asHtml) el.innerHTML = text; else el.textContent = text;
+  }
+  function get(path) {
+    return fetch(CFG.url + '/rest/v1/' + path, { headers: H }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    });
+  }
+
+  function applySections() {
+    var hero = SECTIONS.hero;
+    if (hero) {
+      put('.hero .eyebrow', pick(hero, 'subtitle'));
+      put('.hero h1', pick(hero, 'title'), true);
+      put('.hero .lede', pick(hero, 'body'), true);
+      var cta = document.querySelector('.cta-row .btn-blue');
+      var label = pick(hero, 'cta_label');
+      if (cta && label) { cta.textContent = label; if (hero.cta_url) cta.setAttribute('href', hero.cta_url); }
+    }
+    var why = SECTIONS.why;
+    if (why) { put('.tools .eyebrow', pick(why, 'subtitle')); put('.tools h2.sec', pick(why, 'title'), true); }
+    var shop = SECTIONS.shop;
+    if (shop) {
+      put('#shop .eyebrow', pick(shop, 'subtitle'));
+      put('#shop h2.sec', pick(shop, 'title'), true);
+      put('#shop .sec-sub', pick(shop, 'body'));
+    }
+    var looks = SECTIONS.looks;
+    if (looks) {
+      put('#looks .eyebrow', pick(looks, 'subtitle'));
+      put('#looks h2.sec', pick(looks, 'title'), true);
+      put('#looks .sec-sub', pick(looks, 'body'));
+    }
+    var vids = SECTIONS.videos;
+    if (vids) {
+      put('#videos .eyebrow', pick(vids, 'subtitle'));
+      put('#videos h2.sec', pick(vids, 'title'), true);
+      put('#videos .sec-sub', pick(vids, 'body'));
+    }
+    var nl = SECTIONS.newsletter;
+    if (nl) put('#drop .eyebrow', pick(nl, 'subtitle'));
+  }
+
+  // keep the database copy after a language switch: site.js repaints from its dictionary first
+  var langBtn = document.getElementById('langBtn');
+  if (langBtn) langBtn.addEventListener('click', function () { setTimeout(applySections, 0); });
+
+  get('homepage_sections?select=key,title_en,title_ar,subtitle_en,subtitle_ar,body_en,body_ar,cta_label_en,cta_label_ar,cta_url,is_visible,sort&order=sort.asc')
+    .then(function (rows) {
+      (rows || []).forEach(function (r) { if (r.is_visible !== false) SECTIONS[r.key] = r; });
+      applySections();
+    })
+    .catch(function () {});
+
+  // products: a published product in the database appears without a deploy
+  get('products?select=id,slug,name_en,name_ar,price,status,sort,media:product_media(url,kind,sort),categories(name_en,name_ar)&status=eq.published&order=sort.asc')
+    .then(function (rows) {
+      if (!Array.isArray(rows) || !rows.length) return;
+      if (typeof P === 'undefined') return;
+      var seen = {};
+      rows.forEach(function (r) { seen[String(r.slug || '').split('--')[0]] = true; });
+      // a static piece that is no longer published leaves the grid
+      for (var i = P.length - 1; i >= 0; i--) {
+        if (!seen[P[i].id] && !P[i].uuid) P.splice(i, 1);
+      }
+      // a published piece that the page does not know yet joins it
+      rows.forEach(function (r) {
+        var key = String(r.slug || '').split('--')[0];
+        if (P.some(function (p) { return p.id === key || p.uuid === r.id; })) return;
+        var m = (r.media || []).slice().sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); })[0];
+        P.push({
+          id: key || r.id, uuid: r.id,
+          name: r.name_en || '', name_ar: r.name_ar || r.name_en || '',
+          cat: (r.categories && r.categories.name_en) || 'Pieces',
+          price: Number(r.price) || 0,
+          img: (m && m.url) || 'assets/p1.jpg',
+          sizes: ['One size'], cut: 'regular',
+          fit: '', fit_ar: '', mats: [], mats_ar: [],
+          story: '', story_ar: '', kw: (r.name_en || '') + ' ' + (r.name_ar || '')
+        });
+      });
+      if (typeof renderGrid === 'function') renderGrid();
+      if (typeof syncBadges === 'function') syncBadges();
+    })
+    .catch(function () {});
+})();

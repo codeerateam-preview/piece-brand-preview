@@ -45,7 +45,9 @@
   }
 
   function blocks(text) {
-    return String(text || '').split(/\n\s*\n/).map(function (b) { return b.replace(/\s+$/, ''); }).filter(Boolean);
+    var t = String(text || '');
+    var parts = /\n\s*\n/.test(t) ? t.split(/\n\s*\n/) : t.split(/\n/);
+    return parts.map(function (b) { return b.replace(/\s+$/, ''); }).filter(Boolean);
   }
 
   function render() {
