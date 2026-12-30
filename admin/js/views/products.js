@@ -1,8 +1,8 @@
-import { select, selectOne, insert, update, remove, uploadMedia, cfg, slugify } from '../api.js?v=10';
+import { select, selectOne, insert, update, remove, uploadMedia, cfg, slugify } from '../api.js?v=11';
 import {
   h, t, LANG, money, num, dataTable, badge, pageHead, pager, form, modal, confirmDialog,
   toast, errText, clear, dateStr, STATUS_TONE, mediaUrl,
-} from '../ui.js?v=10';
+} from '../ui.js?v=11';
 
 const STATUS_LABEL = { draft: ['مسودة', 'Draft'], published: ['منشور', 'Published'], hidden: ['مخفي', 'Hidden'] };
 const STATUS_BADGE = { draft: 'amber', published: 'green', hidden: 'gray' };
@@ -160,6 +160,7 @@ async function editor(el, id, ctx) {
       { type: 'section', label: t('التسعير والقسم', 'Pricing and category') },
       { key: 'price', label: t('السعر', 'Price'), type: 'number', min: 0 },
       { key: 'compare_at_price', label: t('السعر قبل الخصم', 'Compare-at price'), type: 'number', min: 0, hint: t('اختياري', 'optional') },
+      { key: 'currency', label: t('العملة', 'Currency'), type: 'text', hint: t('EGP افتراضي', 'EGP by default') },
       { key: 'category_id', label: t('القسم', 'Category'), type: 'select',
         options: [{ value: '', label: t('بدون قسم', 'No category') },
           ...cats.map((c) => ({ value: c.id, label: (c.parent_id ? '— ' : '') + (LANG === 'ar' ? c.name_ar : c.name_en) }))] },
@@ -179,6 +180,7 @@ async function editor(el, id, ctx) {
       v.slug = slugify(v.slug || v.name_en || v.name_ar);
       v.tags = (v.tags || '').split(',').map((s) => s.trim()).filter(Boolean);
       v.compare_at_price = v.compare_at_price || null;
+      v.currency = (v.currency || cfg.currency).toUpperCase();
       v.updated_at = new Date().toISOString();
       if (!v.name_ar || !v.name_en || !v.slug) { toast(t('الاسم والرابط مطلوبين', 'Name and slug are required'), 'bad'); return; }
       save.disabled = true;
