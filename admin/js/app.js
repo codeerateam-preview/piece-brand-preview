@@ -146,6 +146,7 @@ async function route() {
 
 document.getElementById('lang-toggle').addEventListener('click', () => {
   setLang(LANG === 'ar' ? 'en' : 'ar');
+  if (!PROFILE) { paintAuthCopy(); return; }   // signed out: never build the app shell
   paintChrome();
   route();
 });
