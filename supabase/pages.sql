@@ -15,11 +15,11 @@ on conflict (slug) do update set title_en=excluded.title_en,title_ar=excluded.ti
 
 insert into pages (slug,title_en,title_ar,body_ar,body_en,is_published) values
 ('shipping','Shipping','الشحن',
-E'## وقتان، لا وقت واحد\nالقطعة الجاهزة تخرج منّا سريعًا. والقطعة التي تُصنع بحسب طلبك تُصنع أولًا ثم تُشحن، ومدة التصنيع مكتوبة في صفحتها. وإجمالي الانتظار هو مجموع المدتين.\n\n## إلى أين نشحن، وبكم\nنشحن داخل مصر، والسعر بحسب المنطقة:\n[[zones]]\n\n## المنطقة تأتي من عنوانك\nتُحدَّد المنطقة من المحافظة في عنوان التوصيل، ويظهر سعر الشحن في ملخّص الطلب قبل التأكيد.\n\n## الدفع\nتفاصيل الدفع تظهر في صفحة إتمام الطلب، مع إجمالي الطلب.',
+E'## وقتين، مش وقت واحد\nالقطعة الجاهزة بتخرج مننا بسرعة. والقطعة اللي بتتعمل على طلبك بتتعمل الأول وبعدين بتتشحن، ومدة التصنيع مكتوبة في صفحتها. وإجمالي الانتظار هو مجموع الوقتين.\n\n## بنشحن فين، وبكام\nبنشحن داخل مصر، والسعر حسب المنطقة:\n[[zones]]\n\n## المنطقة بتيجي من عنوانك\nالمنطقة بتتحدد من المحافظة اللي في عنوان التوصيل، وسعر الشحن بيظهر في ملخص الأوردر قبل ما تأكدي.\n\n## الدفع\nتفاصيل الدفع بتظهر في صفحة إتمام الأوردر، مع إجمالي الأوردر.',
 E'## Two times, not one\nA piece that is ready leaves us quickly. A piece made to your order is made first, then shipped, and the making time is written on its page. The total wait is the two times added together.\n\n## Where we ship, and what it costs\nWe ship inside Egypt, priced by governorate zone:\n[[zones]]\n\n## The zone comes from your address\nThe zone is set from the governorate on your delivery address, and the shipping cost appears in the order summary before you confirm.\n\n## Payment\nPayment details are shown at checkout, with the order total.',
 true),
 ('contact','Contact','تواصل',
-E'## كل طرق التواصل\nكل روابطنا في مكان واحد: واتساب، وإنستغرام، وغيرهما. افتح الرابط واختر ما يريحك.\n[[hub]]\n\n## الطلبات والدفع\nلأي أمر يخصّ طلبًا قائمًا، أرسل رقم الطلب مع رسالتك. وتفاصيل الدفع في صفحة إتمام الطلب.\n[[wallets]]',
+E'## كل طرق التواصل\nكل روابطنا في مكان واحد: واتساب، إنستغرام، وغيرهم. افتحي الرابط واختاري اللي يريحك.\n[[hub]]\n\n## الأوردرات والدفع\nلأي حاجة في أوردر موجود، ابعتي رقم الأوردر مع رسالتك. وتفاصيل الدفع في صفحة إتمام الأوردر.\n[[wallets]]',
 E'## Every way to reach us\nAll our links are in one hub: WhatsApp, Instagram, and the rest. Open it and pick the one you prefer.\n[[hub]]\n\n## Orders and payment\nFor anything about an existing order, send the order number with your message. Payment details are on the checkout page.\n[[wallets]]',
 true)
 on conflict (slug) do update set title_en=excluded.title_en,title_ar=excluded.title_ar,body_ar=excluded.body_ar,body_en=excluded.body_en,updated_at=now();
