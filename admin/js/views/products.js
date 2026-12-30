@@ -83,7 +83,7 @@ async function list(el, ctx) {
                 if (!(await confirmDialog(t(`تحذف "${r.name_ar}"؟ مش هينفع ترجع.`, `Delete "${r.name_en}"? This cannot be undone.`), { danger: true, label: t('حذف', 'Delete') }))) return;
                 try { await remove('products', r.id); toast(t('اتحذف', 'Deleted')); draw(); } catch (err) { toast(errText(err), 'bad'); }
               } }, '🗑')),
-          ) },
+        },
       ],
       emptyText: t('مفيش منتجات بالفلتر ده', 'No products match this filter'),
     });
