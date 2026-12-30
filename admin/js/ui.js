@@ -177,7 +177,7 @@ export function dataTable({ columns, rows, onRowClick, emptyText }) {
   const thead = h('thead', null, h('tr', null, ...columns.map((c) => h('th', { class: c.num ? 'num' : '' }, c.label))));
   const tbody = h('tbody', null, ...rows.map((row) => h('tr', {
     class: onRowClick ? 'row-click' : '', onClick: onRowClick ? () => onRowClick(row) : undefined,
-  }, ...columns.map((c) => h('td', { class: c.num ? 'num' : '' },
+  }, ...columns.map((c) => h('td', { class: c.num ? 'num' : '', dataset: { label: typeof c.label === 'string' ? c.label : '' } },
     c.render ? c.render(row) : (row[c.key] ?? ''))))));
   return h('div', { class: 'table-wrap' }, h('table', null, thead, tbody));
 }
@@ -229,9 +229,9 @@ export const statusLabel = (s) => (LANG === 'ar' ? (STATUS_AR[s] || s) : s);
 export const payLabel = (s) => (LANG === 'ar' ? (PAY_AR[s] || s) : s);
 
 export function pageHead(title, sub, actions = []) {
-  return h('div', { class: 'card-h', style: { marginBottom: '18px' } },
-    h('div', null, h('h3', { style: { fontSize: '19px' } }, title), sub ? h('div', { class: 'muted', style: { fontSize: '13px', marginTop: '2px' } }, sub) : null),
-    h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, ...actions));
+  return h('div', { class: 'page-head' },
+    h('div', null, h('h1', null, title), sub ? h('p', null, sub) : null),
+    actions.length ? h('div', { class: 'pill-row' }, ...actions) : null);
 }
 
 export function loadingBox() { return h('div', { class: 'loading' }, t('لحظة…', 'Loading…')); }
