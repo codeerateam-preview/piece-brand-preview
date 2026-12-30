@@ -12,7 +12,7 @@
   var PAGE = null, ZONES = [], SET = {};
   var btn = document.getElementById('langBtn');
   // chrome words that are not in the HTML: the search field and the header buttons
-  var PH = { en: 'Search pieces, materials, moods…', ar: 'دوّري على قطعة، خامة، مود…' };
+  var PH = { en: 'Search pieces, materials, moods…', ar: 'دوّري على قطعة، خامة، أو مزاج…' };
   var SR = { en: 'Search products', ar: 'البحث في القطع' };
   var AL = { en: 'Switch language', ar: 'تغيير اللغة' };
   var BG = { en: 'Open bag', ar: 'افتحي الشنطة' };

@@ -43,7 +43,7 @@
   const ST = { pending: 'status_pending', confirmed: 'status_confirmed', packed: 'status_packed', shipped: 'status_shipped', delivered: 'status_delivered', cancelled: 'status_cancelled' };
   const ORDER = ['pending', 'confirmed', 'packed', 'shipped', 'delivered'];
 
-  const PAY = { instapay: ['InstaPay', 'إنستاباي'], vodafone_cash: ['Vodafone Cash', 'فودافون كاش'], we_pay: ['WE Pay', 'WE Pay'], orange_cash: ['Orange Cash', 'أورنج كاش'], cash_on_delivery: ['Cash on delivery', 'الدفع عند الاستلام'] };
+  const PAY = { instapay: ['InstaPay', 'InstaPay'], vodafone_cash: ['Vodafone Cash', 'Vodafone Cash'], we_pay: ['WE Pay', 'WE Pay'], orange_cash: ['Orange Cash', 'أورنج كاش'], cash_on_delivery: ['Cash on delivery', 'الدفع عند الاستلام'] };
 
   function chrome() {
     const ar = U.lang() === 'ar';
@@ -69,11 +69,11 @@
       const n = settingText('payment_instapay_number');
       const a = settingText('payment_instapay_address');
       const l = settingText('payment_instapay_link');
-      if (n) rows.push([ar ? 'رقم إنستاباي' : 'InstaPay number', n]);
-      if (a) rows.push([ar ? 'عنوان إنستاباي' : 'InstaPay address', a]);
+      if (n) rows.push([ar ? 'رقم InstaPay' : 'InstaPay number', n]);
+      if (a) rows.push([ar ? 'عنوان InstaPay' : 'InstaPay address', a]);
       if (l) rows.push([ar ? 'رابط الدفع' : 'Payment link', l, true]);
     }
-    if (!rows.length) return '<div class="fine">' + (ar ? 'هنبعتلك بيانات التحويل لما نأكد الأوردر.' : 'We send the transfer details when the order is confirmed.') + '</div>';
+    if (!rows.length) return '<div class="fine">' + (ar ? 'هنبعتلك بيانات التحويل لما نأكد الطلب.' : 'We send the transfer details when the order is confirmed.') + '</div>';
     return '<div class="pay-det" style="margin-top:12px">' + rows.map(r =>
       '<div class="pay-row"><span>' + U.esc(r[0]) + '</span>' +
       (r[2] ? '<a href="' + U.esc(r[1]) + '" target="_blank" rel="noopener">' + U.esc(r[1]) + '</a>' : '<b dir="ltr">' + U.esc(r[1]) + '</b>') +
@@ -85,12 +85,12 @@
   function track(status) {
     const ar = U.lang() === 'ar';
     if (status === 'cancelled') {
-      return '<div class="t done"><span class="dot"></span><div><b>' + U.esc(ar ? 'الأوردر اتسجل' : 'Order placed') + '</b><span>' + U.esc(ar ? 'مستني التحويل' : 'Waiting for your transfer') + '</span></div></div>' +
-        '<div class="t cancel"><span class="dot"></span><div><b>' + U.esc(ar ? 'الأوردر اتلغى' : 'Order cancelled') + '</b><span>' + U.esc(ar ? 'اتلغى ومش هيتبعت حاجة' : 'Cancelled — nothing will be sent') + '</span></div></div>';
+      return '<div class="t done"><span class="dot"></span><div><b>' + U.esc(ar ? 'الطلب اتسجل' : 'Order placed') + '</b><span>' + U.esc(ar ? 'مستني التحويل' : 'Waiting for your transfer') + '</span></div></div>' +
+        '<div class="t cancel"><span class="dot"></span><div><b>' + U.esc(ar ? 'الطلب اتلغى' : 'Order cancelled') + '</b><span>' + U.esc(ar ? 'اتلغى ومش هيتبعت حاجة' : 'Cancelled — nothing will be sent') + '</span></div></div>';
     }
     const cur = ORDER.indexOf(status);
     const labels = ar ? {
-      pending: ['الأوردر اتسجل', 'مستني التحويل'],
+      pending: ['الطلب اتسجل', 'مستني التحويل'],
       confirmed: ['الدفع اتأكد', 'هنبدأ نجهز قطعك'],
       packed: ['اتجهز', 'متغلف وجاهز'],
       shipped: ['اتشحن', 'مع المندوب'],
@@ -111,14 +111,14 @@
 
   async function boot() {
     if (!DB.configured) { alertBox('bad', U.lang() === 'ar' ? 'المتجر مش متوصل بقاعدة البيانات.' : 'The store database is not connected.'); return; }
-    if (!id && !no) { alertBox('bad', U.lang() === 'ar' ? 'مفيش رقم أوردر في اللينك.' : 'No order in the link.'); return; }
+    if (!id && !no) { alertBox('bad', U.lang() === 'ar' ? 'مفيش رقم طلب في الرابط.' : 'No order in the link.'); return; }
     try { settings = await DB.settings(); } catch (e) { settings = {}; }
     let o = null;
     try { o = id ? await DB.order(id) : await DB.orderByNumber(no); }
     catch (e) { alertBox('bad', e.message); return; }
     if (!o) {
-      $('body').innerHTML = '<div class="empty"><h2>' + (U.lang() === 'ar' ? 'مش لاقيين الأوردر ده' : 'Order not found') + '</h2><p>' +
-        (U.lang() === 'ar' ? 'الأوردر ده مش على حسابك أو اللينك مش صح.' : 'This order is not on your account, or the link is wrong.') + '</p>' +
+      $('body').innerHTML = '<div class="empty"><h2>' + (U.lang() === 'ar' ? 'مش لاقيين الطلب ده' : 'Order not found') + '</h2><p>' +
+        (U.lang() === 'ar' ? 'الطلب ده مش على حسابك أو الرابط مش صح.' : 'This order is not on your account, or the link is wrong.') + '</p>' +
         '<a class="btn btn-blue" href="account.html">' + t('account') + '</a></div>';
       return;
     }

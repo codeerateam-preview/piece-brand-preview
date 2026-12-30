@@ -120,13 +120,13 @@
     try {
       if (authMode === 'up') {
         const r = await DB.signUp(email, pass, $('inName').value.trim());
-        if (!r.access_token) { alertBox('ok', U.lang() === 'ar' ? 'بعتنالك إيميل تأكيد.' : 'We sent you a confirmation email.'); authMode = 'in'; paintTabs(); return; }
+        if (!r.access_token) { alertBox('ok', U.lang() === 'ar' ? 'بعتنالك بريد تأكيد.' : 'We sent you a confirmation email.'); authMode = 'in'; paintTabs(); return; }
       } else await DB.signIn(email, pass);
       user = DB.currentUser();
       await boot();
     } catch (err) {
       alertBox('bad', err.message === 'Invalid login credentials'
-        ? (U.lang() === 'ar' ? 'الإيميل أو الباسورد مش صح.' : 'Wrong email or password.')
+        ? (U.lang() === 'ar' ? 'البريد الإلكتروني أو كلمة السر مش صح.' : 'Wrong email or password.')
         : (err.message || t('err_generic')));
     } finally { btn.disabled = false; btn.textContent = authMode === 'in' ? t('signin') : t('signup'); }
   };

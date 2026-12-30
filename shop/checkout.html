@@ -144,7 +144,7 @@
   function paintChrome() {
     const ar = U.lang() === 'ar';
     const set = (id, v) => { const el = $(id); if (el) el.innerHTML = v; };
-    set('crumbNow', ar ? 'الأوردر' : 'Checkout');
+    set('crumbNow', ar ? 'الطلب' : 'Checkout');
     set('crumbBag', t('cart'));
     set('pageTitle', t('checkout_title'));
     set('authTitle', t('login_title'));
@@ -220,7 +220,7 @@
         const r = await DB.signUp(email, pass, $('inName').value.trim());
         if (!r.access_token) {
           alertBox('ok', U.lang() === 'ar'
-            ? 'بعتنالك إيميل تأكيد. افتحيه وبعدها سجّلي الدخول.'
+            ? 'بعتنالك بريد تأكيد. افتحيه وبعدها سجّلي الدخول.'
             : 'We sent you a confirmation email. Open it, then sign in.');
           authMode = 'in'; paintAuthTabs(); btn.disabled = false; btn.textContent = t('signin');
           return;
@@ -240,9 +240,9 @@
 
   function friendly(m) {
     const map = {
-      'Invalid login credentials': U.lang() === 'ar' ? 'الإيميل أو الباسورد مش صح.' : 'Wrong email or password.',
-      'User already registered': U.lang() === 'ar' ? 'الإيميل ده متسجل قبل كده، ادخلي بيه.' : 'That email is already registered. Sign in instead.',
-      'Email not confirmed': U.lang() === 'ar' ? 'أكدي إيميلك الأول.' : 'Confirm your email first.',
+      'Invalid login credentials': U.lang() === 'ar' ? 'البريد الإلكتروني أو كلمة السر مش صح.' : 'Wrong email or password.',
+      'User already registered': U.lang() === 'ar' ? 'البريد الإلكتروني ده متسجل قبل كده، ادخلي بيه.' : 'That email is already registered. Sign in instead.',
+      'Email not confirmed': U.lang() === 'ar' ? 'أكدي بريدك الأول.' : 'Confirm your email first.',
       not_configured: U.lang() === 'ar' ? 'المتجر مش متوصل بقاعدة البيانات.' : 'The store database is not connected.'
     };
     return map[m] || m || t('err_generic');
@@ -342,17 +342,17 @@
     const cod = String(settings.cod_enabled || '').toLowerCase() === 'true';
     const opts = [
       {
-        id: 'instapay', b: ar ? 'إنستاباي' : 'InstaPay',
-        s: ar ? 'تحويل إنستاباي. الأوردر بيفضل مش مدفوع لحد ما نأكده بنفسنا.' : 'An InstaPay transfer. The order stays unpaid until we confirm it ourselves.',
+        id: 'instapay', b: ar ? 'InstaPay' : 'InstaPay',
+        s: ar ? 'تحويل InstaPay. الطلب بيفضل مش مدفوع لحد ما نأكده بنفسنا.' : 'An InstaPay transfer. The order stays unpaid until we confirm it ourselves.',
         rows: [
-          d.instapay ? [ar ? 'رقم إنستاباي' : 'InstaPay number', d.instapay] : null,
-          d.instapayAddress ? [ar ? 'عنوان إنستاباي' : 'InstaPay address', d.instapayAddress] : null,
+          d.instapay ? [ar ? 'رقم InstaPay' : 'InstaPay number', d.instapay] : null,
+          d.instapayAddress ? [ar ? 'عنوان InstaPay' : 'InstaPay address', d.instapayAddress] : null,
           d.instapayLink ? [ar ? 'رابط الدفع' : 'Payment link', d.instapayLink, true] : null
         ].filter(Boolean)
       },
       {
-        id: 'vodafone_cash', b: ar ? 'فودافون كاش' : 'Vodafone Cash',
-        s: ar ? 'تحويل على محفظة فودافون كاش. الأوردر بيفضل مش مدفوع لحد ما نأكده بنفسنا.' : 'A transfer to our Vodafone Cash wallet. The order stays unpaid until we confirm it ourselves.',
+        id: 'vodafone_cash', b: ar ? 'Vodafone Cash' : 'Vodafone Cash',
+        s: ar ? 'تحويل على محفظة Vodafone Cash. الطلب بيفضل مش مدفوع لحد ما نأكده بنفسنا.' : 'A transfer to our Vodafone Cash wallet. The order stays unpaid until we confirm it ourselves.',
         rows: [d.vodafone ? [ar ? 'رقم المحفظة' : 'Wallet number', d.vodafone] : null].filter(Boolean)
       }
     ];
@@ -366,7 +366,7 @@
         (r[2] ? '<a href="' + U.esc(r[1]) + '" target="_blank" rel="noopener">' + U.esc(r[1]) + '</a>' : '<b dir="ltr">' + U.esc(r[1]) + '</b>') +
         '</div>').join('') + '</div>' : '';
       const missing = on && !o.rows.length && o.id !== 'cash_on_delivery'
-        ? '<div class="pay-det"><div class="pay-row"><span>' + (ar ? 'بيانات التحويل' : 'Transfer details') + '</span><b>' + (ar ? 'هنبعتهالك لما نأكد الأوردر' : 'Sent to you when the order is confirmed') + '</b></div></div>'
+        ? '<div class="pay-det"><div class="pay-row"><span>' + (ar ? 'بيانات التحويل' : 'Transfer details') + '</span><b>' + (ar ? 'هنبعتهالك لما نأكد الطلب' : 'Sent to you when the order is confirmed') + '</b></div></div>'
         : '';
       return '<label class="pay ' + (on ? 'on' : '') + '" data-id="' + o.id + '">' +
         '<input type="radio" name="pay" value="' + o.id + '"' + (on ? ' checked' : '') + '>' +
@@ -471,7 +471,7 @@
         hint.hidden = false;
         hint.className = 'notice bad';
         hint.textContent = U.lang() === 'ar'
-          ? 'الشحن مش متاح في المحافظة دي لسه، فمش هينفع نأكد الأوردر. جرّبي محافظة تانية أو كلّمينا.'
+          ? 'الشحن مش متاح في المحافظة دي لسه، فمش هينفع نأكد الطلب. جرّبي محافظة تانية أو كلّمينا.'
           : 'Shipping is not available in this governorate yet, so the order cannot be placed. Try another governorate or contact us.';
       } else hint.hidden = true;
     }
@@ -526,7 +526,7 @@
         p_note: $('orderNote').value.trim() || null
       };
       const res = await DB.placeOrder(payload);
-      if (!res || !res.order_id) throw new Error(U.lang() === 'ar' ? 'الأوردر ماتسجلش.' : 'The order was not created.');
+      if (!res || !res.order_id) throw new Error(U.lang() === 'ar' ? 'الطلب ماتسجلش.' : 'The order was not created.');
       C.clear(); C.setCoupon(null); C.setShipQuote(null);
       location.href = 'order.html?id=' + encodeURIComponent(res.order_id) + '&new=1';
     } catch (e) {
