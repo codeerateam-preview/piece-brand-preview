@@ -417,3 +417,8 @@ section{padding:var(--sp-section) 0}
   input[type=range]{min-height:44px}
   .p-icon{min-width:44px;min-height:44px}
 }
+@media(max-width:700px){
+  .lk-spot{position:relative}
+  .lk-spot::after{content:"";position:absolute;inset:-5px;border-radius:50%}
+  .lk-dot{min-height:20px;min-width:20px}
+}
