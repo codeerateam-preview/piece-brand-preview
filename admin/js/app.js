@@ -1,5 +1,5 @@
-import { session, myProfile, signIn, signOut, cfg } from './api.js';
-import { h, t, setLang, LANG, toast, errText, clear } from './ui.js';
+import { session, myProfile, signIn, signOut, cfg } from './api.js?v=18';
+import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=18';
 
 const NAV = [
   { group: ['المتجر', 'Store'], items: [
@@ -29,7 +29,7 @@ const TITLES = {
   pages: ['الصفحات', 'Pages'], settings: ['إعدادات الموقع', 'Site settings'], subscribers: ['المشتركون', 'Subscribers'],
 };
 
-const V = '17';   // bump together with the ?v in index.html so a reload always gets fresh code
+const V = '18';   // bump together with the ?v in index.html so a reload always gets fresh code
 let PROFILE = null;
 
 /* ------------------------------------------------------------------ auth */
@@ -169,6 +169,23 @@ document.getElementById('lang-toggle').addEventListener('click', () => {
   paintChrome();
   route();
 });
+
+/* Every table gets a data-label on each cell, taken from its header row, so the
+   phone layout can stack rows as labelled cards without sideways scrolling. */
+function labelTables(root = document) {
+  root.querySelectorAll('table').forEach((table) => {
+    const heads = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+    if (!heads.length) return;
+    table.querySelectorAll('tbody tr').forEach((tr) => {
+      [...tr.children].forEach((cell, i) => {
+        if (cell.tagName !== 'TD') return;
+        if (!cell.dataset.label && heads[i]) cell.dataset.label = heads[i];
+      });
+    });
+  });
+}
+labelTables();
+new MutationObserver(() => labelTables()).observe(document.body, { childList: true, subtree: true });
 document.getElementById('burger').addEventListener('click', () => document.getElementById('side').classList.toggle('open'));
 document.getElementById('side-close').addEventListener('click', () => document.getElementById('side').classList.remove('open'));
 
