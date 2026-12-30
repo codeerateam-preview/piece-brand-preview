@@ -1,0 +1,225 @@
+/* PIECE admin — DOM + i18n helpers. No framework, no build step. */
+
+const LANG_KEY = 'piece-admin-lang';
+export let LANG = localStorage.getItem(LANG_KEY) || 'ar';
+export const t = (ar, en) => (LANG === 'ar' ? ar : en);
+export const isRTL = () => LANG === 'ar';
+
+export function setLang(l) {
+  LANG = l;
+  localStorage.setItem(LANG_KEY, l);
+  document.documentElement.lang = l;
+  document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('lang-toggle').textContent = l === 'ar' ? 'EN' : 'ع';
+}
+setLang(LANG);
+
+export function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  if (props) {
+    for (const [k, v] of Object.entries(props)) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'html') el.innerHTML = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+      else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+      else if (k === 'dataset') Object.assign(el.dataset, v);
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+  }
+  for (const kid of kids.flat(9)) {
+    if (kid === null || kid === undefined || kid === false) continue;
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+
+export const clear = (node) => { while (node.firstChild) node.removeChild(node.firstChild); return node; };
+
+/* ---------------- toast ---------------- */
+export function toast(msg, kind = 'ok') {
+  const box = document.getElementById('toasts');
+  const el = h('div', { class: `toast ${kind}` }, msg);
+  box.append(el);
+  setTimeout(() => el.remove(), kind === 'bad' ? 6000 : 3200);
+}
+
+export function errText(e) {
+  if (!e) return t('خطأ غير معروف', 'Unknown error');
+  return e.message || e.error_description || e.details || String(e);
+}
+
+/* ---------------- modal ---------------- */
+export function modal({ title, body, actions = [], wide = false }) {
+  const root = document.getElementById('modal-root');
+  const close = () => bg.remove();
+  const foot = actions.length
+    ? h('div', { class: 'modal-f' }, ...actions.map((a) => h('button', {
+        class: `btn ${a.class || 'btn-outline'}`, type: 'button',
+        onClick: async (ev) => {
+          if (a.onClick) {
+            ev.target.disabled = true;
+            try { const keep = await a.onClick(close); if (!keep) close(); }
+            catch (err) { toast(errText(err), 'bad'); }
+            finally { ev.target.disabled = false; }
+          } else close();
+        },
+      }, a.label)))
+    : null;
+  const box = h('div', { class: `modal ${wide ? 'wide' : ''}` },
+    h('div', { class: 'modal-h' }, h('h3', null, title), h('button', { class: 'icon-btn', type: 'button', onClick: close }, '×')),
+    h('div', { class: 'modal-b' }, body),
+    foot);
+  const bg = h('div', { class: 'modal-bg', onClick: (e) => { if (e.target === bg) close(); } }, box);
+  root.append(bg);
+  return { close, box };
+}
+
+export function confirmDialog(msg, { danger = false, label } = {}) {
+  return new Promise((resolve) => {
+    let answered = false;
+    const m = modal({
+      title: t('تأكيد', 'Confirm'),
+      body: h('p', { style: { margin: '0' } }, msg),
+      actions: [
+        { label: t('إلغاء', 'Cancel'), class: 'btn-outline', onClick: (close) => { answered = true; resolve(false); close(); } },
+        { label: label || t('تأكيد', 'Confirm'), class: danger ? 'btn-danger' : 'btn-primary',
+          onClick: (close) => { answered = true; resolve(true); close(); } },
+      ],
+    });
+    const orig = m.close;
+    m.box.closest('.modal-bg').addEventListener('click', (e) => {
+      if (e.target.classList.contains('modal-bg') && !answered) resolve(false);
+    });
+  });
+}
+
+/* ---------------- form builder ---------------- */
+export function form(fields, values = {}) {
+  const inputs = {};
+  const grid = h('div', { class: 'form-grid' });
+  for (const f of fields) {
+    if (f.type === 'section') { grid.append(h('div', { class: 'full section-title', style: { margin: '6px 0 0' } }, f.label)); continue; }
+    const id = `f-${f.key}`;
+    const v = values[f.key];
+    let input;
+    const common = { id, name: f.key, disabled: f.disabled || undefined };
+    switch (f.type) {
+      case 'textarea':
+        input = h('textarea', { ...common, rows: f.rows || 4, placeholder: f.placeholder || '' });
+        input.value = v ?? '';
+        break;
+      case 'json':
+        input = h('textarea', { ...common, class: 'tall', spellcheck: 'false' });
+        input.value = v === undefined || v === null ? '' : JSON.stringify(v, null, 2);
+        break;
+      case 'select':
+        input = h('select', common, ...(f.options || []).map((o) => {
+          const opt = h('option', { value: o.value }, o.label);
+          if (String(o.value) === String(v ?? '')) opt.selected = true;
+          return opt;
+        }));
+        break;
+      case 'checkbox':
+        input = h('input', { ...common, type: 'checkbox' });
+        input.checked = !!v;
+        break;
+      case 'number':
+        input = h('input', { ...common, type: 'number', step: f.step || 'any', min: f.min, placeholder: f.placeholder || '' });
+        input.value = v ?? '';
+        break;
+      case 'date':
+        input = h('input', { ...common, type: 'date' });
+        input.value = v ? String(v).slice(0, 10) : '';
+        break;
+      case 'file':
+        input = h('input', { ...common, type: 'file', accept: f.accept || 'image/*', class: 'file-input' });
+        break;
+      default:
+        input = h('input', { ...common, type: f.type || 'text', placeholder: f.placeholder || '' });
+        input.value = v ?? '';
+    }
+    inputs[f.key] = input;
+    const control = f.type === 'checkbox'
+      ? h('label', { class: 'check', for: id }, input, h('span', null, f.checkLabel || f.label))
+      : input;
+    const wrap = f.type === 'checkbox'
+      ? h('div', { class: `field ${f.full ? 'full' : ''}` }, control)
+      : h('label', { class: `field ${f.full || f.type === 'textarea' || f.type === 'json' ? 'full' : ''}`, for: id },
+          h('span', null, f.label, f.hint ? h('span', { class: 'hint' }, ' — ' + f.hint) : null),
+          control);
+    grid.append(wrap);
+  }
+
+  function read() {
+    const out = {};
+    for (const f of fields) {
+      if (f.type === 'section' || f.disabled) continue;
+      const el = inputs[f.key];
+      if (f.type === 'checkbox') out[f.key] = el.checked;
+      else if (f.type === 'number') out[f.key] = el.value === '' ? null : Number(el.value);
+      else if (f.type === 'json') {
+        const raw = el.value.trim();
+        out[f.key] = raw === '' ? (f.default ?? {}) : JSON.parse(raw);
+      } else if (f.type === 'date') out[f.key] = el.value || null;
+      else if (f.type === 'file') continue;
+      else out[f.key] = el.value === '' ? (f.nullable === false ? '' : null) : el.value;
+    }
+    return out;
+  }
+  return { node: grid, read, inputs };
+}
+
+/* ---------------- table ---------------- */
+export function dataTable({ columns, rows, onRowClick, emptyText }) {
+  if (!rows.length) return h('div', { class: 'table-wrap' }, h('div', { class: 'empty' }, emptyText || t('لا يوجد شيء بعد', 'Nothing here yet')));
+  const thead = h('thead', null, h('tr', null, ...columns.map((c) => h('th', { class: c.num ? 'num' : '' }, c.label))));
+  const tbody = h('tbody', null, ...rows.map((row) => h('tr', {
+    class: onRowClick ? 'row-click' : '', onClick: onRowClick ? () => onRowClick(row) : undefined,
+  }, ...columns.map((c) => h('td', { class: c.num ? 'num' : '' },
+    c.render ? c.render(row) : (row[c.key] ?? ''))))));
+  return h('div', { class: 'table-wrap' }, h('table', null, thead, tbody));
+}
+
+export function pager({ page, pageSize, count, onPage }) {
+  const from = count === 0 ? 0 : page * pageSize + 1;
+  const to = Math.min(count, (page + 1) * pageSize);
+  const pages = Math.max(1, Math.ceil(count / pageSize));
+  return h('div', { class: 'pager' },
+    h('span', null, t(`${from}–${to} من ${count}`, `${from}–${to} of ${count}`)),
+    h('div', { style: { display: 'flex', gap: '6px' } },
+      h('button', { class: 'btn btn-outline btn-sm', disabled: page === 0, onClick: () => onPage(page - 1) }, t('السابق', 'Prev')),
+      h('span', { style: { padding: '6px 4px' } }, `${page + 1} / ${pages}`),
+      h('button', { class: 'btn btn-outline btn-sm', disabled: page + 1 >= pages, onClick: () => onPage(page + 1) }, t('التالي', 'Next'))));
+}
+
+/* ---------------- formatting ---------------- */
+export function money(n, cur = 'EGP') {
+  if (n === null || n === undefined || n === '') return '—';
+  const v = Number(n);
+  return `${v.toLocaleString(LANG === 'ar' ? 'ar-EG' : 'en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ${cur}`;
+}
+export function num(n) { return n === null || n === undefined ? '—' : Number(n).toLocaleString(LANG === 'ar' ? 'ar-EG' : 'en-US'); }
+export function dateStr(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { year: 'numeric', month: 'short', day: 'numeric' }) +
+    ' · ' + d.toLocaleTimeString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+}
+export function badge(text, tone = 'gray') { return h('span', { class: `badge ${tone}` }, text); }
+
+export const STATUS_TONE = { pending: 'amber', confirmed: 'blue', packed: 'blue', shipped: 'blue', delivered: 'green', cancelled: 'red' };
+export const PAY_TONE = { unpaid: 'amber', pending_review: 'blue', paid: 'green', refunded: 'gray' };
+export const STATUS_AR = { pending: 'قيد الانتظار', confirmed: 'مؤكد', packed: 'متجهز', shipped: 'تم الشحن', delivered: 'تم التسليم', cancelled: 'ملغي' };
+export const PAY_AR = { unpaid: 'غير مدفوع', pending_review: 'تحت المراجعة', paid: 'مدفوع', refunded: 'مسترد' };
+export const statusLabel = (s) => (LANG === 'ar' ? (STATUS_AR[s] || s) : s);
+export const payLabel = (s) => (LANG === 'ar' ? (PAY_AR[s] || s) : s);
+
+export function pageHead(title, sub, actions = []) {
+  return h('div', { class: 'card-h', style: { marginBottom: '18px' } },
+    h('div', null, h('h3', { style: { fontSize: '19px' } }, title), sub ? h('div', { class: 'muted', style: { fontSize: '13px', marginTop: '2px' } }, sub) : null),
+    h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, ...actions));
+}
+
+export function loadingBox() { return h('div', { class: 'loading' }, t('جارٍ التحميل…', 'Loading…')); }

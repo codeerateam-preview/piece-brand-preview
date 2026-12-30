@@ -1,0 +1,78 @@
+import { select, insert, update, uploadMedia } from '../api.js';
+import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear } from '../ui.js';
+
+export async function render(el, params, ctx) {
+  const box = h('div');
+  el.append(pageHead(t('الصفحة الرئيسية', 'Homepage sections'),
+    t('نصوص وصور كل قسم في الرئيسية، وترتيب ظهوره', 'Text and imagery for each homepage section, and the order they appear in')), box);
+
+  async function draw() {
+    const { data } = await select('homepage_sections', { order: 'sort', asc: true });
+    clear(box).append(h('div', { class: 'grid' }, ...data.map((s) => h('div', { class: 'card' },
+      h('div', { class: 'card-h' },
+        h('div', null,
+          h('h3', null, (LANG === 'ar' ? s.title_ar : s.title_en) || s.key),
+          h('div', { class: 'muted', style: { fontSize: '12px' } }, s.key)),
+        h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center' } },
+          badge(s.is_visible ? t('ظاهر', 'visible') : t('مخفي', 'hidden'), s.is_visible ? 'green' : 'gray'),
+          h('button', { class: 'btn btn-ghost btn-sm', onClick: async () => {
+            try { await update('homepage_sections', s.id, { is_visible: !s.is_visible, updated_at: new Date().toISOString() }); draw(); }
+            catch (e) { toast(errText(e), 'bad'); }
+          } }, s.is_visible ? t('إخفاء', 'Hide') : t('إظهار', 'Show')),
+          h('button', { class: 'btn btn-outline btn-sm', onClick: () => edit(s) }, t('تعديل', 'Edit')))),
+      h('div', { class: 'muted', style: { fontSize: '13px' } },
+        (LANG === 'ar' ? s.subtitle_ar : s.subtitle_en) || (LANG === 'ar' ? s.body_ar : s.body_en) || '—'),
+      s.image_url ? h('img', { src: s.image_url, alt: '', style: { width: '100%', height: '110px', objectFit: 'cover', borderRadius: '10px', marginTop: '10px' } }) : null,
+    ))));
+  }
+
+  function edit(s) {
+    const f = form([
+      { type: 'section', label: t('العنوان', 'Heading') },
+      { key: 'title_ar', label: t('عنوان عربي', 'Title (AR)') },
+      { key: 'title_en', label: t('عنوان إنجليزي', 'Title (EN)') },
+      { key: 'subtitle_ar', label: t('سطر فرعي عربي', 'Subtitle (AR)') },
+      { key: 'subtitle_en', label: t('سطر فرعي إنجليزي', 'Subtitle (EN)') },
+      { key: 'body_ar', label: t('نص عربي', 'Body (AR)'), type: 'textarea', rows: 4 },
+      { key: 'body_en', label: t('نص إنجليزي', 'Body (EN)'), type: 'textarea', rows: 4 },
+      { type: 'section', label: t('الصورة والزرار', 'Image and button') },
+      { key: 'image_url', label: t('رابط الصورة', 'Image URL'), full: true },
+      { key: 'cta_label_ar', label: t('نص الزرار عربي', 'Button (AR)') },
+      { key: 'cta_label_en', label: t('نص الزرار إنجليزي', 'Button (EN)') },
+      { key: 'cta_url', label: t('رابط الزرار', 'Button URL'), full: true },
+      { key: 'sort', label: t('الترتيب', 'Sort'), type: 'number' },
+      { key: 'is_visible', label: t('ظاهر', 'Visible'), type: 'checkbox' },
+      { key: 'settings', label: t('إعدادات إضافية JSON', 'Extra settings (JSON)'), type: 'json', full: true, hint: t('زي عدد العناصر أو الوضع', 'e.g. item count or layout') },
+    ], s);
+    const body = h('div', null, f.node);
+    const fileInput = h('input', { type: 'file', accept: 'image/*', style: { display: 'none' } });
+    const uploadBtn = h('button', { class: 'btn btn-outline btn-sm', type: 'button' }, t('ارفع صورة من الجهاز', 'Upload an image'));
+    uploadBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files[0]; if (!file) return;
+      uploadBtn.disabled = true; uploadBtn.textContent = t('بيرفع…', 'Uploading…');
+      try {
+        const url = await uploadMedia(file, 'sections');
+        f.inputs.image_url.value = url;
+        toast(t('اترفعت، اضغط حفظ', 'Uploaded, now press Save'));
+      } catch (e) { toast(errText(e), 'bad'); }
+      finally { uploadBtn.disabled = false; uploadBtn.textContent = t('ارفع صورة من الجهاز', 'Upload an image'); }
+    });
+    body.append(h('div', { style: { marginTop: '10px' } }, uploadBtn, fileInput));
+
+    modal({
+      title: t(`تعديل قسم: ${s.key}`, `Edit section: ${s.key}`), wide: true, body,
+      actions: [
+        { label: t('إلغاء', 'Cancel') },
+        { label: t('حفظ', 'Save'), class: 'btn-primary', onClick: async () => {
+          const v = f.read();
+          v.updated_at = new Date().toISOString();
+          await update('homepage_sections', s.id, v);
+          toast(t('اتحفظ', 'Saved')); draw();
+        } },
+      ],
+    });
+  }
+
+  await draw();
+}
