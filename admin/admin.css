@@ -180,7 +180,8 @@ td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
 .cell-main{font-weight:600}
 .cell-sub{font-size:var(--fs-xs);color:var(--muted)}
 .row-click{cursor:pointer}
-.empty{padding:var(--s7) var(--s4);text-align:center;color:var(--muted)}
+.empty{padding:var(--s7) var(--s4);text-align:center;color:var(--muted);background:var(--card);
+  border:1px solid var(--line);border-radius:var(--r-lg)}
 .pager{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s3) var(--s1);
   font-size:var(--fs-sm);color:var(--muted);flex-wrap:wrap}
 
@@ -308,6 +309,9 @@ td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
   .table-wrap td:not([data-label]){grid-template-columns:1fr}
   .table-wrap td:empty{display:none}
   .table-wrap td.num{text-align:start}
+  .table-wrap td>.badge,.table-wrap td>.btn,.table-wrap td>.icon-btn,.table-wrap td>.thumb,
+  .table-wrap td>.pill-row,.table-wrap td>img{justify-self:start}
+  .table-wrap td>.badge{align-self:center}
   .table-wrap tr td:first-child{padding-top:var(--s3);font-weight:600}
   .table-wrap tr td:last-child{padding-bottom:var(--s3)}
   .thumb{width:56px;height:56px}
