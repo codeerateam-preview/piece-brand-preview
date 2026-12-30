@@ -107,7 +107,7 @@
   if (!CFG.url || !CFG.anonKey) { bodyEl.innerHTML = '<p class="pg-p">The store database is not connected.</p>'; return; }
   var H = { apikey: CFG.anonKey, Authorization: 'Bearer ' + CFG.anonKey };
   function get(path) {
-    return fetch(CFG.url + '/rest/v1/' + path, { headers: H }).then(function (r) {
+    return fetch(CFG.url + '/rest/v1/' + path, { headers: H, cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('load ' + r.status);
       return r.json();
     });

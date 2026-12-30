@@ -22,7 +22,7 @@
     if (asHtml) el.innerHTML = text; else el.textContent = text;
   }
   function get(path) {
-    return fetch(CFG.url + '/rest/v1/' + path, { headers: H }).then(function (r) {
+    return fetch(CFG.url + '/rest/v1/' + path, { headers: H, cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
       return r.json();
     });
@@ -37,6 +37,21 @@
       var cta = document.querySelector('.cta-row .btn-blue');
       var label = pick(hero, 'cta_label');
       if (cta && label) { cta.textContent = label; if (hero.cta_url) cta.setAttribute('href', hero.cta_url); }
+      var st = hero.settings || {};
+      var cta2 = document.querySelector('.cta-row .btn-line');
+      var l2 = st['cta2_label_' + lang()];
+      if (cta2 && l2) { cta2.textContent = l2; if (st.cta2_url) cta2.setAttribute('href', st.cta2_url); }
+      var stats = st['stats_' + lang()];
+      if (stats && stats.length) {
+        var box = document.querySelector('.hero-stats');
+        if (box) {
+          box.innerHTML = stats.map(function (row) {
+            var b = row[0] == null ? '' : String(row[0]);
+            var t = row[1] == null ? '' : String(row[1]);
+            return '<div class="hstat"><b>' + b + '</b><span>' + t + '</span></div>';
+          }).join('');
+        }
+      }
     }
     var why = SECTIONS.why;
     if (why) { put('.tools .eyebrow', pick(why, 'subtitle')); put('.tools h2.sec', pick(why, 'title'), true); }

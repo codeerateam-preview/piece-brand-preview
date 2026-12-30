@@ -34,7 +34,7 @@ function rowToP(r){return {id:r.id,own:true,name:r.name,name_ar:r.name_ar||r.nam
   mats:[["Shell",r.mat||"See label"]],story:r.story||"",story_ar:r.story_ar||r.story||"",kw:(r.name||"").toLowerCase()};}
 if(Array.isArray(OWN_ROWS)){P.length=0;OWN_ROWS.forEach(r=>P.push(rowToP(r)));}
 if(REMOTE){
-  fetch(CFG.url+"/rest/v1/products?select=*&order=sort.asc,created_at.asc",{headers:{apikey:CFG.anonKey,Authorization:"Bearer "+CFG.anonKey}})
+  fetch(CFG.url+"/rest/v1/products?select=*&order=sort.asc,created_at.asc",{headers:{apikey:CFG.anonKey,Authorization:"Bearer "+CFG.anonKey},cache:"no-store"})
    .then(r=>r.ok?r.json():Promise.reject(r.status)).then(rows=>{
      const meta=rows.some(x=>x.id==="_meta"),list=rows.filter(x=>x.id!=="_meta");
      const now=JSON.stringify(meta?list:null),had=localStorage.getItem(DB_KEY)||"null";
