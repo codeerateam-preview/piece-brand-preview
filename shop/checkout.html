@@ -257,6 +257,7 @@
   }
   function renderAddresses() {
     const host = $('savedAddrs');
+    $('addrForm').hidden = !!chosenAddressId;
     if (!addresses.length) { host.innerHTML = ''; return; }
     host.innerHTML = '<div class="mono-sm" style="margin-bottom:10px">' + t('saved_addr') + '</div>' +
       addresses.map(a =>
@@ -278,6 +279,7 @@
     if (nb) nb.onclick = () => {
       chosenAddressId = null;
       host.querySelectorAll('.addr').forEach(x => x.classList.remove('on'));
+      $('addrForm').hidden = false;
       $('addrForm').reset();
       $('aSave').checked = true;
       $('aName').focus();
@@ -306,10 +308,10 @@
     const ar = U.lang() === 'ar';
     const cod = String(settings.cod_enabled || settings.cash_on_delivery || '').toLowerCase() === 'true';
     const opts = [
-      { id: 'instapay', b: ar ? 'إنستاباي' : 'InstaPay', s: t('pay_manual_sub') },
-      { id: 'vodafone_cash', b: ar ? 'فودافون كاش' : 'Vodafone Cash', s: t('pay_manual_sub') },
-      { id: 'we_pay', b: ar ? 'WE Pay' : 'WE Pay', s: t('pay_manual_sub') },
-      { id: 'orange_cash', b: ar ? 'أورنج كاش' : 'Orange Cash', s: t('pay_manual_sub') }
+      { id: 'instapay', b: ar ? 'إنستاباي' : 'InstaPay', s: ar ? 'تحويل إنستاباي على رقمنا، وإحنا بنأكد الطلب أول ما يوصل.' : 'An InstaPay transfer to our account. We confirm the order when it lands.' },
+      { id: 'vodafone_cash', b: ar ? 'فودافون كاش' : 'Vodafone Cash', s: ar ? 'تحويل على محفظة فودافون كاش بتاعتنا.' : 'A transfer to our Vodafone Cash wallet.' },
+      { id: 'we_pay', b: ar ? 'WE Pay' : 'WE Pay', s: ar ? 'تحويل على محفظة WE Pay.' : 'A transfer to our WE Pay wallet.' },
+      { id: 'orange_cash', b: ar ? 'أورنج كاش' : 'Orange Cash', s: ar ? 'تحويل على محفظة أورنج كاش.' : 'A transfer to our Orange Cash wallet.' }
     ];
     if (cod) opts.push({ id: 'cash_on_delivery', b: t('pay_cod'), s: t('pay_cod_sub') });
     if (!opts.find(o => o.id === payMethod)) payMethod = opts[0].id;
