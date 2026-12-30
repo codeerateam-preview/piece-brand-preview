@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/site.css?v=20261230i">
+  <link rel="stylesheet" href="css/site.css?v=20261230q">
 </head>
 <body>
 <header>
@@ -207,27 +207,25 @@
     <div class="f-grid">
       <div>
         <div class="f-logo">Piec<i>e</i></div>
-        <p>A Cairo brand of clothes and things for the home, worked by hand in small edits. Fewer pieces, made to stay.</p>
+        <p data-i18n="f_p">A Cairo brand of clothes and things for the home, worked by hand in small edits. Fewer pieces, made to stay.</p>
       </div>
       <div>
-        <h5>The brand</h5>
-        <li><a href="about.html">About PIECE</a></li>
-        <li><a href="faq.html">Questions</a></li>
-        <li><a href="shipping.html">Shipping</a></li>
-        <li><a href="returns.html">Returns</a></li>
-        <li><a href="contact.html">Contact</a></li>
+        <h5 data-i18n="f_store">The brand</h5>
+        <li><a href="about.html" data-i18n="f_about">About PIECE</a></li>
+        <li><a href="faq.html" data-i18n="f_faq">Questions</a></li>
+        <li><a href="shipping.html" data-i18n="f_ship">Shipping</a></li>
+        <li><a href="returns.html" data-i18n="f_ret">Returns</a></li>
+        <li><a href="contact.html" data-i18n="f_contact">Contact</a></li>
       </div>
       <div>
-        <h5>The details</h5>
-        <li>Worked by hand in Cairo</li>
-        <li>Prices in Egyptian pounds</li>
-        <li>Cotton, wool and thread</li>
-        <li>Looks are built from real pieces</li>
+        <h5 data-i18n="f_hon">The details</h5>
+        <li data-i18n="f_h1">Worked by hand in Cairo</li>
+        <li data-i18n="f_h2">Prices in Egyptian pounds</li>
+        <li data-i18n="f_h3">Cotton, wool and thread</li>
+        <li data-i18n="f_h4">Looks are built from real pieces</li>
       </div>
     </div>
-    <div class="f-bottom">
-      <b>Piece — More than just a piece.</b> Cairo. © 2026 Piece, Cairo.
-    </div>
+    <div class="f-bottom" data-i18n="f_bottom"><b>Piece — More than just a piece.</b> Cairo. © 2026 Piece, Cairo.</div>
   </div>
 </footer>
 </main>
@@ -252,7 +250,7 @@
       <div class="qv-sizes" id="qvSizes"></div>
       <div class="qv-actions">
         <button class="btn btn-blue" id="qvAdd" type="button">Add to bag</button>
-        <button class="btn btn-line" id="qvWish" type="button">♡ Wishlist</button>
+        <button class="btn btn-line" id="qvWish" type="button"><span data-i18n="qv_wish">♡ Wishlist</span></button>
       </div>
       <div class="qv-complete">
         <div class="eyebrow" style="margin:4px 0 10px" data-i18n="qv_comp">Completes the look</div>
@@ -277,20 +275,20 @@
   <div class="dr-foot">
     <div class="dr-total"><span>Total</span><b id="bagTotal">EGP 0</b></div>
     <a class="btn btn-blue" id="checkoutBtn" href="shop/checkout.html" style="width:100%;justify-content:center">Checkout</a>
-    <a class="btn btn-line" id="viewBagBtn" href="shop/cart.html" style="width:100%;justify-content:center;margin-top:8px">View the full bag</a>
+    <a class="btn btn-line" id="viewBagBtn" href="shop/cart.html" data-i18n="view_bag" style="width:100%;justify-content:center;margin-top:8px">View the full bag</a>
   </div>
 </aside>
 
 <!-- COMPARE -->
-<div id="compareTray"><span id="cmpCount">Compare (0)</span><button class="btn btn-blue" id="openCmp" type="button">Open</button></div>
+<div id="compareTray"><span id="cmpCount">Compare (0)</span><button class="btn btn-blue" id="openCmp" type="button" data-i18n="cmp_open">Open</button></div>
 <dialog id="cmp">
   <div class="cmp-head"><h3>Side by side</h3><button class="x-btn" id="cmpClose" aria-label="Close compare">✕</button></div>
   <div class="cmp-table" id="cmpTable"></div>
 </dialog>
 
 <div id="toast" role="status"></div>
-<script src="js/config.js?v=20261230i"></script>
-<script src="js/site.js?v=20261230n"></script>
-<script src="js/content.js?v=20261230n"></script>
+<script src="js/config.js?v=20261230q"></script>
+<script src="js/site.js?v=20261230q"></script>
+<script src="js/content.js?v=20261230q"></script>
 </body>
 </html>

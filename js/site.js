@@ -325,7 +325,7 @@ qv_add:"Add to bag",qv_wish:"♡ Wishlist",qv_wished:"♥ Saved",qv_try:"Try it 
 f_p:"A Cairo brand of clothes and things for the home, worked by hand in small edits. Fewer pieces, made to stay.",f_store:"The brand",f_hon:"The details",
 f_s1:"Drop 01 — Cairo Edit",f_s2:"Shop the look",f_s3:"Shoppable video",f_s4:"Wishlist & compare",
 f_h1:"Worked by hand in Cairo",f_h2:"Prices in Egyptian pounds",f_h3:"Cotton, wool and thread",f_h4:"Looks are built from real pieces",
-f_bottom:"<b>Piece — More than just a piece.</b> Cairo. © 2026 Piece, Cairo.",
+f_bottom:"<b>Piece — More than just a piece.</b> Cairo. © 2026 Piece, Cairo.",f_about:"About PIECE",f_faq:"Questions",f_ship:"Shipping",f_ret:"Returns",f_contact:"Contact",view_bag:"View the full bag",cmp_open:"Open",
 t_wishadd:"saved to wishlist",t_wishrm:"removed from wishlist",t_cmpfull:"Compare holds 3 pieces — remove one first",t_picksize:"Pick a size first",
 t_addbag:"added to your bag",t_qty:"quantity updated in your bag",t_bagempty:"Your bag is empty",t_pickone:"Pick at least one piece",
 t_sizedef:"Sized pieces added in a default size — tap any to adjust",t_enterhw:"Enter a height and weight in range",
@@ -367,7 +367,7 @@ qv_add:"ضيفي للشلة",qv_wish:"♡ المفضلة",qv_wished:"♥ محف�
 f_p:"براند قاهري للبس وحاجات البيت، بيتشغل بالإيد على دفعات صغيرة. قطع أقل، معمولة تعيش.",f_store:"البراند",f_hon:"التفاصيل",
 f_s1:"دروب 01 — كايرو إديت",f_s2:"تسوقي اللوك",f_s3:"فيديو قابل للشراء",f_s4:"المفضلة والمقارنة",
 f_h1:"مشتغل بالإيد في القاهرة",f_h2:"الأسعار بالجنيه المصري",f_h3:"قطن وصوف وخيط",f_h4:"اللوكس مبنية من قطع حقيقية",
-f_bottom:"<b>Piece — أكتر من مجرد قطعة.</b> القاهرة. © 2026 Piece، القاهرة.",
+f_bottom:"<b>Piece — أكتر من مجرد قطعة.</b> القاهرة. © 2026 Piece، القاهرة.",f_about:"عن PIECE",f_faq:"أسئلة",f_ship:"الشحن",f_ret:"الإرجاع",f_contact:"تواصل",view_bag:"شوفي الشنطة كلها",cmp_open:"افتحي",
 t_wishadd:"اتحفظت في المفضلة",t_wishrm:"اتشالت من المفضلة",t_cmpfull:"المقارنة بتاخد 3 قطع بالكتير — شيلي واحدة الأول",t_picksize:"اختاري المقاس الأول",
 t_addbag:"نزلت شلتك",t_qty:"الكمية اتحدثت في شلتك",t_bagempty:"شلتك فاضية",t_pickone:"اختاري قطعة واحدة على الأقل",
 t_sizedef:"القطع اتضافت بمقاس افتراضي — دوسي على أي واحدة تعدّليها",t_enterhw:"اكتبي طول ووزن في الحدود",
@@ -391,9 +391,6 @@ const SEL=[
 ["#shop .eyebrow","shop_eyeb"],["#shop h2.sec","shop_h2"],["#shop .sec-sub","shop_sub"],
 ["#wishDrawer h3","wish_t"],["#bagDrawer h3","bag_t"],[".dr-total span","total_lbl"],["#checkoutBtn","checkout_btn"],
 ["#cmp .cmp-head h3","cmp_t"],["#qvFront","front"],["#qvBack","back"],["#qvAdd","qv_add"],
-["footer .f-grid > div:nth-child(1) p","f_p"],["footer .f-grid > div:nth-child(2) h5","f_store"],["footer .f-grid > div:nth-child(3) h5","f_hon"],
-["footer .f-grid > div:nth-child(2) li:nth-child(2) a","f_s1"],["footer .f-grid > div:nth-child(2) li:nth-child(3) a","f_s2"],["footer .f-grid > div:nth-child(2) li:nth-child(4) a","f_s3"],["footer .f-grid > div:nth-child(2) li:nth-child(5) a","f_s4"],
-["footer .f-grid > div:nth-child(3) li:nth-child(2)","f_h1"],["footer .f-grid > div:nth-child(3) li:nth-child(3)","f_h2"],["footer .f-grid > div:nth-child(3) li:nth-child(4)","f_h3"],["footer .f-grid > div:nth-child(3) li:nth-child(5)","f_h4"],
 ["footer .f-bottom","f_bottom"]
 ];
 function renderChips(){

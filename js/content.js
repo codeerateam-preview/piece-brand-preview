@@ -11,7 +11,8 @@
   function pick(row, base) {
     if (!row) return '';
     var l = lang();
-    var v = l === 'ar' ? (row[base + '_ar'] || row[base + '_en']) : (row[base + '_en'] || row[base + '_ar']);
+    // one language per page: a row only ever fills the language it has, never the other one
+    var v = row[base + '_' + l];
     return v == null ? '' : String(v).trim();
   }
   function put(sel, text, asHtml) {

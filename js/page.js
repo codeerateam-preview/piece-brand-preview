@@ -11,11 +11,21 @@
 
   var PAGE = null, ZONES = [], SET = {};
   var btn = document.getElementById('langBtn');
+  // chrome words that are not in the HTML: the search field and the header buttons
+  var PH = { en: 'Search pieces, materials, moods…', ar: 'دوّري على قطعة، خامة، مود…' };
+  var SR = { en: 'Search products', ar: 'البحث في القطع' };
+  var AL = { en: 'Switch language', ar: 'تغيير اللغة' };
+  var BG = { en: 'Open bag', ar: 'افتحي الشنطة' };
   function applyChrome(l) {
     document.documentElement.setAttribute('data-lang', l);
     document.documentElement.lang = l;
     document.body.dir = l === 'ar' ? 'rtl' : 'ltr';
     if (btn) btn.textContent = l === 'ar' ? 'EN' : 'ع';
+    var sIn = document.getElementById('pageSearch');
+    if (sIn) { sIn.placeholder = PH[l] || PH.en; sIn.setAttribute('aria-label', SR[l] || SR.en); }
+    if (btn) btn.setAttribute('aria-label', AL[l] || AL.en);
+    var bagA = document.getElementById('bagBtn');
+    if (bagA) bagA.setAttribute('aria-label', BG[l] || BG.en);
   }
   applyChrome(lang);
   if (btn) btn.onclick = function () {
