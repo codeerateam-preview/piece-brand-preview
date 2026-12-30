@@ -418,11 +418,19 @@
     if (!items.length) {
       $('reviewItems').innerHTML = '<div class="notice">' + t('empty_bag') + '</div>';
     } else {
+      const ar = U.lang() === 'ar';
       $('reviewItems').innerHTML = items.map(it => {
-        const name = U.lang() === 'ar' && it.name_ar ? it.name_ar : it.name;
-        const size = (U.lang() === 'ar' && /^one size$/i.test(it.size || '')) ? 'مقاس واحد' : it.size;
+        const name = ar && it.name_ar ? it.name_ar : it.name;
+        const oneSize = /^one size$/i.test(it.size || '');
+        const qtyLine = ar ? ('الكمية ' + it.qty) : ('Qty ' + it.qty);
+        const sizeLine = it.size
+          ? (oneSize ? (ar ? 'مقاس واحد' : 'One size') : (ar ? ('المقاس ' + it.size) : ('Size ' + it.size)))
+          : '';
         return '<div class="oi">' + (it.img ? '<img src="' + U.esc(it.img) + '" alt="">' : '') +
-          '<div><div>' + U.esc(name) + '</div><div class="q">' + (size ? U.esc(size) + ' · ' : '') + '× ' + it.qty + '</div></div>' +
+          '<div><div>' + U.esc(name) + '</div>' +
+          '<div class="q">' + U.esc(qtyLine) + '</div>' +
+          (sizeLine ? '<div class="q">' + U.esc(sizeLine) + '</div>' : '') +
+          '</div>' +
           '<div class="p">' + U.money(it.price * it.qty) + '</div></div>';
       }).join('');
     }
