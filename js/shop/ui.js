@@ -104,7 +104,7 @@
     const L = lang();
     host.innerHTML =
       '<header><div class="hd">' +
-        '<a class="logo" href="../index.html#top"><img class="logo-wordmark" src="../assets/brand/piece-wordmark.png" alt="PIECE — More than just a piece"><img class="logo-icon" src="../assets/brand/piece-icon.png" alt="PIECE"></a>' +
+        '<a class="logo" href="../index.html#top"><img class="logo-wordmark" src="../assets/brand/piece-wordmark.png" width="79" height="44" alt="PIECE — More than just a piece"><img class="logo-icon" src="../assets/brand/piece-icon.png" width="36" height="36" alt="PIECE"></a>' +
         '<nav class="main">' +
           '<a href="../index.html#shop"' + (active === 'shop' ? ' class="on"' : '') + '>' + esc(t('shop')) + '</a>' +
           '<a href="cart.html"' + (active === 'cart' ? ' class="on"' : '') + '>' + esc(t('cart')) + '</a>' +
