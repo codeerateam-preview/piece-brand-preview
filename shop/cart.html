@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your bag — PIECE</title>
+<meta name="description" content="Your PIECE bag: the handmade pieces you picked, held for you until checkout.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2317160F'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' fill='%23F6F4EE' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/shop.css">
+</head>
+<body class="shop">
+<div id="siteHeader"></div>
+
+<main class="shop-wrap">
+  <div class="shop-top">
+    <div class="crumb"><a href="../index.html">PIECE</a><span>/</span><span id="crumbNow">Bag</span></div>
+    <h1 id="pageTitle">Your <em>bag</em></h1>
+    <p class="sub" id="pageSub">Everything here is held for you. Nothing is charged yet.</p>
+  </div>
+
+  <div class="shop-body">
+    <div id="connNotice"></div>
+    <div id="cartWrap">
+      <div class="cart-grid">
+        <section>
+          <div class="cart-list">
+            <div class="lh"><span id="lhCount">0 items</span><a class="link-btn" href="../index.html#shop" id="lhKeep">Keep looking</a></div>
+            <div id="cartRows"></div>
+          </div>
+        </section>
+
+        <aside>
+          <div class="summary">
+            <h2 id="sumTitle">Summary</h2>
+            <div class="sum-row"><span id="sumSubL">Subtotal</span><b id="sumSub">EGP 0</b></div>
+            <div class="sum-row disc" id="discRow" hidden><span id="sumDiscL">Discount</span><b id="sumDisc">EGP 0</b></div>
+            <div class="sum-row"><span id="sumShipL">Shipping</span><b id="sumShip">Calculated at checkout</b></div>
+            <div class="sum-total"><span id="sumTotL">Total</span><b id="sumTot">EGP 0</b></div>
+
+            <div style="margin-top:16px">
+              <div class="field" style="margin-bottom:0">
+                <span id="couponL">Coupon code</span>
+                <div class="coupon">
+                  <input id="couponIn" type="text" autocomplete="off" placeholder="—" aria-label="Coupon code">
+                  <button class="btn btn-line" id="couponBtn" type="button">Apply</button>
+                </div>
+              </div>
+              <div class="coupon-msg" id="couponMsg"></div>
+            </div>
+
+            <button class="btn btn-blue" id="toCheckout" type="button">Continue to checkout</button>
+            <div class="fine" id="secureNote">Payment is a manual transfer confirmed by us. You are never charged here.</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div id="emptyState" hidden>
+      <div class="empty">
+        <h2 id="emptyTitle">Your bag is empty.</h2>
+        <p id="emptySub">Pieces you add will wait here until you are ready.</p>
+        <a class="btn btn-blue" href="../index.html#shop" id="emptyBtn">Keep looking</a>
+      </div>
+    </div>
+  </div>
+</main>
+<div id="siteFooter"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/shop/sb.js"></script>
+<script src="../js/shop/cart.js"></script>
+<script src="../js/shop/ui.js"></script>
+<script>
+(function () {
+  const C = window.PieceCart, DB = window.PieceDB, U = window.PieceUI, t = U.t;
+  U.applyDir(); U.mountHeader('cart'); U.mountFooter();
+
+  // language strings for this page
+  function paintChrome() {
+    const L = U.lang();
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
+    set('crumbNow', t('cart'));
+    set('pageTitle', t('cart_title'));
+    set('pageSub', t('cart_sub'));
+    set('lhKeep', t('keep_shopping'));
+    set('sumTitle', L === 'ar' ? 'الملخص' : 'Summary');
+    set('sumSubL', t('subtotal'));
+    set('sumDiscL', t('discount'));
+    set('sumShipL', t('shipping'));
+    set('sumTotL', t('total'));
+    set('couponL', t('coupon'));
+    set('couponBtn', t('apply'));
+    set('secureNote', t('secure'));
+    set('toCheckout', t('checkout'));
+    set('emptyTitle', t('empty_bag'));
+    set('emptySub', t('empty_bag_sub'));
+    set('emptyBtn', t('keep_shopping'));
+  }
+  paintChrome();
+
+  let items = C.read();
+  let stockInfo = {};   // product_id -> {stock_mode, stock_qty, price, name}
+  let discount = C.coupon();
+
+  if (!DB.configured) {
+    document.getElementById('connNotice').innerHTML =
+      '<div class="notice warn"><b>' + (U.lang() === 'ar' ? 'الصفحة مش متوصلة بقاعدة بيانات المتجر بعد.' : 'This page is not connected to the store database yet.') +
+      '</b> ' + (U.lang() === 'ar'
+        ? 'الشنطة شغالة ومحفوظة على الجهاز، لكن أسعار المخزون وكود الخصم مش هيتأكدوا غير لما مفاتيح سوبابيس تتضاف.'
+        : 'The bag works and is saved on this device, but stock, prices and coupon codes cannot be checked until the Supabase keys are in place.') + '</div>';
+  }
+
+  function lineTotal(it) { return it.price * it.qty; }
+
+  function render() {
+    const rows = document.getElementById('cartRows');
+    const empty = !items.length;
+    document.getElementById('cartWrap').hidden = empty;
+    document.getElementById('emptyState').hidden = !empty;
+    document.getElementById('lhCount').textContent = items.reduce((a, x) => a + x.qty, 0) + ' ' + (items.reduce((a, x) => a + x.qty, 0) === 1 ? t('item') : t('items'));
+    if (empty) return;
+
+    rows.innerHTML = items.map((it, i) => {
+      const st = stockInfo[it.id];
+      const cap = st && st.stock_mode === 'stock' && st.stock_qty != null ? Number(st.stock_qty) : null;
+      const low = cap != null && cap <= 3 && cap > 0;
+      const out = cap != null && cap <= 0;
+      const name = U.lang() === 'ar' && it.name_ar ? it.name_ar : it.name;
+      return '<div class="cart-row" data-i="' + i + '">' +
+        '<div class="th">' + (it.img ? '<img src="' + U.esc(it.img) + '" alt="' + U.esc(name) + '">' : '') + '</div>' +
+        '<div>' +
+          '<div class="nm">' + U.esc(name) + '</div>' +
+          '<div class="meta">' + (it.cat ? '<span>' + U.esc(it.cat) + '</span>' : '') + (it.size ? '<span>' + U.esc(it.size) + '</span>' : '') + '</div>' +
+          '<div class="pr">' + U.money(it.price) + '</div>' +
+          (out ? '<div class="stock-note">' + t('sold_out') + '</div>' : (low ? '<div class="stock-note stock-low">' + t('out_of_stock', { n: cap }) + '</div>' : '')) +
+        '</div>' +
+        '<div class="right">' +
+          '<div class="qty">' +
+            '<button type="button" data-act="dec" aria-label="minus"' + (it.qty <= 1 ? ' disabled' : '') + '>−</button>' +
+            '<input type="number" min="1" value="' + it.qty + '" data-act="set" aria-label="' + t('qty') + '">' +
+            '<button type="button" data-act="inc" aria-label="plus"' + (cap != null && it.qty >= cap ? ' disabled' : '') + '>+</button>' +
+          '</div>' +
+          '<div style="font-weight:500">' + U.money(lineTotal(it)) + '</div>' +
+          '<button class="rm" type="button" data-act="rm">' + t('remove') + '</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    rows.querySelectorAll('.cart-row').forEach(row => {
+      const i = +row.dataset.i;
+      const it = items[i];
+      row.querySelector('[data-act="dec"]').onclick = () => { if (it.qty > 1) { items = C.setQty(it, it.qty - 1); sync(); } };
+      row.querySelector('[data-act="inc"]').onclick = () => {
+        const st = stockInfo[it.id];
+        const cap = st && st.stock_mode === 'stock' && st.stock_qty != null ? Number(st.stock_qty) : null;
+        if (cap != null && it.qty >= cap) { U.toast(t('out_of_stock', { n: cap })); return; }
+        items = C.setQty(it, it.qty + 1); sync();
+      };
+      row.querySelector('[data-act="set"]').onchange = e => {
+        const v = Math.max(1, parseInt(e.target.value, 10) || 1);
+        items = C.setQty(it, v); sync();
+      };
+      row.querySelector('[data-act="rm"]').onclick = () => { items = C.remove(it); sync(); };
+    });
+    paintTotals();
+  }
+
+  function paintTotals() {
+    const sub = C.subtotal(items);
+    const disc = discount ? Number(discount.amount || 0) : 0;
+    document.getElementById('sumSub').textContent = U.money(sub);
+    const dr = document.getElementById('discRow');
+    if (disc > 0) {
+      dr.hidden = false;
+      document.getElementById('sumDisc').textContent = '− ' + U.money(disc);
+    } else dr.hidden = true;
+    document.getElementById('sumTot').textContent = U.money(Math.max(0, sub - disc));
+  }
+
+  function sync() { render(); }
+
+  // prices + stock from the database, when it is configured
+  async function refreshFromDB() {
+    if (!DB.configured || !items.length) return;
+    try {
+      const rows = await DB.products(items.map(x => x.id));
+      const byId = {};
+      (rows || []).forEach(p => { byId[p.id] = p; });
+      let changed = false;
+      items = items.map(it => {
+        const p = byId[it.id];
+        if (!p) { stockInfo[it.id] = { stock_mode: 'stock', stock_qty: 0 }; return it; }
+        stockInfo[it.id] = p;
+        const price = Number(p.price);
+        const img = DB.imgUrl(p.img) || it.img;
+        if ((price && price !== it.price) || img !== it.img) {
+          changed = true;
+          return Object.assign({}, it, { price: price || it.price, name: p.name_en || it.name, name_ar: p.name_ar || it.name_ar, img });
+        }
+        return it;
+      });
+      if (changed) { items = C.write(items); U.toast(U.lang() === 'ar' ? 'اتحدّثت الأسعار من المتجر' : 'Prices were updated from the store'); }
+      // clamp quantities to available stock
+      items = items.map(it => {
+        const p = byId[it.id];
+        if (p && p.stock_mode === 'stock' && p.stock_qty != null) {
+          const cap = Number(p.stock_qty);
+          if (cap > 0 && it.qty > cap) return Object.assign({}, it, { qty: cap });
+          if (cap <= 0) return Object.assign({}, it, { qty: 0 });
+        }
+        return it;
+      }).filter(x => x.qty > 0);
+      items = C.write(items);
+      render();
+    } catch (e) {
+      document.getElementById('connNotice').innerHTML =
+        '<div class="notice bad">' + (U.lang() === 'ar' ? 'مش قادرين نقرأ المنتجات من قاعدة البيانات دلوقتي. ' : 'Could not read the products from the database right now. ') + U.esc(e.message) + '</div>';
+    }
+  }
+
+  // coupon
+  document.getElementById('couponBtn').onclick = async () => {
+    const code = document.getElementById('couponIn').value.trim();
+    const msg = document.getElementById('couponMsg');
+    if (!code) { C.setCoupon(null); discount = null; msg.className = 'coupon-msg'; msg.textContent = ''; paintTotals(); return; }
+    if (!DB.configured) {
+      msg.className = 'coupon-msg bad';
+      msg.textContent = U.lang() === 'ar' ? 'كود الخصم بيتأكد من المتجر، والمتجر مش متوصل بقاعدة البيانات بعد.' : 'Coupons are checked against the store, which is not connected yet.';
+      return;
+    }
+    msg.className = 'coupon-msg'; msg.textContent = '…';
+    try {
+      const res = await DB.validateCoupon(code, C.subtotal(items));
+      if (!res || !res.valid) {
+        discount = null; C.setCoupon(null);
+        msg.className = 'coupon-msg bad';
+        msg.textContent = (res && res.message) || (U.lang() === 'ar' ? 'الكود مش شغال.' : 'That code is not valid.');
+      } else {
+        discount = { code: res.code, amount: Number(res.amount) || 0, kind: res.kind };
+        C.setCoupon(discount);
+        msg.className = 'coupon-msg ok';
+        msg.textContent = (U.lang() === 'ar' ? 'الكود اتطبق: ' : 'Applied: ') + discount.code + ' (−' + U.money(discount.amount) + ')';
+      }
+    } catch (e) {
+      discount = null; C.setCoupon(null);
+      msg.className = 'coupon-msg bad';
+      msg.textContent = e.message || t('err_generic');
+    }
+    paintTotals();
+  };
+
+  document.getElementById('toCheckout').onclick = () => {
+    if (!items.length) return;
+    const blocked = items.find(it => { const st = stockInfo[it.id]; return st && st.stock_mode === 'stock' && st.stock_qty != null && Number(st.stock_qty) <= 0; });
+    if (blocked) { U.toast(U.lang() === 'ar' ? 'شيل القطع اللي خلصت الأول' : 'Remove the sold-out pieces first'); return; }
+    if (discount) C.setCoupon(discount);
+    location.href = 'checkout.html';
+  };
+
+  window.addEventListener('piece:cart', e => { items = e.detail.items; render(); });
+
+  render();
+  refreshFromDB();
+})();
+</script>
+</body>
+</html>

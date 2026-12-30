@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout — PIECE</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2317160F'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' fill='%23F6F4EE' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/shop.css">
+</head>
+<body class="shop">
+<div id="siteHeader"></div>
+
+<main class="shop-wrap">
+  <div class="shop-top">
+    <div class="crumb"><a href="../index.html">PIECE</a><span>/</span><a href="cart.html" id="crumbBag">Bag</a><span>/</span><span id="crumbNow">Checkout</span></div>
+    <h1 id="pageTitle">Check<em>out</em></h1>
+  </div>
+
+  <div class="shop-body">
+    <div class="steps" id="steps"></div>
+    <div id="alert"></div>
+
+    <div class="cart-grid">
+      <div>
+        <!-- 1. account -->
+        <section class="card" id="authCard" hidden>
+          <div class="card-h"><h2 id="authTitle">Sign in to continue</h2></div>
+          <div class="notice" id="authNotice"></div>
+          <div class="auth-tabs">
+            <button type="button" id="tabIn" class="on">Sign in</button>
+            <button type="button" id="tabUp">Create account</button>
+          </div>
+          <form id="authForm" autocomplete="on" novalidate>
+            <label class="field" id="fName" hidden><span id="lName">Full name</span><input id="inName" type="text" autocomplete="name"></label>
+            <label class="field"><span id="lEmail">Email</span><input id="inEmail" type="email" autocomplete="email" required></label>
+            <label class="field"><span id="lPass">Password</span><input id="inPass" type="password" autocomplete="current-password" required minlength="6"></label>
+            <button class="btn btn-blue" type="submit" id="authSubmit" style="width:100%;justify-content:center">Sign in</button>
+          </form>
+        </section>
+
+        <!-- 2. delivery -->
+        <section class="card" id="addrCard" hidden>
+          <div class="card-h"><h2 id="addrTitle">Where should it go?</h2><span class="mono" id="signedAs"></span></div>
+          <div id="savedAddrs"></div>
+          <form id="addrForm" novalidate>
+            <div class="grid2">
+              <label class="field"><span id="lFull">Full name</span><input id="aName" type="text" autocomplete="name" required></label>
+              <label class="field"><span id="lPhone">Phone number</span><input id="aPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required></label>
+            </div>
+            <div class="grid2">
+              <label class="field"><span id="lGov">Governorate</span>
+                <select id="aGov" required></select>
+              </label>
+              <label class="field"><span id="lCity">City / area</span><input id="aCity" type="text" required></label>
+            </div>
+            <label class="field"><span id="lStreet">Street</span><input id="aStreet" type="text" autocomplete="address-line1" required></label>
+            <div class="grid2">
+              <label class="field"><span id="lBld">Building, floor, apartment</span><input id="aBld" type="text" autocomplete="address-line2"></label>
+              <label class="field"><span id="lLand">Landmark (optional)</span><input id="aLand" type="text"></label>
+            </div>
+            <label class="field" style="display:flex;gap:10px;align-items:center;margin-bottom:0">
+              <input id="aSave" type="checkbox" checked style="width:18px;height:18px;accent-color:#17160F">
+              <span style="margin:0;font-family:var(--sans);font-size:14px;letter-spacing:0;text-transform:none;color:var(--ink)" id="lSave">Save this address for next time</span>
+            </label>
+          </form>
+        </section>
+
+        <!-- 3. payment -->
+        <section class="card" id="payCard" hidden>
+          <div class="card-h"><h2 id="payTitle">How will you pay?</h2></div>
+          <div class="pay-opts" id="payOpts"></div>
+          <label class="field" style="margin-top:16px;margin-bottom:0"><span id="lNote">Order note (optional)</span><textarea id="orderNote" rows="3" maxlength="600"></textarea></label>
+        </section>
+
+        <!-- 4. review -->
+        <section class="card" id="reviewCard" hidden>
+          <div class="card-h"><h2 id="reviewTitle">Review</h2><a class="link-btn" href="cart.html" id="editCart">Back to bag</a></div>
+          <div class="order-items" id="reviewItems"></div>
+          <hr class="sep">
+          <div id="reviewAddr" style="font-size:14px;line-height:1.6;color:var(--muted)"></div>
+        </section>
+      </div>
+
+      <aside>
+        <div class="summary">
+          <h2 id="sumTitle">Summary</h2>
+          <div class="sum-row"><span id="sumSubL">Subtotal</span><b id="sumSub">EGP 0</b></div>
+          <div class="sum-row disc" id="discRow" hidden><span id="sumDiscL">Discount</span><b id="sumDisc">EGP 0</b></div>
+          <div class="sum-row"><span id="sumShipL">Shipping</span><b id="sumShip">—</b></div>
+          <div class="sum-total"><span id="sumTotL">Total</span><b id="sumTot">EGP 0</b></div>
+          <button class="btn btn-blue" id="placeOrder" type="button" disabled>Place order</button>
+          <div class="fine" id="orderNoteTxt">By placing the order you confirm the delivery details above are correct.</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+<div id="siteFooter"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/shop/sb.js"></script>
+<script src="../js/shop/cart.js"></script>
+<script src="../js/shop/ui.js"></script>
+<script>
+(function () {
+  const C = window.PieceCart, DB = window.PieceDB, U = window.PieceUI, t = U.t;
+  const $ = id => document.getElementById(id);
+  U.applyDir(); U.mountHeader('cart'); U.mountFooter();
+
+  const GOVS = ['Cairo','Giza','Alexandria','Qalyubia','Port Said','Suez','Dakahlia','Sharqia','Gharbia','Monufia','Beheira','Kafr El Sheikh','Damietta','Ismailia','Faiyum','Beni Suef','Minya','Asyut','Sohag','Qena','Luxor','Aswan','Red Sea','New Valley','Matrouh','North Sinai','South Sinai'];
+  const GOVS_AR = {'Cairo':'القاهرة','Giza':'الجيزة','Alexandria':'الإسكندرية','Qalyubia':'القليوبية','Port Said':'بورسعيد','Suez':'السويس','Dakahlia':'الدقهلية','Sharqia':'الشرقية','Gharbia':'الغربية','Monufia':'المنوفية','Beheira':'البحيرة','Kafr El Sheikh':'كفر الشيخ','Damietta':'دمياط','Ismailia':'الإسماعيلية','Faiyum':'الفيوم','Beni Suef':'بني سويف','Minya':'المنيا','Asyut':'أسيوط','Sohag':'سوهاج','Qena':'قنا','Luxor':'الأقصر','Aswan':'أسوان','Red Sea':'البحر الأحمر','New Valley':'الوادي الجديد','Matrouh':'مطروح','North Sinai':'شمال سيناء','South Sinai':'جنوب سيناء'};
+
+  let items = C.read();
+  let discount = C.coupon();
+  let user = DB.currentUser();
+  let settings = {};
+  let addresses = [];
+  let chosenAddressId = null;
+  let profileName = '';
+  let payMethod = 'instapay';
+  let shippingFee = null;
+  let placing = false;
+
+  function paintChrome() {
+    const ar = U.lang() === 'ar';
+    const set = (id, v) => { const el = $(id); if (el) el.innerHTML = v; };
+    set('crumbNow', ar ? 'إتمام الطلب' : 'Checkout');
+    set('crumbBag', t('cart'));
+    set('pageTitle', t('checkout_title'));
+    set('authTitle', t('login_title'));
+    set('authNotice', t('account_required'));
+    set('tabIn', t('signin'));
+    set('tabUp', t('signup'));
+    set('lName', t('fullname'));
+    set('lEmail', t('email'));
+    set('lPass', t('password'));
+    set('addrTitle', t('addr_title'));
+    set('lFull', t('fullname'));
+    set('lPhone', t('phone'));
+    set('lGov', t('governorate'));
+    set('lCity', t('city'));
+    set('lStreet', t('street'));
+    set('lBld', t('building'));
+    set('lLand', t('landmark'));
+    set('lSave', t('save_addr'));
+    set('payTitle', t('pay_title'));
+    set('lNote', t('notes'));
+    set('reviewTitle', t('review'));
+    set('editCart', t('back_to_cart'));
+    set('sumTitle', ar ? 'الملخص' : 'Summary');
+    set('sumSubL', t('subtotal'));
+    set('sumDiscL', t('discount'));
+    set('sumShipL', t('shipping'));
+    set('sumTotL', t('total'));
+    set('placeOrder', t('place_order'));
+    set('orderNoteTxt', t('order_note'));
+    $('aGov').innerHTML = '<option value="">—</option>' + GOVS.map(g => '<option value="' + g + '">' + (ar ? (GOVS_AR[g] || g) : g) + '</option>').join('');
+  }
+
+  function steps() {
+    const signed = !!user;
+    const hasAddr = !!(chosenAddressId || ($('aName').value && $('aPhone').value && $('aGov').value && $('aCity').value && $('aStreet').value));
+    const hasPay = !!payMethod;
+    const cur = !signed ? 0 : (!hasAddr ? 1 : (!hasPay ? 2 : 3));
+    const labels = [t('step_account'), t('step_address'), t('step_pay'), t('step_review')];
+    $('steps').innerHTML = labels.map((l, i) =>
+      '<div class="step ' + (i === cur ? 'on' : (i < cur ? 'done' : '')) + '"><i>' + (i < cur ? '✓' : (i + 1)) + '</i>' + l + '</div>').join('');
+  }
+
+  function showSections() {
+    $('authCard').hidden = !!user;
+    $('addrCard').hidden = !user;
+    $('payCard').hidden = !user;
+    $('reviewCard').hidden = !user;
+    steps();
+  }
+
+  /* ---------- auth ---------- */
+  let authMode = 'in';
+  function paintAuthTabs() {
+    $('tabIn').classList.toggle('on', authMode === 'in');
+    $('tabUp').classList.toggle('on', authMode === 'up');
+    $('fName').hidden = authMode !== 'up';
+    $('authSubmit').textContent = authMode === 'in' ? t('signin') : t('signup');
+    $('inPass').autocomplete = authMode === 'in' ? 'current-password' : 'new-password';
+  }
+  $('tabIn').onclick = () => { authMode = 'in'; paintAuthTabs(); };
+  $('tabUp').onclick = () => { authMode = 'up'; paintAuthTabs(); };
+
+  $('authForm').onsubmit = async e => {
+    e.preventDefault();
+    const email = $('inEmail').value.trim();
+    const pass = $('inPass').value;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { alertBox('bad', t('err_email')); return; }
+    if (pass.length < 6) { alertBox('bad', t('err_required')); return; }
+    const btn = $('authSubmit'); btn.disabled = true; btn.textContent = t('loading');
+    try {
+      if (authMode === 'up') {
+        const r = await DB.signUp(email, pass, $('inName').value.trim());
+        if (!r.access_token) {
+          alertBox('ok', U.lang() === 'ar'
+            ? 'بعتنالك إيميل تأكيد. افتحيه وبعدها سجّلي الدخول.'
+            : 'We sent you a confirmation email. Open it, then sign in.');
+          authMode = 'in'; paintAuthTabs(); btn.disabled = false; btn.textContent = t('signin');
+          return;
+        }
+      } else {
+        await DB.signIn(email, pass);
+      }
+      user = DB.currentUser();
+      alertBox('ok', U.lang() === 'ar' ? 'تم تسجيل الدخول.' : 'Signed in.');
+      afterSignIn();
+    } catch (err) {
+      alertBox('bad', friendly(err.message));
+    } finally {
+      btn.disabled = false; btn.textContent = authMode === 'in' ? t('signin') : t('signup');
+    }
+  };
+
+  function friendly(m) {
+    const map = {
+      'Invalid login credentials': U.lang() === 'ar' ? 'الإيميل أو الباسورد غلط.' : 'Wrong email or password.',
+      'User already registered': U.lang() === 'ar' ? 'الإيميل ده مسجل بالفعل. سجّلي الدخول.' : 'That email is already registered. Sign in instead.',
+      'Email not confirmed': U.lang() === 'ar' ? 'لازم تأكدي الإيميل الأول.' : 'Confirm your email first.',
+      not_configured: U.lang() === 'ar' ? 'المتجر مش متوصل بقاعدة البيانات.' : 'The store database is not connected.'
+    };
+    return map[m] || m || t('err_generic');
+  }
+
+  async function afterSignIn() {
+    showSections();
+    $('signedAs').textContent = (user && user.email) ? user.email : '';
+    await loadAddresses();
+    renderPay();
+    renderReview();
+    steps();
+  }
+
+  function alertBox(kind, msg) {
+    $('alert').innerHTML = '<div class="notice ' + kind + '">' + U.esc(msg) + '</div>';
+    $('alert').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  /* ---------- addresses ---------- */
+  async function loadAddresses() {
+    if (!DB.configured || !user) return;
+    try {
+      addresses = await DB.addresses();
+      if (addresses.length && !chosenAddressId) chosenAddressId = addresses[0].id;
+    } catch (e) { addresses = []; }
+    renderAddresses();
+  }
+  function renderAddresses() {
+    const host = $('savedAddrs');
+    if (!addresses.length) { host.innerHTML = ''; return; }
+    host.innerHTML = '<div class="mono-sm" style="margin-bottom:10px">' + t('saved_addr') + '</div>' +
+      addresses.map(a =>
+        '<label class="addr ' + (chosenAddressId === a.id ? 'on' : '') + '" data-id="' + a.id + '">' +
+          '<input type="radio" name="addr" value="' + a.id + '"' + (chosenAddressId === a.id ? ' checked' : '') + '>' +
+          '<span class="t"><b>' + U.esc(profileName || '') + ' · ' + U.esc(a.phone || '') + '</b>' +
+          '<span>' + U.esc([a.line1, a.line2, a.city, a.governorate].filter(Boolean).join(', ')) + '</span></span>' +
+        '</label>').join('') +
+      '<div style="margin:6px 0 18px"><button type="button" class="link-btn" id="newAddrBtn">' + t('new_addr') + '</button></div>';
+    host.querySelectorAll('.addr').forEach(el => {
+      el.onclick = () => {
+        chosenAddressId = el.dataset.id;
+        host.querySelectorAll('.addr').forEach(x => x.classList.toggle('on', x.dataset.id === chosenAddressId));
+        el.querySelector('input').checked = true;
+        renderReview(); steps();
+      };
+    });
+    const nb = document.getElementById('newAddrBtn');
+    if (nb) nb.onclick = () => {
+      chosenAddressId = null;
+      host.querySelectorAll('.addr').forEach(x => x.classList.remove('on'));
+      $('addrForm').reset();
+      $('aSave').checked = true;
+      $('aName').focus();
+      renderReview(); steps();
+    };
+  }
+
+  ['aName','aPhone','aGov','aCity','aStreet','aBld','aLand'].forEach(id => {
+    const el = $(id); if (el) el.addEventListener('input', () => { renderReview(); steps(); });
+  });
+
+  function addressFromForm() {
+    return {
+      full_name: $('aName').value.trim(),
+      phone: $('aPhone').value.trim(),
+      governorate: $('aGov').value,
+      city: $('aCity').value.trim(),
+      line1: $('aStreet').value.trim(),
+      line2: [$('aBld').value.trim(), $('aLand').value.trim()].filter(Boolean).join(' · ')
+    };
+  }
+  function addressOk(a) { return !!(a.full_name && a.phone && a.governorate && a.city && a.line1); }
+
+  /* ---------- payment ---------- */
+  function renderPay() {
+    const ar = U.lang() === 'ar';
+    const cod = String(settings.cod_enabled || settings.cash_on_delivery || '').toLowerCase() === 'true';
+    const opts = [
+      { id: 'instapay', b: ar ? 'إنستاباي' : 'InstaPay', s: t('pay_manual_sub') },
+      { id: 'vodafone_cash', b: ar ? 'فودافون كاش' : 'Vodafone Cash', s: t('pay_manual_sub') },
+      { id: 'we_pay', b: ar ? 'WE Pay' : 'WE Pay', s: t('pay_manual_sub') },
+      { id: 'orange_cash', b: ar ? 'أورنج كاش' : 'Orange Cash', s: t('pay_manual_sub') }
+    ];
+    if (cod) opts.push({ id: 'cash_on_delivery', b: t('pay_cod'), s: t('pay_cod_sub') });
+    if (!opts.find(o => o.id === payMethod)) payMethod = opts[0].id;
+    $('payOpts').innerHTML = opts.map(o =>
+      '<label class="pay ' + (payMethod === o.id ? 'on' : '') + '" data-id="' + o.id + '">' +
+        '<input type="radio" name="pay" value="' + o.id + '"' + (payMethod === o.id ? ' checked' : '') + '>' +
+        '<span><b>' + U.esc(o.b) + '</b><span>' + U.esc(o.s) + '</span></span>' +
+      '</label>').join('');
+    $('payOpts').querySelectorAll('.pay').forEach(el => {
+      el.onclick = () => {
+        payMethod = el.dataset.id;
+        $('payOpts').querySelectorAll('.pay').forEach(x => x.classList.toggle('on', x.dataset.id === payMethod));
+        el.querySelector('input').checked = true;
+        steps();
+      };
+    });
+  }
+
+  /* ---------- totals + review ---------- */
+  function shipFee() {
+    if (shippingFee != null) return Number(shippingFee);
+    const f = Number(settings.shipping_fee);
+    return isFinite(f) ? f : 0;
+  }
+  function paintTotals() {
+    const sub = C.subtotal(items);
+    const disc = discount ? Number(discount.amount || 0) : 0;
+    const fee = shipFee();
+    const freeOver = Number(settings.free_shipping_over);
+    const free = isFinite(freeOver) && freeOver > 0 && sub >= freeOver;
+    $('sumSub').textContent = U.money(sub);
+    if (disc > 0) { $('discRow').hidden = false; $('sumDisc').textContent = '− ' + U.money(disc); } else $('discRow').hidden = true;
+    $('sumShip').textContent = !settings.shipping_fee && shippingFee == null
+      ? (U.lang() === 'ar' ? 'بيتأكد مننا' : 'Confirmed by us')
+      : (free ? t('free') : U.money(fee));
+    $('sumTot').textContent = U.money(Math.max(0, sub - disc + (free ? 0 : fee)));
+    return { sub, disc, fee: free ? 0 : fee, total: Math.max(0, sub - disc + (free ? 0 : fee)) };
+  }
+
+  function renderReview() {
+    if (!items.length) {
+      $('reviewItems').innerHTML = '<div class="notice">' + t('empty_bag') + '</div>';
+    } else {
+      $('reviewItems').innerHTML = items.map(it => {
+        const name = U.lang() === 'ar' && it.name_ar ? it.name_ar : it.name;
+        return '<div class="oi">' + (it.img ? '<img src="' + U.esc(it.img) + '" alt="">' : '') +
+          '<div><div>' + U.esc(name) + '</div><div class="q">' + (it.size ? U.esc(it.size) + ' · ' : '') + '× ' + it.qty + '</div></div>' +
+          '<div class="p">' + U.money(it.price * it.qty) + '</div></div>';
+      }).join('');
+    }
+    const a = chosenAddressId ? addresses.find(x => x.id === chosenAddressId) : addressFromForm();
+    $('reviewAddr').innerHTML = a && (a.line1 || a.city) ?
+      '<b style="color:var(--ink);font-weight:500">' + t('delivery_to') + '</b><br>' +
+      U.esc([a.full_name || profileName, a.phone, a.line1, a.line2, a.city, a.governorate].filter(Boolean).join(' · ')) : '';
+    const T2 = paintTotals();
+    const ready = !!user && !!items.length && (chosenAddressId || addressOk(addressFromForm())) && !placing;
+    $('placeOrder').disabled = !ready;
+    return T2;
+  }
+
+  /* ---------- place order ---------- */
+  $('placeOrder').onclick = async () => {
+    if (placing) return;
+    if (!DB.configured) { alertBox('bad', friendly('not_configured')); return; }
+    if (!user) { alertBox('bad', t('not_signed')); return; }
+    if (!items.length) { alertBox('bad', t('empty_bag')); return; }
+
+    const addr = chosenAddressId ? addresses.find(a => a.id === chosenAddressId) : addressFromForm();
+    if (!addr || (!addr.line1 && !chosenAddressId)) { alertBox('bad', t('err_required')); return; }
+
+    placing = true;
+    const btn = $('placeOrder'); btn.disabled = true; btn.textContent = t('placing');
+    try {
+      // save a new address first, if the customer typed one and asked to keep it
+      let addressId = chosenAddressId;
+      if (!addressId && $('aSave').checked) {
+        try {
+          const a = addressFromForm();
+          const rows = await DB.addAddress({
+            phone: a.phone, governorate: a.governorate, city: a.city,
+            line1: a.line1, line2: a.line2 || null, label: 'home'
+          });
+          if (rows && rows[0]) addressId = rows[0].id;
+        } catch (e) { /* the address book never blocks the order */ }
+      }
+
+      const payload = {
+        p_items: items.map(it => ({ product_id: it.id, variant_id: it.variant_id || null, size: it.size || null, qty: it.qty })),
+        p_address: {
+          full_name: addr.full_name || profileName || '',
+          phone: addr.phone || '',
+          governorate: addr.governorate || '',
+          city: addr.city || '',
+          line1: addr.line1 || '',
+          line2: addr.line2 || ''
+        },
+        p_address_id: addressId || null,
+        p_discount_code: discount ? discount.code : null,
+        p_payment_method: payMethod,
+        p_note: $('orderNote').value.trim() || null
+      };
+      const res = await DB.placeOrder(payload);
+      if (!res || !res.order_id) throw new Error(U.lang() === 'ar' ? 'الطلب ماتسجلش.' : 'The order was not created.');
+      C.clear(); C.setCoupon(null); C.setShipQuote(null);
+      location.href = 'order.html?id=' + encodeURIComponent(res.order_id) + '&new=1';
+    } catch (e) {
+      alertBox('bad', friendly(e.message));
+      placing = false;
+      btn.disabled = false; btn.textContent = t('place_order');
+    }
+  };
+
+  /* ---------- boot ---------- */
+  async function boot() {
+    paintChrome(); paintAuthTabs();
+    if (!DB.configured) {
+      alertBox('bad', U.lang() === 'ar'
+        ? 'الصفحة مش متوصلة بقاعدة بيانات المتجر بعد، فمش ممكن تسجيل طلب حقيقي من هنا دلوقتي.'
+        : 'This page is not connected to the store database yet, so a real order cannot be placed from here right now.');
+    }
+    if (!items.length) {
+      $('alert').innerHTML = '<div class="notice">' + t('empty_bag') + ' <a href="../index.html#shop" style="text-decoration:underline">' + t('keep_shopping') + '</a></div>';
+      $('placeOrder').disabled = true;
+    }
+    if (DB.configured) {
+      try { settings = await DB.settings(); } catch (e) { settings = {}; }
+      if (user) { const v = await DB.verify(); if (!v) user = null; }
+    }
+    showSections();
+    if (user) {
+      $('signedAs').textContent = user.email || '';
+      try {
+        const p = await DB.profile();
+        profileName = (p && p.full_name) || (user.user_metadata && user.user_metadata.full_name) || '';
+        if (!$('aName').value) $('aName').value = profileName;
+        if (!$('aPhone').value) $('aPhone').value = (p && p.phone) || (user.user_metadata && user.user_metadata.phone) || '';
+      } catch (e) { profileName = ''; }
+      await loadAddresses();
+    }
+    renderPay(); renderReview(); steps();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

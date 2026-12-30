@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order — PIECE</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2317160F'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' fill='%23F6F4EE' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/shop.css">
+</head>
+<body class="shop">
+<div id="siteHeader"></div>
+
+<main class="shop-wrap">
+  <div class="shop-top">
+    <div class="crumb"><a href="../index.html">PIECE</a><span>/</span><a href="account.html" id="crumbAcc">Account</a><span>/</span><span id="crumbNow">Order</span></div>
+    <h1 id="pageTitle">Order <em>status</em></h1>
+    <p class="sub" id="pageSub"></p>
+  </div>
+
+  <div class="shop-body">
+    <div id="alert"></div>
+    <div id="body"></div>
+  </div>
+</main>
+<div id="siteFooter"></div>
+
+<script src="../js/config.js"></script>
+<script src="../js/shop/sb.js"></script>
+<script src="../js/shop/cart.js"></script>
+<script src="../js/shop/ui.js"></script>
+<script>
+(function () {
+  const DB = window.PieceDB, U = window.PieceUI, t = U.t, $ = id => document.getElementById(id);
+  U.applyDir(); U.mountHeader('account'); U.mountFooter();
+  const qs = new URLSearchParams(location.search);
+  const id = qs.get('id'), no = qs.get('no'), isNew = qs.get('new') === '1';
+  const ST = { pending: 'status_pending', confirmed: 'status_confirmed', packed: 'status_packed', shipped: 'status_shipped', delivered: 'status_delivered', cancelled: 'status_cancelled' };
+  const ORDER = ['pending', 'confirmed', 'packed', 'shipped', 'delivered'];
+
+  const PAY = { instapay: ['InstaPay', 'إنستاباي'], vodafone_cash: ['Vodafone Cash', 'فودافون كاش'], we_pay: ['WE Pay', 'WE Pay'], orange_cash: ['Orange Cash', 'أورنج كاش'], cash_on_delivery: ['Cash on delivery', 'الدفع عند الاستلام'] };
+
+  function chrome() {
+    const ar = U.lang() === 'ar';
+    $('crumbNow').textContent = ar ? 'الطلب' : 'Order';
+    $('crumbAcc').textContent = t('account');
+    $('pageTitle').innerHTML = t('track_title');
+  }
+  chrome();
+
+  function alertBox(kind, msg) { $('alert').innerHTML = '<div class="notice ' + kind + '">' + U.esc(msg) + '</div>'; }
+
+  function track(status) {
+    const ar = U.lang() === 'ar';
+    const cur = ORDER.indexOf(status);
+    const labels = ar ? {
+      pending: ['اتسجل الطلب', 'بنستنى التحويل'],
+      confirmed: ['اتأكد الدفع', 'هنبدأ نجهز قطعك'],
+      packed: ['اتجهّز', 'متغلف وجاهز'],
+      shipped: ['تم الشحن', 'مع المندوب'],
+      delivered: ['تم التوصيل', 'وصل لباب البيت']
+    } : {
+      pending: ['Order placed', 'Waiting for your transfer'],
+      confirmed: ['Payment confirmed', 'We start on your pieces'],
+      packed: ['Packed', 'Wrapped and ready'],
+      shipped: ['Shipped', 'With the courier'],
+      delivered: ['Delivered', 'At your door']
+    };
+    return ORDER.map((s, i) => {
+      const cls = i < cur ? 'done' : (i === cur ? 'cur' : '');
+      const l = labels[s];
+      return '<div class="t ' + cls + '"><span class="dot"></span><div><b>' + U.esc(l[0]) + '</b><span>' + U.esc(l[1]) + '</span></div></div>';
+    }).join('');
+  }
+
+  async function boot() {
+    if (!DB.configured) { alertBox('bad', U.lang() === 'ar' ? 'المتجر مش متوصل بقاعدة البيانات.' : 'The store database is not connected.'); return; }
+    if (!id && !no) { alertBox('bad', U.lang() === 'ar' ? 'مفيش رقم طلب.' : 'No order in the link.'); return; }
+    let o = null;
+    try { o = id ? await DB.order(id) : await DB.orderByNumber(no); }
+    catch (e) { alertBox('bad', e.message); return; }
+    if (!o) {
+      $('body').innerHTML = '<div class="empty"><h2>' + (U.lang() === 'ar' ? 'مش لاقيين الطلب' : 'Order not found') + '</h2><p>' +
+        (U.lang() === 'ar' ? 'الطلب ده مش على حسابك أو الرابط مش صح.' : 'This order is not on your account, or the link is wrong.') + '</p>' +
+        '<a class="btn btn-blue" href="account.html">' + t('account') + '</a></div>';
+      return;
+    }
+    $('pageSub').textContent = (o.order_number || '') + ' · ' + U.date(o.created_at);
+    const st = (o.status || 'pending').toLowerCase();
+    const items = o.items || [];
+    const pay = (o.payment_method || 'manual');
+    const addr = o;
+
+    $('body').innerHTML =
+      (isNew ? '<div class="notice ok" style="font-size:15px"><b>' + t('order_placed') + '.</b> ' + t('thanks') + '</div>' : '') +
+      '<div class="cart-grid"><div>' +
+        '<div class="card">' +
+          '<div class="card-h"><h2>' + U.esc(o.order_number || '') + '</h2><span class="pill ' + st + '">' + t(ST[st] || 'status_pending') + '</span></div>' +
+          '<div class="track">' + track(st) + '</div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="card-h"><h2>' + (U.lang() === 'ar' ? 'القطع' : 'Pieces') + '</h2><span class="mono">' + items.length + '</span></div>' +
+          '<div class="order-items">' + items.map(it => '<div class="oi">' +
+            (it.image_url ? '<img src="' + U.esc(DB.imgUrl(it.image_url)) + '" alt="">' : '') +
+            '<div><div>' + U.esc(U.lang() === 'ar' ? (it.name_ar || it.name_en || '') : (it.name_en || '')) + '</div>' +
+            '<div class="q">× ' + (it.qty || 1) + ' · ' + U.money(it.unit_price) + '</div></div>' +
+            '<div class="p">' + U.money(it.line_total != null ? it.line_total : (it.unit_price || 0) * (it.qty || 1)) + '</div></div>').join('') + '</div>' +
+        '</div>' +
+        '<div class="card"><div class="card-h"><h2>' + t('delivery_to') + '</h2></div><p style="font-size:14px;line-height:1.6;color:var(--muted)">' +
+          U.esc([o.customer_name, o.phone, o.address_line1, o.address_line2, o.city, o.governorate].filter(Boolean).join(' · ')) + '</p></div>' +
+      '</div><aside>' +
+        '<div class="summary">' +
+          '<h2>' + (U.lang() === 'ar' ? 'الملخص' : 'Summary') + '</h2>' +
+          '<div class="sum-row"><span>' + t('subtotal') + '</span><b>' + U.money(o.subtotal) + '</b></div>' +
+          (Number(o.discount_total) > 0 ? '<div class="sum-row disc"><span>' + t('discount') + ' ' + U.esc(o.discount_code || '') + '</span><b>− ' + U.money(o.discount_total) + '</b></div>' : '') +
+          '<div class="sum-row"><span>' + t('shipping') + '</span><b>' + U.money(o.shipping_fee) + '</b></div>' +
+          '<div class="sum-total"><span>' + t('total') + '</span><b>' + U.money(o.total) + '</b></div>' +
+          '<hr class="sep">' +
+          '<div class="mono-sm">' + (U.lang() === 'ar' ? 'طريقة الدفع' : 'Payment') + '</div>' +
+          '<div style="font-size:14px;margin-top:6px">' + U.esc(PAY[pay] ? (U.lang() === 'ar' ? PAY[pay][1] : PAY[pay][0]) : pay) + '</div>' +
+          (o.payment_reference ? '<div class="mono-sm" style="margin-top:10px">' + (U.lang() === 'ar' ? 'رقم التحويل' : 'Reference') + '</div><div style="font-size:14px">' + U.esc(o.payment_reference) + '</div>' : '') +
+          (st === 'pending' ? '<div class="fine">' + t('pay_next') + '</div>' : '') +
+          (st === 'pending' || st === 'confirmed' ? '<button class="btn btn-line" id="cancelBtn" style="width:100%;justify-content:center;margin-top:14px">' + t('cancel_order') + '</button>' : '') +
+        '</div>' +
+      '</aside></div>';
+
+    const cb = document.getElementById('cancelBtn');
+    if (cb) cb.onclick = async () => {
+      if (!confirm(t('cancel_confirm'))) return;
+      cb.disabled = true;
+      try { await DB.cancelOrder(o.id); location.reload(); }
+      catch (e) { alertBox('bad', e.message); cb.disabled = false; }
+    };
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
