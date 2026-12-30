@@ -195,4 +195,8 @@ td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
   .topbar{padding:12px 14px}
   .topbar h2{font-size:15px}
   .attr-row{grid-template-columns:1fr 1fr;gap:8px}
+  /* tables keep readable columns and scroll sideways instead of crushing */
+  .table-wrap table{min-width:640px}
+  th,td{padding:9px 10px}
+  .view{padding:12px}
 }
