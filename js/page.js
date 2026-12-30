@@ -1,15 +1,15 @@
-/* PIECE — content pages. The page chrome is in the HTML; the words come from the database
-   (pages.title_*, pages.intro_*, pages.sections) so she can edit them from the panel. */
+/* PIECE — content pages. Chrome lives in the HTML; the words come from the database
+   (pages.title_ar / body_ar, pages.title_en / body_en) so she can edit them in the panel.
+   Body format: blank line separates blocks; a line starting "## " is a heading;
+   a line that is exactly [[zones]], [[hub]] or [[wallets]] is replaced with live data. */
 (function () {
   var CFG = window.PIECE_CFG || {};
-  var slug = document.body.querySelector('main[data-page]');
-  slug = slug ? slug.getAttribute('data-page') : '';
+  var main = document.querySelector('main[data-page]');
+  var slug = main ? main.getAttribute('data-page') : '';
   var lang = 'en';
   try { lang = localStorage.getItem('piece_lang') || 'en'; } catch (e) {}
-  var HUB = '';
-  var ZONES = null;
-  var PAGE = null;
 
+  var PAGE = null, ZONES = [], SET = {};
   var btn = document.getElementById('langBtn');
   function applyChrome(l) {
     document.documentElement.setAttribute('data-lang', l);
@@ -25,7 +25,6 @@
     render();
   };
 
-  // bag count
   try {
     var bag = JSON.parse(localStorage.getItem('piece_bag') || '[]');
     var n = Array.isArray(bag) ? bag.reduce(function (a, it) { return a + (it.qty || 1); }, 0) : 0;
@@ -38,48 +37,56 @@
   });
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function pick(o, base) { return lang === 'ar' ? (o[base + '_ar'] || o[base + '_en'] || '') : (o[base + '_en'] || ''); }
   function money(v) { return 'EGP ' + Number(v || 0).toLocaleString('en-US'); }
+  function setting(k) {
+    var v = SET[k];
+    if (v == null) return '';
+    return typeof v === 'string' ? v : String(v);
+  }
+
+  function blocks(text) {
+    return String(text || '').split(/\n\s*\n/).map(function (b) { return b.replace(/\s+$/, ''); }).filter(Boolean);
+  }
 
   function render() {
     if (!PAGE) return;
-    document.getElementById('pgTitle').textContent = pick(PAGE, 'title');
-    document.getElementById('pgIntro').textContent = pick(PAGE, 'intro');
+    document.getElementById('pgTitle').textContent = lang === 'ar' ? (PAGE.title_ar || PAGE.title_en) : (PAGE.title_en || PAGE.title_ar);
+    document.getElementById('pgIntro').textContent = '';
+    var body = lang === 'ar' ? (PAGE.body_ar || PAGE.body_en) : (PAGE.body_en || PAGE.body_ar);
     var out = [];
-    if (PAGE.needs_review) {
-      out.push(lang === 'ar'
-        ? '<div class="draft-note" dir="rtl"><b>مسوّدة.</b> جزء من هذه الصفحة لم يُعتمد بعد، ويبقى ظاهرًا حتى تعطيه.</div>'
-        : '<div class="draft-note"><b>Draft.</b> Part of this page is not approved yet and stays marked until it is.</div>');
-    }
-    (PAGE.sections || []).forEach(function (sec) {
-      var h = pick(sec, 'h'); if (h) out.push('<h2 class="pg-h2">' + esc(h) + '</h2>');
-      var p = pick(sec, 'p'); if (p) out.push('<p class="pg-p">' + esc(p) + '</p>');
-      if (sec.zones && ZONES) {
+    blocks(body).forEach(function (b) {
+      var lines = b.split('\n');
+      var head = lines[0].indexOf('## ') === 0 ? lines.shift().slice(3) : '';
+      var rest = lines.join('\n').trim();
+      if (head) out.push('<h2 class="pg-h2">' + esc(head) + '</h2>');
+      if (rest === '[[zones]]') {
         out.push('<div class="zone-table">' + ZONES.filter(function (z) { return z.is_active !== false; })
           .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })
           .map(function (z) {
             return '<div class="zone-row"><span>' + esc(lang === 'ar' ? z.name_ar : z.name_en) + '</span><b>' + money(z.cost_egp) + '</b></div>';
           }).join('') + '</div>');
-      }
-      if (sec.q_en) {
-        out.push('<details class="qa"><summary>' + esc(pick(sec, 'q')) + '</summary><p>' + esc(pick(sec, 'a')) + '</p></details>');
-      }
-      if (sec.hub && HUB) {
-        out.push('<p class="pg-p"><a class="btn btn-blue" href="' + esc(HUB) + '" target="_blank" rel="noopener">' +
-          (lang === 'ar' ? 'افتح روابطنا' : 'Open our links') + '</a></p>');
-        out.push('<p class="pg-p"><a href="' + esc(HUB) + '" target="_blank" rel="noopener" style="word-break:break-all">' + esc(HUB) + '</a></p>');
-      }
-      if (sec.cta) {
-        out.push('<p class="pg-p"><a class="btn btn-line" href="contact.html">' + (lang === 'ar' ? 'تواصل معنا' : 'Contact us') + '</a></p>');
+      } else if (rest === '[[hub]]') {
+        var hub = setting('contact_link_hub');
+        if (hub) out.push('<p class="pg-p"><a class="btn btn-blue" href="' + esc(hub) + '" target="_blank" rel="noopener">' +
+          (lang === 'ar' ? 'افتح روابطنا' : 'Open our links') + '</a></p>' +
+          '<p class="pg-p"><a href="' + esc(hub) + '" target="_blank" rel="noopener" style="word-break:break-all">' + esc(hub) + '</a></p>');
+      } else if (rest === '[[wallets]]') {
+        var vf = setting('payment_vodafone_number'), ip = setting('payment_instapay_number'), ia = setting('payment_instapay_address'), il = setting('payment_instapay_link');
+        var rows = [];
+        if (vf) rows.push('<div class="zone-row"><span>Vodafone Cash</span><b>' + esc(vf) + '</b></div>');
+        if (ip) rows.push('<div class="zone-row"><span>InstaPay</span><b>' + esc(ip) + '</b></div>');
+        if (ia) rows.push('<div class="zone-row"><span>InstaPay</span><b style="word-break:break-all">' + esc(ia) + '</b></div>');
+        if (il) rows.push('<div class="zone-row"><span>InstaPay</span><b><a href="' + esc(il) + '" target="_blank" rel="noopener">' + (lang === 'ar' ? 'رابط الدفع' : 'Pay link') + '</a></b></div>');
+        if (rows.length) out.push('<div class="zone-table">' + rows.join('') + '</div>');
+      } else if (rest) {
+        out.push('<p class="pg-p">' + esc(rest) + '</p>');
       }
     });
     document.getElementById('pgBody').innerHTML = out.join('');
   }
 
-  if (!CFG.url || !CFG.anonKey) {
-    document.getElementById('pgBody').innerHTML = '<p class="pg-p">The store database is not connected.</p>';
-    return;
-  }
+  var bodyEl = document.getElementById('pgBody');
+  if (!CFG.url || !CFG.anonKey) { bodyEl.innerHTML = '<p class="pg-p">The store database is not connected.</p>'; return; }
   var H = { apikey: CFG.anonKey, Authorization: 'Bearer ' + CFG.anonKey };
   function get(path) {
     return fetch(CFG.url + '/rest/v1/' + path, { headers: H }).then(function (r) {
@@ -88,20 +95,16 @@
     });
   }
   Promise.all([
-    get('pages?slug=eq.' + encodeURIComponent(slug) + '&select=title_en,title_ar,intro_en,intro_ar,sections,needs_review&limit=1'),
+    get('pages?slug=eq.' + encodeURIComponent(slug) + '&select=slug,title_en,title_ar,body_en,body_ar,is_published&limit=1'),
     get('shipping_zones?select=name_en,name_ar,cost_egp,is_active,sort_order&order=sort_order.asc'),
-    get('site_settings?select=key,value&key=eq.contact_link_hub')
+    get('site_settings?select=key,value')
   ]).then(function (res) {
     PAGE = (res[0] || [])[0] || null;
     ZONES = res[1] || [];
-    var hub = (res[2] || [])[0];
-    HUB = hub ? String(hub.value).replace(/^"|"$/g, '') : '';
-    if (!PAGE) {
-      document.getElementById('pgBody').innerHTML = '<p class="pg-p">This page has no content yet.</p>';
-      return;
-    }
+    (res[2] || []).forEach(function (row) { SET[row.key] = row.value; });
+    if (!PAGE) { bodyEl.innerHTML = '<p class="pg-p">' + (lang === 'ar' ? 'لا يوجد محتوى لهذه الصفحة بعد.' : 'This page has no content yet.') + '</p>'; return; }
     render();
   }).catch(function (e) {
-    document.getElementById('pgBody').innerHTML = '<p class="pg-p">' + esc(lang === 'ar' ? 'تعذّر تحميل الصفحة.' : 'This page could not load.') + '</p>';
+    bodyEl.innerHTML = '<p class="pg-p">' + (lang === 'ar' ? 'تعذّر تحميل الصفحة.' : 'This page could not load.') + '</p>';
   });
 })();
