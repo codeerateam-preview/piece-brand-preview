@@ -201,11 +201,3 @@ h2,.summary h2{font-size:clamp(24px,2.4vw,34px);line-height:1.16}
   input[type=range]{min-height:44px}
   .p-icon{min-width:44px;min-height:44px}
 }
-
-/* phone: keep the checkout stepper on one clean row */
-@media(max-width:700px){
-  .steps{gap:8px;margin-bottom:18px}
-  .step{font-size:9.5px;gap:6px;letter-spacing:.08em}
-  .step i{width:20px;height:20px;font-size:10px}
-  .step + .step::before{display:none}
-}
