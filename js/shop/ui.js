@@ -3,7 +3,7 @@
 (function () {
   const T = {
     en: {
-      shop: 'Shop', cart: 'Cart', account: 'Account', slogan: 'More than just a piece', city_name: 'Cairo',
+      shop: 'Shop', cart: 'Cart', account: 'Account', slogan: 'More than just a piece', city_name: 'Cairo', aria_lang: 'Switch language', aria_bag: 'Your bag',
       bag: 'Your bag', empty_bag: 'Your bag is empty.', empty_bag_sub: 'Pieces you add will wait here until you are ready.',
       keep_shopping: 'Keep looking', cart_title: 'Your <em>bag</em>', cart_sub: 'Everything here is held for you. Nothing is charged yet.',
       item: 'item', items: 'items', remove: 'Remove', subtotal: 'Subtotal', shipping: 'Shipping', discount: 'Discount',
@@ -32,7 +32,7 @@
       loading: 'Loading…', total_items: 'Total', delivery_to: 'Deliver to', change: 'Change', back_to_cart: 'Back to bag'
     },
     ar: {
-      shop: 'المتجر', cart: 'الشنطة', account: 'حسابي', slogan: 'أكتر من مجرد قطعة', city_name: 'القاهرة',
+      shop: 'المتجر', cart: 'الشنطة', account: 'حسابي', slogan: 'أكتر من مجرد قطعة', city_name: 'القاهرة', aria_lang: 'تغيير اللغة', aria_bag: 'شنطتك',
       bag: 'شنطتك', empty_bag: 'شنطتك فاضية.', empty_bag_sub: 'القطع اللي تضيفيها هتستناك هنا لحد ما تكوني جاهزة.',
       keep_shopping: 'كمّلي فرجة', cart_title: 'شنطت<em>ك</em>', cart_sub: 'كل حاجة هنا محفوظة لك، ومفيش أي مبلغ بيتخصم دلوقتي.',
       item: 'قطعة', items: 'قطع', remove: 'شيل', subtotal: 'الإجمالي قبل الشحن', shipping: 'الشحن', discount: 'الخصم',
@@ -98,15 +98,15 @@
     const L = lang();
     host.innerHTML =
       '<header><div class="hd">' +
-        '<a class="logo" dir="ltr" href="../index.html#top">Piec<i>e</i></a>' +
+        '<a class="logo" href="../index.html#top"><img class="logo-wordmark" src="../assets/brand/piece-wordmark.png" alt="PIECE — More than just a piece"><img class="logo-icon" src="../assets/brand/piece-icon.png" alt="PIECE"></a>' +
         '<nav class="main">' +
           '<a href="../index.html#shop"' + (active === 'shop' ? ' class="on"' : '') + '>' + esc(t('shop')) + '</a>' +
           '<a href="cart.html"' + (active === 'cart' ? ' class="on"' : '') + '>' + esc(t('cart')) + '</a>' +
           '<a href="account.html"' + (active === 'account' ? ' class="on"' : '') + '>' + esc(t('account')) + '</a>' +
         '</nav>' +
         '<div style="margin-inline-start:auto;display:flex;align-items:center;gap:8px">' +
-          '<button class="hd-btn" id="langBtn2" aria-label="Switch language" style="width:auto;padding:0 15px;border-radius:100px;font-family:var(--mono);font-size:12px;letter-spacing:.05em">' + (L === 'ar' ? 'EN' : 'ع') + '</button>' +
-          '<a class="hd-btn" href="cart.html" aria-label="Bag" style="text-decoration:none">' +
+          '<button class="hd-btn" id="langBtn2" aria-label="' + esc(t('aria_lang')) + '" style="width:auto;padding:0 15px;border-radius:100px;font-family:var(--mono);font-size:12px;letter-spacing:.05em">' + (L === 'ar' ? 'EN' : 'ع') + '</button>' +
+          '<a class="hd-btn" href="cart.html" aria-label="' + esc(t('aria_bag')) + '" style="text-decoration:none">' +
             '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17160F" stroke-width="2"><path d="M6 8h12l-1 13H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>' +
             '<span class="badge" id="bagCount">' + c + '</span></a>' +
         '</div>' +
