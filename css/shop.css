@@ -177,3 +177,5 @@ hr.sep{border:0;border-top:1px solid var(--line2);margin:18px 0}
 [dir="rtl"] .summary .mono-sm,[dir="rtl"] .link-btn,[dir="rtl"] .auth-tabs button,
 [dir="rtl"] .eyebrow{letter-spacing:0}
 .card-h .mono{text-transform:none;letter-spacing:.04em}
+.track.cancelled .t .dot{background:var(--red);border-color:var(--red)}
+.track.cancelled .t b{color:var(--red)}

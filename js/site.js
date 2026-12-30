@@ -189,6 +189,7 @@ function renderBag(){
 /* ================= DRAWERS ================= */
 function closeDrawers(){["wishDrawer","bagDrawer"].forEach(d=>$(d).classList.remove("open"));["wishOverlay","bagOverlay"].forEach(o=>$(o).classList.remove("open"));}
 $("wishBtn").onclick=()=>{closeDrawers();renderWish();$("wishDrawer").classList.add("open");$("wishOverlay").classList.add("open");};
+$("bagBtn").onclick=()=>{closeDrawers();renderBag();$("bagDrawer").classList.add("open");$("bagOverlay").classList.add("open");};
 $("wishClose").onclick=closeDrawers;$("bagClose").onclick=closeDrawers;
 $("wishOverlay").onclick=closeDrawers;$("bagOverlay").onclick=closeDrawers;
 function syncBadges(){$("bagCount").textContent=bag.reduce((a,it)=>a+(it.qty||1),0);$("wishCount").textContent=wish.length;}

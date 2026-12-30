@@ -100,7 +100,7 @@
       '<div class="cart-grid"><div>' +
         '<div class="card">' +
           '<div class="card-h"><h2>' + U.esc(o.order_number || '') + '</h2><span class="pill ' + st + '">' + t(ST[st] || 'status_pending') + '</span></div>' +
-          '<div class="track">' + track(st) + '</div>' +
+          '<div class="track' + (st === 'cancelled' ? ' cancelled' : '') + '">' + track(st) + '</div>' +
         '</div>' +
         '<div class="card">' +
           '<div class="card-h"><h2>' + (U.lang() === 'ar' ? 'القطع' : 'Pieces') + '</h2><span class="mono">' + items.length + '</span></div>' +
