@@ -195,17 +195,21 @@ export function pager({ page, pageSize, count, onPage }) {
 }
 
 /* ---------------- formatting ---------------- */
+/* prices and quantities keep Latin digits in both languages: Arabic-Indic
+   digits are hard to scan and the storefront prints Latin ones */
+const NUM_LOCALE = () => (LANG === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US');
 export function money(n, cur = 'EGP') {
   if (n === null || n === undefined || n === '') return '—';
   const v = Number(n);
-  return `${v.toLocaleString(LANG === 'ar' ? 'ar-EG' : 'en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ${cur}`;
+  return `${v.toLocaleString(NUM_LOCALE(), { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ${cur}`;
 }
-export function num(n) { return n === null || n === undefined ? '—' : Number(n).toLocaleString(LANG === 'ar' ? 'ar-EG' : 'en-US'); }
+export function num(n) { return n === null || n === undefined ? '—' : Number(n).toLocaleString(NUM_LOCALE()); }
 export function dateStr(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
-  return d.toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { year: 'numeric', month: 'short', day: 'numeric' }) +
-    ' · ' + d.toLocaleTimeString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+  const loc = LANG === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
+  return d.toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' }) +
+    ' · ' + d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
 }
 /* media stored relative to the site root ("assets/p1.jpg") must resolve from /admin/ */
 export function mediaUrl(u) {
