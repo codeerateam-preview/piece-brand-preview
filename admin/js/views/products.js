@@ -1,8 +1,8 @@
-import { select, selectOne, insert, update, remove, uploadMedia, cfg, slugify } from '../api.js?v=12';
+import { select, selectOne, insert, update, remove, uploadMedia, cfg, slugify } from '../api.js?v=13';
 import {
   h, t, LANG, money, num, dataTable, badge, pageHead, pager, form, modal, confirmDialog,
   toast, errText, clear, dateStr, STATUS_TONE, mediaUrl,
-} from '../ui.js?v=12';
+} from '../ui.js?v=13';
 
 const STATUS_LABEL = { draft: ['مسودة', 'Draft'], published: ['منشور', 'Published'], hidden: ['مخفي', 'Hidden'] };
 const STATUS_BADGE = { draft: 'amber', published: 'green', hidden: 'gray' };
@@ -77,10 +77,10 @@ async function list(el, ctx) {
                 try { await update('products', r.id, { status: r.status === 'published' ? 'hidden' : 'published', updated_at: new Date().toISOString() });
                   toast(t('اتحفظ', 'Saved')); draw(); } catch (err) { toast(errText(err), 'bad'); }
               } }, r.status === 'published' ? '◉' : '○'),
-            h('button', { class: 'btn btn-ghost btn-icon', title: t('حذف', 'Delete'),
+            h('button', { class: 'btn btn-ghost btn-icon', title: t('امسح', 'Delete'),
               onClick: async (e) => {
                 e.stopPropagation();
-                if (!(await confirmDialog(t(`تحذف "${r.name_ar}"؟ مش هينفع ترجع.`, `Delete "${r.name_en}"? This cannot be undone.`), { danger: true, label: t('حذف', 'Delete') }))) return;
+                if (!(await confirmDialog(t(`تحذف "${r.name_ar}"؟ مش هينفع ترجع.`, `Delete "${r.name_en}"? This cannot be undone.`), { danger: true, label: t('امسح', 'Delete') }))) return;
                 try { await remove('products', r.id); toast(t('اتحذف', 'Deleted')); draw(); } catch (err) { toast(errText(err), 'bad'); }
               } }, '🗑')),
         },
@@ -159,7 +159,7 @@ async function editor(el, id, ctx) {
       { key: 'description_en', label: t('الوصف بالإنجليزي', 'Description (English)'), type: 'textarea', rows: 5 },
       { type: 'section', label: t('التسعير والقسم', 'Pricing and category') },
       { key: 'price', label: t('السعر', 'Price'), type: 'number', min: 0 },
-      { key: 'compare_at_price', label: t('السعر قبل الخصم', 'Compare-at price'), type: 'number', min: 0, hint: t('اختياري', 'optional') },
+      { key: 'compare_at_price', label: t('السعر قبل الخصم', 'Compare-at price'), type: 'number', min: 0, hint: t('لو حبيتي', 'optional') },
       { key: 'currency', label: t('العملة', 'Currency'), type: 'text', hint: t('EGP افتراضي', 'EGP by default') },
       { key: 'category_id', label: t('القسم', 'Category'), type: 'select',
         options: [{ value: '', label: t('بدون قسم', 'No category') },
@@ -173,7 +173,7 @@ async function editor(el, id, ctx) {
       { key: 'seo_description', label: t('وصف SEO', 'SEO description'), type: 'textarea', rows: 2 },
     ], { ...p, tags: (p.tags || []).join(', ') });
 
-    const save = h('button', { class: 'btn btn-primary', type: 'button' }, t('حفظ', 'Save'));
+    const save = h('button', { class: 'btn btn-primary', type: 'button' }, t('احفظ', 'Save'));
     save.addEventListener('click', async () => {
       let v;
       try { v = f.read(); } catch (e) { toast(t('في حقل فيه JSON غلط', 'A field has invalid input'), 'bad'); return; }
@@ -182,7 +182,7 @@ async function editor(el, id, ctx) {
       v.compare_at_price = v.compare_at_price || null;
       v.currency = (v.currency || cfg.currency).toUpperCase();
       v.updated_at = new Date().toISOString();
-      if (!v.name_ar || !v.name_en || !v.slug) { toast(t('الاسم والرابط مطلوبين', 'Name and slug are required'), 'bad'); return; }
+      if (!v.name_ar || !v.name_en || !v.slug) { toast(t('الاسم والرابط لازم', 'Name and slug are required'), 'bad'); return; }
       save.disabled = true;
       try {
         if (isNew) { p = await insert('products', v); id = p.id; isNew = false; location.hash = `#/products/${p.id}`; }
@@ -209,7 +209,7 @@ async function editor(el, id, ctx) {
             ? h('video', { src: mediaUrl(m.url), muted: true, playsinline: true })
             : h('img', { src: mediaUrl(m.url), alt: m.alt_en || '' }),
           h('span', { class: 'tag' }, m.kind === 'video' ? 'video' : 'image'),
-          h('button', { class: 'del', title: t('حذف', 'Remove'), onClick: async () => {
+          h('button', { class: 'del', title: t('امسح', 'Remove'), onClick: async () => {
             if (!(await confirmDialog(t('تحذف الملف ده؟', 'Remove this file?'), { danger: true }))) return;
             try { await remove('product_media', m.id); toast(t('اتحذف', 'Removed')); draw(); } catch (e) { toast(errText(e), 'bad'); }
           } }, '×'),
@@ -288,7 +288,7 @@ async function editor(el, id, ctx) {
         input,
         h('span'), h('span')) };
     });
-    const save = h('button', { class: 'btn btn-primary' }, t('حفظ الخصائص', 'Save attributes'));
+    const save = h('button', { class: 'btn btn-primary' }, t('احفظ الخصائص', 'Save attributes'));
     save.addEventListener('click', async () => {
       save.disabled = true;
       try {
@@ -351,8 +351,8 @@ async function editor(el, id, ctx) {
       modal({
         title: v ? t('تعديل متغير', 'Edit variant') : t('متغير جديد', 'New variant'), body: f.node,
         actions: [
-          { label: t('إلغاء', 'Cancel') },
-          { label: t('حفظ', 'Save'), class: 'btn-primary', onClick: async () => {
+          { label: t('بلاش', 'Cancel') },
+          { label: t('احفظ', 'Save'), class: 'btn-primary', onClick: async () => {
             const val = f.read();
             val.product_id = p.id;
             if (v) await update('variants', v.id, val); else await insert('variants', val);
@@ -373,7 +373,7 @@ async function editor(el, id, ctx) {
       { key: 'low_stock_at', label: t('تنبيه عند', 'Low stock at'), type: 'number', min: 0 },
       { key: 'made_in_days', label: t('مدة التصنيع (أيام)', 'Made in (days)'), type: 'number', min: 0 },
     ], p);
-    const save = h('button', { class: 'btn btn-primary' }, t('حفظ', 'Save'));
+    const save = h('button', { class: 'btn btn-primary' }, t('احفظ', 'Save'));
     save.addEventListener('click', async () => {
       try {
         const v = f.read();

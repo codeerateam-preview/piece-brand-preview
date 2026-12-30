@@ -1,5 +1,5 @@
-import { select, update, insert } from '../api.js?v=12';
-import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, dateStr } from '../ui.js?v=12';
+import { select, update, insert } from '../api.js?v=13';
+import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, dateStr } from '../ui.js?v=13';
 
 export async function render(el, params, ctx) {
   const box = h('div');
@@ -30,7 +30,7 @@ export async function render(el, params, ctx) {
     modal({
       title: t('صفحة جديدة', 'New page'), body: f.node,
       actions: [
-        { label: t('إلغاء', 'Cancel') },
+        { label: t('بلاش', 'Cancel') },
         { label: t('إنشاء', 'Create'), class: 'btn-primary', onClick: async () => {
           const v = f.read();
           if (!v.slug || !v.title_ar || !v.title_en) throw new Error(t('الرابط والعنوان مطلوبين', 'Slug and titles are required'));
@@ -54,8 +54,8 @@ export async function render(el, params, ctx) {
     modal({
       title: t(`تعديل صفحة: ${p.slug}`, `Edit page: ${p.slug}`), wide: true, body: f.node,
       actions: [
-        { label: t('إلغاء', 'Cancel') },
-        { label: t('حفظ', 'Save'), class: 'btn-primary', onClick: async () => {
+        { label: t('بلاش', 'Cancel') },
+        { label: t('احفظ', 'Save'), class: 'btn-primary', onClick: async () => {
           const v = f.read();
           v.updated_at = new Date().toISOString();
           await update('pages', p.id, v);

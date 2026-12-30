@@ -1,5 +1,5 @@
-import { select, insert, update, remove } from '../api.js?v=12';
-import { h, t, LANG, dataTable, badge, pageHead, form, modal, confirmDialog, toast, errText, clear } from '../ui.js?v=12';
+import { select, insert, update, remove } from '../api.js?v=13';
+import { h, t, LANG, dataTable, badge, pageHead, form, modal, confirmDialog, toast, errText, clear } from '../ui.js?v=13';
 
 const TYPES = [['text', 'نص', 'Text'], ['number', 'رقم', 'Number'], ['select', 'اختيار', 'Select'], ['color', 'لون', 'Color']];
 
@@ -40,8 +40,8 @@ export async function render(el, params, ctx) {
     modal({
       title: a ? t('تعديل خاصية', 'Edit attribute') : t('خاصية جديدة', 'New attribute'), body: f.node,
       actions: [
-        { label: t('إلغاء', 'Cancel') },
-        { label: t('حفظ', 'Save'), class: 'btn-primary', onClick: async () => {
+        { label: t('بلاش', 'Cancel') },
+        { label: t('احفظ', 'Save'), class: 'btn-primary', onClick: async () => {
           const v = f.read();
           if (!v.key || !v.label_ar || !v.label_en) throw new Error(t('المفتاح والاسم مطلوبين', 'Key and labels are required'));
           if (a) await update('attributes', a.id, v); else await insert('attributes', v);

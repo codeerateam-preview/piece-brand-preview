@@ -1,5 +1,5 @@
-import { select, countRows } from '../api.js?v=12';
-import { h, t, money, num, dateStr, dataTable, badge, statusLabel, STATUS_TONE, payLabel, PAY_TONE, pageHead, LANG } from '../ui.js?v=12';
+import { select, countRows } from '../api.js?v=13';
+import { h, t, money, num, dateStr, dataTable, badge, statusLabel, STATUS_TONE, payLabel, PAY_TONE, pageHead, LANG } from '../ui.js?v=13';
 
 export async function render(el, params, ctx) {
   const [published, draft, orders, pending, subs] = await Promise.all([
@@ -29,8 +29,8 @@ export async function render(el, params, ctx) {
     pageHead(t('نظرة عامة', 'Overview'), t('كل اللي بيحصل في المتجر دلوقتي', 'What is happening in the store right now')),
     h('div', { class: 'grid grid-4' },
       stat(t('أوردرات مستنية', 'Orders pending'), num(pending), t(`إجمالي ${num(orders.count)} أوردر`, `${num(orders.count)} orders total`)),
-      stat(t('مبيعات محصّلة', 'Collected sales'), money(revenue), t(`${num(paid.length)} أوردر مدفوع`, `${num(paid.length)} paid orders`)),
-      stat(t('قيمة أوردرات مفتوحة', 'Open order value'), money(openValue), t('لسه ما اتسلمتش', 'Not delivered yet')),
+      stat(t('فلوس اتحصّلت', 'Collected sales'), money(revenue), t(`${num(paid.length)} أوردر مدفوع`, `${num(paid.length)} paid orders`)),
+      stat(t('أوردرات لسه مفتوحة', 'Open order value'), money(openValue), t('لسه ما اتسلمتش', 'Not delivered yet')),
       stat(t('منتجات منشورة', 'Published products'), num(published), t(`${num(draft)} مسودة · ${num(subs)} مشترك`, `${num(draft)} drafts · ${num(subs)} subscribers`)),
     ),
     h('div', { class: 'split', style: { marginTop: '18px' } },

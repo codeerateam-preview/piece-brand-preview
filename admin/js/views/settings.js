@@ -1,5 +1,5 @@
-import { select, update, insert, remove, sb } from '../api.js?v=12';
-import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, dateStr, money, confirmDialog } from '../ui.js?v=12';
+import { select, update, insert, remove, sb } from '../api.js?v=13';
+import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, dateStr, money, confirmDialog } from '../ui.js?v=13';
 
 /* ---------------------------------------------------------------- shape
    Shipping lives in its own table (owned by the schema, written here):
@@ -122,8 +122,8 @@ export async function render(el, params, ctx) {
             onClick: async () => { await swap(idx, idx - 1); } }, '↑'),
           h('button', { class: 'btn btn-ghost btn-icon', title: t('تحت', 'Move down'), disabled: idx === zones.length - 1,
             onClick: async () => { await swap(idx, idx + 1); } }, '↓'),
-          h('button', { class: 'btn btn-ghost btn-icon', title: t('حذف', 'Delete'), onClick: async () => {
-            if (!(await confirmDialog(t(`تحذف منطقة "${z.name_ar}"؟`, `Delete the zone "${z.name_en}"?`), { danger: true, label: t('حذف', 'Delete') }))) return;
+          h('button', { class: 'btn btn-ghost btn-icon', title: t('امسح', 'Delete'), onClick: async () => {
+            if (!(await confirmDialog(t(`تحذف منطقة "${z.name_ar}"؟`, `Delete the zone "${z.name_en}"?`), { danger: true, label: t('امسح', 'Delete') }))) return;
             try { await remove('shipping_zones', z.id); zones = zones.filter((x) => x.id !== z.id); toast(t('اتحذفت', 'Deleted')); paintShipping(); }
             catch (e) { toast(errText(e), 'bad'); }
           } }, '🗑'))),
@@ -176,8 +176,8 @@ export async function render(el, params, ctx) {
     modal({
       title: z ? t('تعديل منطقة', 'Edit zone') : t('منطقة جديدة', 'New zone'), wide: true, body,
       actions: [
-        { label: t('إلغاء', 'Cancel') },
-        { label: t('حفظ', 'Save'), class: 'btn-primary', onClick: async () => {
+        { label: t('بلاش', 'Cancel') },
+        { label: t('احفظ', 'Save'), class: 'btn-primary', onClick: async () => {
           const v = f.read();
           v.governorates = govText.value.split('\n').map((s) => s.trim()).filter(Boolean);
           if (!v.name_ar || !v.name_en) throw new Error(t('الاسم مطلوب', 'Both names are required'));
@@ -199,7 +199,7 @@ export async function render(el, params, ctx) {
     payInputs[f.key] = input;
     return h('label', { class: 'field' }, h('span', null, t(f.label[0], f.label[1])), input);
   });
-  const savePay = h('button', { class: 'btn btn-primary' }, t('حفظ البيانات', 'Save details'));
+  const savePay = h('button', { class: 'btn btn-primary' }, t('احفظ البيانات', 'Save details'));
   savePay.addEventListener('click', async () => {
     savePay.disabled = true;
     try {
@@ -243,11 +243,11 @@ export async function render(el, params, ctx) {
     modal({
       title: s ? t(`تعديل ${s.key}`, `Edit ${s.key}`) : t('إعداد جديد', 'New setting'), wide: true, body: f.node,
       actions: [
-        { label: t('إلغاء', 'Cancel') },
-        { label: t('حفظ', 'Save'), class: 'btn-primary', onClick: async () => {
+        { label: t('بلاش', 'Cancel') },
+        { label: t('احفظ', 'Save'), class: 'btn-primary', onClick: async () => {
           let v;
           try { v = f.read(); } catch (e) { throw new Error(t('JSON غير صحيح', 'Invalid JSON')); }
-          if (!v.key) throw new Error(t('المفتاح مطلوب', 'Key is required'));
+          if (!v.key) throw new Error(t('لازم المفتاح', 'Key is required'));
           await writeSetting(v.key, v.value);
           const fresh = await readSettings();
           rest.length = 0; rest.push(...fresh.rows.filter((r) => !KNOWN.includes(r.key)));

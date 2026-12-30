@@ -46,7 +46,7 @@ export function toast(msg, kind = 'ok') {
 }
 
 export function errText(e) {
-  if (!e) return t('خطأ غير معروف', 'Unknown error');
+  if (!e) return t('مش واضح إيه الغلط', 'Unknown error');
   return e.message || e.error_description || e.details || String(e);
 }
 
@@ -80,11 +80,11 @@ export function confirmDialog(msg, { danger = false, label } = {}) {
   return new Promise((resolve) => {
     let answered = false;
     const m = modal({
-      title: t('تأكيد', 'Confirm'),
+      title: t('متأكد؟', 'Confirm'),
       body: h('p', { style: { margin: '0' } }, msg),
       actions: [
-        { label: t('إلغاء', 'Cancel'), class: 'btn-outline', onClick: (close) => { answered = true; resolve(false); close(); } },
-        { label: label || t('تأكيد', 'Confirm'), class: danger ? 'btn-danger' : 'btn-primary',
+        { label: t('بلاش', 'Cancel'), class: 'btn-outline', onClick: (close) => { answered = true; resolve(false); close(); } },
+        { label: label || t('أيوه', 'Yes'), class: danger ? 'btn-danger' : 'btn-primary',
           onClick: (close) => { answered = true; resolve(true); close(); } },
       ],
     });
@@ -173,7 +173,7 @@ export function form(fields, values = {}) {
 
 /* ---------------- table ---------------- */
 export function dataTable({ columns, rows, onRowClick, emptyText }) {
-  if (!rows.length) return h('div', { class: 'table-wrap' }, h('div', { class: 'empty' }, emptyText || t('لا يوجد شيء بعد', 'Nothing here yet')));
+  if (!rows.length) return h('div', { class: 'table-wrap' }, h('div', { class: 'empty' }, emptyText || t('مفيش حاجة لسه', 'Nothing here yet')));
   const thead = h('thead', null, h('tr', null, ...columns.map((c) => h('th', { class: c.num ? 'num' : '' }, c.label))));
   const tbody = h('tbody', null, ...rows.map((row) => h('tr', {
     class: onRowClick ? 'row-click' : '', onClick: onRowClick ? () => onRowClick(row) : undefined,
@@ -230,4 +230,4 @@ export function pageHead(title, sub, actions = []) {
     h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, ...actions));
 }
 
-export function loadingBox() { return h('div', { class: 'loading' }, t('جارٍ التحميل…', 'Loading…')); }
+export function loadingBox() { return h('div', { class: 'loading' }, t('لحظة…', 'Loading…')); }

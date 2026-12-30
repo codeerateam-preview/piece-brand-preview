@@ -1,5 +1,5 @@
-import { select, insert, update, remove, slugify } from '../api.js?v=12';
-import { h, t, LANG, dataTable, badge, pageHead, form, modal, confirmDialog, toast, errText, clear } from '../ui.js?v=12';
+import { select, insert, update, remove, slugify } from '../api.js?v=13';
+import { h, t, LANG, dataTable, badge, pageHead, form, modal, confirmDialog, toast, errText, clear } from '../ui.js?v=13';
 
 export async function render(el, params, ctx) {
   const box = h('div');
@@ -34,7 +34,7 @@ export async function render(el, params, ctx) {
             h('button', { class: 'btn btn-ghost btn-icon', title: t('تعديل', 'Edit'), onClick: () => editCat(c) }, '✎'),
             !c.parent_id ? h('button', { class: 'btn btn-ghost btn-icon', title: t('فرع جديد', 'Add subcategory'), onClick: () => editCat(null, c.id) }, '＋') : null,
             h('button', { class: 'btn btn-ghost btn-icon', title: t('الخصائص', 'Attributes'), onClick: () => editAttrs(c, attrs, catAttrs) }, '⚑'),
-            h('button', { class: 'btn btn-ghost btn-icon', title: t('حذف', 'Delete'), onClick: async () => {
+            h('button', { class: 'btn btn-ghost btn-icon', title: t('امسح', 'Delete'), onClick: async () => {
               if (!(await confirmDialog(t('تحذف القسم؟ المنتجات اللي جواه هيبقوا بدون قسم.', 'Delete this category? Products inside become uncategorised.'), { danger: true }))) return;
               try { await remove('categories', c.id); toast(t('اتحذف', 'Deleted')); draw(); } catch (e) { toast(errText(e), 'bad'); }
             } }, '🗑')) },
@@ -59,12 +59,12 @@ export async function render(el, params, ctx) {
       title: c ? t('تعديل قسم', 'Edit category') : (parentId ? t('فرع جديد', 'New subcategory') : t('قسم جديد', 'New category')),
       body: f.node,
       actions: [
-        { label: t('إلغاء', 'Cancel') },
-        { label: t('حفظ', 'Save'), class: 'btn-primary', onClick: async () => {
+        { label: t('بلاش', 'Cancel') },
+        { label: t('احفظ', 'Save'), class: 'btn-primary', onClick: async () => {
           const v = f.read();
           v.slug = slugify(v.slug || v.name_en || v.name_ar);
           if (parentId) v.parent_id = parentId;
-          if (!v.name_ar || !v.name_en || !v.slug) throw new Error(t('الاسم والرابط مطلوبين', 'Name and slug are required'));
+          if (!v.name_ar || !v.name_en || !v.slug) throw new Error(t('الاسم والرابط لازم', 'Name and slug are required'));
           if (c) await update('categories', c.id, v); else await insert('categories', v);
           toast(t('اتحفظ', 'Saved')); draw();
         } },
@@ -83,14 +83,14 @@ export async function render(el, params, ctx) {
         h('div', null, h('div', { class: 'cell-main' }, LANG === 'ar' ? a.label_ar : a.label_en), h('div', { class: 'cell-sub' }, a.key)),
         h('label', { class: 'check' }, on, h('span', null, t('مربوط', 'Linked'))),
         h('label', { class: 'check' }, filt, h('span', null, t('فلتر', 'Filter'))),
-        h('label', { class: 'check' }, req, h('span', null, t('مطلوب', 'Required')))) };
+        h('label', { class: 'check' }, req, h('span', null, t('لازم', 'Required')))) };
     });
     modal({
       title: t(`خصائص قسم ${cat.name_ar}`, `Attributes for ${cat.name_en}`), wide: true,
       body: h('div', null, h('p', { class: 'muted' }, t('اختار الخصائص اللي تنطبق على القسم ده، وحدد أي واحدة تظهر كفلتر في المتجر.', 'Choose the attributes this category uses and which ones show as storefront filters.')), ...rows.map((r) => r.node)),
       actions: [
-        { label: t('إلغاء', 'Cancel') },
-        { label: t('حفظ', 'Save'), class: 'btn-primary', onClick: async () => {
+        { label: t('بلاش', 'Cancel') },
+        { label: t('احفظ', 'Save'), class: 'btn-primary', onClick: async () => {
           const { sb } = await import('../api.js');
           for (const r of rows) {
             const exists = linked.find((l) => l.attribute_id === r.a.id);

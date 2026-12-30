@@ -1,5 +1,5 @@
-import { session, myProfile, signIn, signOut, cfg } from './api.js?v=12';
-import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=12';
+import { session, myProfile, signIn, signOut, cfg } from './api.js?v=13';
+import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=13';
 
 const NAV = [
   { group: ['المتجر', 'Store'], items: [
@@ -29,7 +29,7 @@ const TITLES = {
   pages: ['الصفحات', 'Pages'], settings: ['إعدادات الموقع', 'Site settings'], subscribers: ['المشتركون', 'Subscribers'],
 };
 
-const V = '12';   // bump together with the ?v in index.html so a reload always gets fresh code
+const V = '13';   // bump together with the ?v in index.html so a reload always gets fresh code
 let PROFILE = null;
 
 /* ------------------------------------------------------------------ auth */
@@ -38,7 +38,7 @@ const appEl = document.getElementById('app');
 
 function paintAuthCopy() {
   document.getElementById('auth-title').textContent = t('لوحة الإدارة', 'Admin dashboard');
-  document.getElementById('auth-sub').textContent = t('دخول المسؤولين فقط', 'Staff sign-in only');
+  document.getElementById('auth-sub').textContent = t('دخول للمسؤولين بس', 'Staff sign-in only');
   document.getElementById('lbl-email').textContent = t('البريد الإلكتروني', 'Email');
   document.getElementById('lbl-pass').textContent = t('كلمة المرور', 'Password');
   document.getElementById('auth-submit').textContent = t('دخول', 'Sign in');
@@ -59,7 +59,7 @@ document.getElementById('auth-form').addEventListener('submit', async (ev) => {
   const fd = new FormData(ev.target);
   document.getElementById('auth-err').hidden = true;
   btn.disabled = true;
-  btn.textContent = t('جارٍ الدخول…', 'Signing in…');
+  btn.textContent = t('بدخل…', 'Signing in…');
   try {
     await signIn(fd.get('email').trim(), fd.get('password'));
     await boot();
@@ -138,8 +138,8 @@ async function route() {
   const viewEl = document.getElementById('view');
   markActive();
   document.getElementById('side').classList.remove('open');
-  if (!known.includes(id)) { viewEl.replaceChildren(h('div', { class: 'empty' }, t('الصفحة غير موجودة', 'Page not found'))); return; }
-  viewEl.replaceChildren(h('div', { class: 'loading' }, t('جارٍ التحميل…', 'Loading…')));
+  if (!known.includes(id)) { viewEl.replaceChildren(h('div', { class: 'empty' }, t('الصفحة مش موجودة', 'Page not found'))); return; }
+  viewEl.replaceChildren(h('div', { class: 'loading' }, t('لحظة…', 'Loading…')));
   try {
     const mod = await import(`./views/${id}.js?v=${V}`);
     clear(viewEl);
@@ -147,7 +147,7 @@ async function route() {
   } catch (e) {
     console.error(e);
     clear(viewEl).append(h('div', { class: 'card' },
-      h('h3', null, t('حصل خطأ', 'Something went wrong')),
+      h('h3', null, t('في حاجة غلط', 'Something went wrong')),
       h('p', { class: 'muted' }, errText(e))));
   }
 }

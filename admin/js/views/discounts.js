@@ -1,5 +1,5 @@
-import { select, insert, update, remove } from '../api.js?v=12';
-import { h, t, LANG, money, num, dataTable, badge, pageHead, form, modal, confirmDialog, toast, errText, clear, dateStr } from '../ui.js?v=12';
+import { select, insert, update, remove } from '../api.js?v=13';
+import { h, t, LANG, money, num, dataTable, badge, pageHead, form, modal, confirmDialog, toast, errText, clear, dateStr } from '../ui.js?v=13';
 
 export async function render(el, params, ctx) {
   const box = h('div');
@@ -49,8 +49,8 @@ export async function render(el, params, ctx) {
     modal({
       title: d ? t('تعديل كوبون', 'Edit code') : t('كوبون جديد', 'New code'), body: f.node,
       actions: [
-        { label: t('إلغاء', 'Cancel') },
-        { label: t('حفظ', 'Save'), class: 'btn-primary', onClick: async () => {
+        { label: t('بلاش', 'Cancel') },
+        { label: t('احفظ', 'Save'), class: 'btn-primary', onClick: async () => {
           const v = f.read();
           v.code = (v.code || '').trim().toUpperCase().replace(/\s+/g, '');
           if (!v.code) throw new Error(t('الكود مطلوب', 'Code is required'));

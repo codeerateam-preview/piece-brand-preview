@@ -1,5 +1,5 @@
-import { select, insert, update, uploadMedia } from '../api.js?v=12';
-import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, mediaUrl } from '../ui.js?v=12';
+import { select, insert, update, uploadMedia } from '../api.js?v=13';
+import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, mediaUrl } from '../ui.js?v=13';
 
 export async function render(el, params, ctx) {
   const box = h('div');
@@ -38,10 +38,10 @@ export async function render(el, params, ctx) {
     modal({
       title: t('قسم جديد', 'New section'), body: f.node,
       actions: [
-        { label: t('إلغاء', 'Cancel') },
+        { label: t('بلاش', 'Cancel') },
         { label: t('إنشاء', 'Create'), class: 'btn-primary', onClick: async () => {
           const v = f.read();
-          if (!v.key) throw new Error(t('المفتاح مطلوب', 'Key is required'));
+          if (!v.key) throw new Error(t('لازم المفتاح', 'Key is required'));
           await insert('homepage_sections', { ...v, settings: {} });
           toast(t('اتعمل', 'Created')); draw();
         } },
@@ -86,8 +86,8 @@ export async function render(el, params, ctx) {
     modal({
       title: t(`تعديل قسم: ${s.key}`, `Edit section: ${s.key}`), wide: true, body,
       actions: [
-        { label: t('إلغاء', 'Cancel') },
-        { label: t('حفظ', 'Save'), class: 'btn-primary', onClick: async () => {
+        { label: t('بلاش', 'Cancel') },
+        { label: t('احفظ', 'Save'), class: 'btn-primary', onClick: async () => {
           const v = f.read();
           v.updated_at = new Date().toISOString();
           await update('homepage_sections', s.id, v);

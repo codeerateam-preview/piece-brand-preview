@@ -1,8 +1,8 @@
-import { select, selectOne, update, sb } from '../api.js?v=12';
+import { select, selectOne, update, sb } from '../api.js?v=13';
 import {
   h, t, LANG, money, num, dataTable, badge, pageHead, pager, toast, errText, clear, dateStr,
   STATUS_TONE, PAY_TONE, statusLabel, payLabel, form, modal, mediaUrl,
-} from '../ui.js?v=12';
+} from '../ui.js?v=13';
 
 const STATUSES = ['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
 const PAYS = ['unpaid', 'pending_review', 'paid', 'refunded'];
@@ -75,7 +75,7 @@ async function detail(el, id, ctx) {
   const refInput = h('input', { type: 'text', placeholder: t('رقم عملية المحفظة / إنستاباي', 'Wallet / InstaPay transaction ref') });
   refInput.value = o.payment_reference || '';
 
-  const saveBtn = h('button', { class: 'btn btn-primary' }, t('حفظ التغييرات', 'Save changes'));
+  const saveBtn = h('button', { class: 'btn btn-primary' }, t('احفظ التغييرات', 'Save changes'));
   saveBtn.addEventListener('click', async () => {
     saveBtn.disabled = true;
     try {
