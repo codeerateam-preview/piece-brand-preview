@@ -1,5 +1,5 @@
 import { select, insert, update, uploadMedia } from '../api.js';
-import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear } from '../ui.js';
+import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, mediaUrl } from '../ui.js';
 
 export async function render(el, params, ctx) {
   const box = h('div');
@@ -23,7 +23,7 @@ export async function render(el, params, ctx) {
           h('button', { class: 'btn btn-outline btn-sm', onClick: () => edit(s) }, t('تعديل', 'Edit')))),
       h('div', { class: 'muted', style: { fontSize: '13px' } },
         (LANG === 'ar' ? s.subtitle_ar : s.subtitle_en) || (LANG === 'ar' ? s.body_ar : s.body_en) || '—'),
-      s.image_url ? h('img', { src: s.image_url, alt: '', style: { width: '100%', height: '110px', objectFit: 'cover', borderRadius: '10px', marginTop: '10px' } }) : null,
+      s.image_url ? h('img', { src: mediaUrl(s.image_url), alt: '', style: { width: '100%', height: '110px', objectFit: 'cover', borderRadius: '10px', marginTop: '10px' } }) : null,
     ))));
   }
 

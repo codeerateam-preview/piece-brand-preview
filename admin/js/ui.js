@@ -207,6 +207,14 @@ export function dateStr(iso) {
   return d.toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { year: 'numeric', month: 'short', day: 'numeric' }) +
     ' · ' + d.toLocaleTimeString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
 }
+/* media stored relative to the site root ("assets/p1.jpg") must resolve from /admin/ */
+export function mediaUrl(u) {
+  if (!u) return '';
+  if (/^(https?:|data:|blob:)/i.test(u)) return u;
+  if (u.startsWith('/')) return '..' + u;
+  return '../' + u;
+}
+
 export function badge(text, tone = 'gray') { return h('span', { class: `badge ${tone}` }, text); }
 
 export const STATUS_TONE = { pending: 'amber', confirmed: 'blue', packed: 'blue', shipped: 'blue', delivered: 'green', cancelled: 'red' };

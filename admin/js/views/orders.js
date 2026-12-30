@@ -1,7 +1,7 @@
 import { select, selectOne, update, sb } from '../api.js';
 import {
   h, t, LANG, money, num, dataTable, badge, pageHead, pager, toast, errText, clear, dateStr,
-  STATUS_TONE, PAY_TONE, statusLabel, payLabel, form, modal,
+  STATUS_TONE, PAY_TONE, statusLabel, payLabel, form, modal, mediaUrl,
 } from '../ui.js';
 
 const STATUSES = ['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
@@ -114,7 +114,7 @@ async function detail(el, id, ctx) {
           dataTable({
             rows: items,
             columns: [
-              { label: '', render: (i) => i.image_url ? h('img', { class: 'thumb', src: i.image_url, alt: '' }) : h('div', { class: 'thumb' }) },
+              { label: '', render: (i) => i.image_url ? h('img', { class: 'thumb', src: mediaUrl(i.image_url), alt: '' }) : h('div', { class: 'thumb' }) },
               { label: t('القطعة', 'Item'), render: (i) => h('div', null, h('div', { class: 'cell-main' }, LANG === 'ar' ? i.name_ar : i.name_en)) },
               { label: t('السعر', 'Unit'), num: true, render: (i) => money(i.unit_price, o.currency) },
               { label: t('الكمية', 'Qty'), num: true, render: (i) => num(i.qty) },

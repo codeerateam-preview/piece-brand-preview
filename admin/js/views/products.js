@@ -1,7 +1,7 @@
 import { select, selectOne, insert, update, remove, uploadMedia, cfg, slugify } from '../api.js';
 import {
   h, t, LANG, money, num, dataTable, badge, pageHead, pager, form, modal, confirmDialog,
-  toast, errText, clear, dateStr, STATUS_TONE,
+  toast, errText, clear, dateStr, STATUS_TONE, mediaUrl,
 } from '../ui.js';
 
 const STATUS_LABEL = { draft: ['مسودة', 'Draft'], published: ['منشور', 'Published'], hidden: ['مخفي', 'Hidden'] };
@@ -54,7 +54,7 @@ async function list(el, ctx) {
       onRowClick: (r) => { location.hash = `#/products/${r.id}`; },
       columns: [
         { label: '', render: (r) => thumbOf(r.id)
-            ? h('img', { class: 'thumb', src: thumbOf(r.id), alt: '' })
+            ? h('img', { class: 'thumb', src: mediaUrl(thumbOf(r.id)), alt: '' })
             : h('div', { class: 'thumb' }) },
         { label: t('المنتج', 'Product'), render: (r) => h('div', null,
             h('div', { class: 'cell-main' }, LANG === 'ar' ? r.name_ar : r.name_en),
@@ -204,8 +204,8 @@ async function editor(el, id, ctx) {
         isNew ? h('p', { class: 'muted' }, t('احفظ المنتج الأول بعدين ارفع الصور.', 'Save the product first, then upload media.')) : uploader(draw),
         h('div', { class: 'media-grid', style: { marginTop: '16px' } }, ...media.map((m) => h('div', { class: 'media-item' },
           m.kind === 'video'
-            ? h('video', { src: m.url, muted: true, playsinline: true })
-            : h('img', { src: m.url, alt: m.alt_en || '' }),
+            ? h('video', { src: mediaUrl(m.url), muted: true, playsinline: true })
+            : h('img', { src: mediaUrl(m.url), alt: m.alt_en || '' }),
           h('span', { class: 'tag' }, m.kind === 'video' ? 'video' : 'image'),
           h('button', { class: 'del', title: t('حذف', 'Remove'), onClick: async () => {
             if (!(await confirmDialog(t('تحذف الملف ده؟', 'Remove this file?'), { danger: true }))) return;
