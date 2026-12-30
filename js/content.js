@@ -81,7 +81,7 @@
   var langBtn = document.getElementById('langBtn');
   if (langBtn) langBtn.addEventListener('click', function () { setTimeout(applySections, 0); });
 
-  get('homepage_sections?select=key,title_en,title_ar,subtitle_en,subtitle_ar,body_en,body_ar,cta_label_en,cta_label_ar,cta_url,is_visible,sort&order=sort.asc')
+  get('homepage_sections?select=key,title_en,title_ar,subtitle_en,subtitle_ar,body_en,body_ar,cta_label_en,cta_label_ar,cta_url,settings,is_visible,sort&order=sort.asc')
     .then(function (rows) {
       (rows || []).forEach(function (r) { if (r.is_visible !== false) SECTIONS[r.key] = r; });
       applySections();
