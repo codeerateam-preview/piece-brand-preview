@@ -327,7 +327,7 @@ f_s1:"Drop 01 — Cairo Edit",f_s2:"Shop the look",f_s3:"Shoppable video",f_s4:"
 f_h1:"Worked by hand in Cairo",f_h2:"Prices in Egyptian pounds",f_h3:"Cotton, wool and thread",f_h4:"Looks are built from real pieces",
 f_bottom:"<b>Piece — More than just a piece.</b> Cairo. © 2026 Piece, Cairo.",f_about:"About PIECE",f_faq:"Questions",f_ship:"Shipping",f_ret:"Returns",f_contact:"Contact",view_bag:"View the full bag",cmp_open:"Open",
 t_wishadd:"saved to wishlist",t_wishrm:"removed from wishlist",t_cmpfull:"Compare holds 3 pieces — remove one first",t_picksize:"Pick a size first",
-t_addbag:"added to your bag",t_qty:"quantity updated in your bag",t_bagempty:"Your bag is empty",t_pickone:"Pick at least one piece",
+t_addbag:"added to your bag",t_qty:"quantity updated in your bag",t_bagempty:"Your bag is empty",t_pickone:"Pick at least one piece",qty_dec:"Decrease quantity",qty_inc:"Increase quantity",
 t_sizedef:"Sized pieces added in a default size — tap any to adjust",t_enterhw:"Enter a height and weight in range",
 t_onmann:"— in the fitting room",t_notry:"This piece doesn't go in the fitting room — clothing only",
 t_copied:"Look link copied — send it to a friend",t_lookload:"A shared look was loaded for you",
@@ -369,7 +369,7 @@ f_s1:"الدفعة الأولى: القاهرة",f_s2:"تسوقي الطقم",f_
 f_h1:"مشتغل بالإيد في القاهرة",f_h2:"الأسعار بالجنيه المصري",f_h3:"قطن وصوف وخيط",f_h4:"الأطقم مبنية من قطع حقيقية",
 f_bottom:"<b>Piece. أكتر من مجرد قطعة.</b> القاهرة. © 2026 Piece، القاهرة.",f_about:"عن PIECE",f_faq:"أسئلة",f_ship:"الشحن",f_ret:"الإرجاع",f_contact:"تواصل",view_bag:"شوفي الشنطة كلها",cmp_open:"افتحي",
 t_wishadd:"اتحفظت في المفضلة",t_wishrm:"اتشالت من المفضلة",t_cmpfull:"المقارنة بتاخد 3 قطع بالكتير. شيلي واحدة الأول",t_picksize:"اختاري المقاس الأول",
-t_addbag:"نزلت شلتك",t_qty:"الكمية اتحدثت في شلتك",t_bagempty:"شلتك فاضية",t_pickone:"اختاري قطعة واحدة على الأقل",
+t_addbag:"نزلت شلتك",t_qty:"الكمية اتحدثت في شلتك",t_bagempty:"شلتك فاضية",t_pickone:"اختاري قطعة واحدة على الأقل",qty_dec:"قلّلي الكمية",qty_inc:"زوّدي الكمية",
 t_sizedef:"القطع اتضافت بمقاس افتراضي. دوسي على أي واحدة تعدّليها",t_enterhw:"اكتبي طول ووزن في الحدود",
 t_onmann:"في غرفة القياس",t_notry:"القطعة دي مش بتتعرض في لوحة القياس. اللبس بس",
 t_copied:"رابط الطقم اتنسخ. ابعته لصاحبتك",t_lookload:"طقم متشارك اتحمّل ليكي",
@@ -512,8 +512,12 @@ function renderBag(){
     const q=it.qty||1;total+=it.price*q;
     const prod=P.find(x=>x.id===it.id||(x.uuid&&x.uuid===it.id));const nm=prod?L(prod,"name"):it.name;const ct=prod?catName(prod.cat):it.cat;
     const d=document.createElement("div");d.className="dr-item";
-    d.innerHTML=`<img src="${String(it.img||"").replace(/^(\.\.\/)+/,"")}" alt="${nm}"><div><div class="b-name">${nm}</div><div class="b-meta">${t("size_pre")} ${sizeLabel(it.size)} · ${ct}${q>1?` · ×${q}`:""}</div><div class="b-price">${fmt(it.price*q)}</div></div><button class="b-rm" aria-label="Remove ${nm}">✕</button>`;
+    const cap=it.max?Math.max(1,+it.max):99;
+    d.innerHTML=`<img src="${String(it.img||"").replace(/^(\.\.\/)+/,"")}" alt="${nm}"><div><div class="b-name">${nm}</div><div class="b-meta">${t("size_pre")} ${sizeLabel(it.size)} · ${ct}</div><div class="b-price">${fmt(it.price*q)}</div><div class="b-qty"><button class="b-dec" type="button" aria-label="${t("qty_dec")}"${q<=1?" disabled":""}>−</button><span class="b-qn">${q}</span><button class="b-inc" type="button" aria-label="${t("qty_inc")}"${q>=cap?" disabled":""}>+</button></div></div><button class="b-rm" aria-label="Remove ${nm}">✕</button>`;
     d.querySelector(".b-rm").onclick=()=>{bag.splice(i,1);save();syncBadges();renderBag();};
+    const bDec=d.querySelector(".b-dec"),bInc=d.querySelector(".b-inc");
+    if(bDec)bDec.onclick=()=>{if(q>1){bag[i].qty=q-1;save();syncBadges();renderBag();}};
+    if(bInc)bInc.onclick=()=>{if(q<cap){bag[i].qty=q+1;save();syncBadges();renderBag();}};
     w.appendChild(d);
   });
   $("bagTotal").textContent=fmt(total);
