@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css?v=20261230k">
-<link rel="stylesheet" href="../css/shop.css?v=20261230k">
+<link rel="stylesheet" href="../css/site.css?v=20261230m">
+<link rel="stylesheet" href="../css/shop.css?v=20261230m">
 </head>
 <body class="shop">
 <div id="siteHeader"></div>
@@ -103,10 +103,10 @@
 </main>
 <div id="siteFooter"></div>
 
-<script src="../js/config.js?v=20261230k"></script>
-<script src="../js/shop/sb.js?v=20261230k"></script>
-<script src="../js/shop/cart.js?v=20261230k"></script>
-<script src="../js/shop/ui.js?v=20261230k"></script>
+<script src="../js/config.js?v=20261230m"></script>
+<script src="../js/shop/sb.js?v=20261230m"></script>
+<script src="../js/shop/cart.js?v=20261230m"></script>
+<script src="../js/shop/ui.js?v=20261230m"></script>
 <script>
 (function () {
   const C = window.PieceCart, DB = window.PieceDB, U = window.PieceUI, t = U.t;
@@ -312,7 +312,7 @@
     return {
       full_name: $('aName').value.trim(),
       phone: $('aPhone').value.trim(),
-      governorate: $('aGov').value,
+      governorate: canonGov($('aGov').value),
       city: $('aCity').value.trim(),
       line1: $('aStreet').value.trim(),
       line2: [$('aBld').value.trim(), $('aLand').value.trim()].filter(Boolean).join(' · ')
@@ -384,9 +384,19 @@
   }
 
   /* ---------- totals + review ---------- */
+  // An address saved by an earlier build can hold the English name ("Cairo"), and
+  // shipping_zones only knows the Arabic one. Resolve either spelling to the Arabic
+  // value before matching, so an old saved address still prices correctly.
+  function canonGov(gov) {
+    const g = String(gov || '').trim();
+    if (!g) return '';
+    const hit = GOVS.find(p => p[0] === g || p[1].toLowerCase() === g.toLowerCase());
+    return hit ? hit[0] : g;
+  }
   function zoneFor(gov) {
-    if (!gov) return null;
-    return zones.find(z => Array.isArray(z.governorates) && z.governorates.indexOf(gov) !== -1) || null;
+    const g = canonGov(gov);
+    if (!g) return null;
+    return zones.find(z => Array.isArray(z.governorates) && z.governorates.indexOf(g) !== -1) || null;
   }
   function chosenGov() {
     if (chosenAddressId) {
@@ -493,7 +503,7 @@
         try {
           const a = addressFromForm();
           const rows = await DB.addAddress({
-            phone: a.phone, governorate: a.governorate, city: a.city,
+            phone: a.phone, governorate: canonGov(a.governorate), city: a.city,
             line1: a.line1, line2: a.line2 || null, label: 'home'
           });
           if (rows && rows[0]) addressId = rows[0].id;
@@ -505,7 +515,7 @@
         p_address: {
           full_name: addr.full_name || profileName || '',
           phone: addr.phone || '',
-          governorate: addr.governorate || '',
+          governorate: canonGov(addr.governorate),
           city: addr.city || '',
           line1: addr.line1 || '',
           line2: addr.line2 || ''
