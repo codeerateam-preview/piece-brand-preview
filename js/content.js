@@ -74,8 +74,6 @@
       put('#videos h2.sec', pick(vids, 'title'), true);
       put('#videos .sec-sub', pick(vids, 'body'));
     }
-    var nl = SECTIONS.newsletter;
-    if (nl) put('#drop .eyebrow', pick(nl, 'subtitle'));
   }
 
   // keep the database copy after a language switch: site.js repaints from its dictionary first

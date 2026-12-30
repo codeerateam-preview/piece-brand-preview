@@ -294,7 +294,7 @@ en:{title:"Piece — More than just a piece",nav_shop:"Shop",nav_looks:"Shop the
 hero_eyeb:"More than just a piece",hero_h1:"Get dressed,<br><em>not distracted.</em>",hero_lede:"Piece is a Cairo brand of clothes and things for the home, worked by hand in small edits. <b>Shop a whole look straight off the picture</b>, <b>see the pieces in short films</b>, and <b>keep the look together in one bag</b> — before you spend a pound.",
 cta_shop:"Shop the drop",cta_looks:"Shop the looks",stat1:"pieces in the first edit",stat2:"ways to shop",stat3:"city",statv1:""+P.length,statv2:"2",statv3:"1",
 chip1b:"Sea Dress",chip1s:"EGP 2,600 · S–L",chip2b:"Drop 01 — Cairo Edit",chip2s:P.length+" pieces, first edit",aitag:"More than just a piece",
-drop_eyeb:"Drop 01 — The Cairo Edit",d_d:"PIECES",d_h:"FAMILIES",d_m:"LOOKS",d_s:"CITY",drop_t:"New pieces, first look.",drop_ph:"you@email.com",drop_btn:"Join the list",drop_note:"Your email stays in this browser — nothing is sent.",
+
 tools_eyeb:"Why Piece",tools_h2:"Four tools. <em>No guessing.</em>",
 tool1t:"Shop the look",tool1p:"A whole outfit in one picture. Tap a dot on the piece you want and it opens with its price and sizes, ready for the bag.",tool1g:"Open the looks →",
 tool2t:"Shoppable video",tool2p:"Short films of the edit with sound, pause and fullscreen. The piece on screen stays one tap from your bag.",tool2g:"Watch the drop →",
@@ -331,12 +331,12 @@ t_addbag:"added to your bag",t_qty:"quantity updated in your bag",t_bagempty:"Yo
 t_sizedef:"Sized pieces added in a default size — tap any to adjust",t_enterhw:"Enter a height and weight in range",
 t_onmann:"— in the fitting room",t_notry:"This piece doesn't go in the fitting room — clothing only",
 t_copied:"Look link copied — send it to a friend",t_lookload:"A shared look was loaded for you",
-t_wl_ok:"You're on the list",t_wl_bad:"Enter a valid email",t_wl_dup:"This email is already on the list",size_pre:"Size"},
+size_pre:"Size"},
 ar:{title:"Piece. أكتر من مجرد قطعة",nav_shop:"تسوقي",nav_looks:"تسوقي الطقم",nav_videos:"مقاطع",search_ph:"دوّري على قطعة، خامة، أو مزاج…",
 hero_eyeb:"أكتر من مجرد قطعة",hero_h1:"اتلبسي،<br><em>ومتحتاريش.</em>",hero_lede:"قطع بتتعمل بالإيد في القاهرة، واحدة واحدة. شنط وهدوم وحاجات للبيت تفضل معاك سنين.",
 cta_shop:"تسوقي القطع",cta_looks:"شوفي الأطقم",stat1:"قطعة في أول دفعة",stat2:"طرق للتسوق",stat3:"مدينة",statv1:""+P.length,statv2:"2",statv3:"1",
 chip1b:"فستان البحر",chip1s:"ج.م 2,600 · S–L",chip2b:"الدفعة الأولى: القاهرة",chip2s:P.length+" قطعة، أول دفعة",aitag:"أكتر من مجرد قطعة",
-drop_eyeb:"الدفعة الأولى: القاهرة",d_d:"قطعة",d_h:"عائلات",d_m:"أطقم",d_s:"مدينة",drop_t:"جديد القطع يوصلك الأول.",drop_ph:"بريدك الإلكتروني",drop_btn:"انضمي للقايمة",drop_note:"جواب قصير كل فترة، وتقدري تخرجي في أي وقت.",
+
 tools_eyeb:"ليه Piece",tools_h2:"أربع أدوات. <em>مفيش تخمين.</em>",
 tool1t:"تسوقي الطقم",tool1p:"الطقم كله في صورة واحدة، وكل قطعة بسعرها ومقاساتها.",tool1g:"افتحي الأطقم ←",
 tool2t:"مقاطع قصيرة",tool2p:"شوفي القطعة وهي بتتلبس، ووزن الخيط ووقعته على الجسم.",tool2g:"اتفرجي على المقاطع ←",
@@ -373,7 +373,7 @@ t_addbag:"نزلت شلتك",t_qty:"الكمية اتحدثت في شلتك",t_b
 t_sizedef:"القطع اتضافت بمقاس افتراضي. دوسي على أي واحدة تعدّليها",t_enterhw:"اكتبي طول ووزن في الحدود",
 t_onmann:"في غرفة القياس",t_notry:"القطعة دي مش بتتعرض في لوحة القياس. اللبس بس",
 t_copied:"رابط الطقم اتنسخ. ابعته لصاحبتك",t_lookload:"طقم متشارك اتحمّل ليكي",
-t_wl_ok:"انتي في القايمة",t_wl_bad:"اكتبي بريد صحيح",t_wl_dup:"البريد ده مسجل قبل كده",size_pre:"مقاس"}
+size_pre:"مقاس"}
 };
 function t(k){return (T[lang]&&T[lang][k])||T.en[k]||k;}
 /* ================= I18N apply ================= */
@@ -553,23 +553,6 @@ function fillComp(p){
 }
 /* ================= SLOTS (used by the "completes the look" rail) ================= */
 const SLOTS=[{key:"top",label:"Top",cats:["Tops","Dresses"]},{key:"bottom",label:"Bottom",cats:["Blankets","Home"]},{key:"layer",label:"Layer",cats:["Bags"]},{key:"acc",label:"Accessory",cats:["Accessories","Shoes","Gifts"]}];
-/* ================= drop numbers + list ================= */
-function tickDrop(){
-  const el=$("dropCount");if(!el)return;
-  const pad=n=>String(n).padStart(2,"0");
-  el.textContent=[pad(P.length),pad(new Set(P.map(p=>p.cat)).size),pad(LOOKS.length),pad(1)].join(" : ");
-}
-tickDrop();
-$("wlBtn").onclick=()=>{
-  const v=$("wlInput").value.trim().toLowerCase();
-  const note=$("wlNote");
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){note.classList.remove("ok");note.textContent=t("t_wl_bad");return;}
-  let list=[];try{list=JSON.parse(localStorage.getItem("piece_waitlist")||"[]");}catch(e){}
-  if(list.includes(v)){note.classList.remove("ok");note.textContent=t("t_wl_dup");return;}
-  list.push(v);try{localStorage.setItem("piece_waitlist",JSON.stringify(list));}catch(e){}
-  note.classList.add("ok");note.textContent=t("t_wl_ok")+" ✓ — "+t("drop_note");
-  $("wlInput").value="";toast(t("t_wl_ok"));
-};
 applyLang();
 
 
