@@ -422,3 +422,9 @@ section{padding:var(--sp-section) 0}
   .lk-spot::after{content:"";position:absolute;inset:-5px;border-radius:50%}
   .lk-dot{min-height:20px;min-width:20px}
 }
+@media(max-width:760px){
+  .qv-left{height:auto}
+  .qv-left img{height:auto;aspect-ratio:1/1;max-height:50vh}
+  .qv-flip{bottom:10px}
+  .qv-grid{max-height:92vh}
+}
