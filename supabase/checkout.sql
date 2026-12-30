@@ -99,9 +99,11 @@ begin
       end if;
     end if;
 
-    if v_prod.stock_mode = 'stock' then
-      if v_prod.stock_qty is null or v_prod.stock_qty < v_qty then
-        raise exception 'only % left of %', greatest(coalesce(v_prod.stock_qty, 0), 0), v_prod.name_en;
+    -- stock_qty null means the count has not been set for this piece yet: it is
+    -- sellable and nothing is decremented. 0 means sold out.
+    if v_prod.stock_mode = 'stock' and v_prod.stock_qty is not null then
+      if v_prod.stock_qty < v_qty then
+        raise exception 'only % left of %', greatest(v_prod.stock_qty, 0), v_prod.name_en;
       end if;
     end if;
 
@@ -186,8 +188,8 @@ begin
     values (v_order.id, v_prod.id, nullif(v_item->>'variant_id', '')::uuid,
             v_prod.name_en, v_prod.name_ar, v_img, v_price, v_qty, v_price * v_qty);
 
-    if v_prod.stock_mode = 'stock' then
-      update products set stock_qty = coalesce(stock_qty, 0) - v_qty, updated_at = now() where id = v_prod.id;
+    if v_prod.stock_mode = 'stock' and v_prod.stock_qty is not null then
+      update products set stock_qty = stock_qty - v_qty, updated_at = now() where id = v_prod.id;
       insert into inventory_movements (product_id, delta, reason, order_id)
       values (v_prod.id, -v_qty, 'order', v_order.id);
     end if;
@@ -234,11 +236,15 @@ begin
   end if;
 
   for it in select * from order_items where order_id = o.id loop
+    -- only give stock back if the order took stock away: a null count was never
+    -- decremented, so cancelling must not invent a number for it
     if it.product_id is not null then
-      update products set stock_qty = coalesce(stock_qty, 0) + it.qty
-        where id = it.product_id and stock_mode = 'stock';
-      insert into inventory_movements (product_id, variant_id, delta, reason, order_id)
-      values (it.product_id, it.variant_id, it.qty, 'cancel', o.id);
+      update products set stock_qty = stock_qty + it.qty
+        where id = it.product_id and stock_mode = 'stock' and stock_qty is not null;
+      if found then
+        insert into inventory_movements (product_id, variant_id, delta, reason, order_id)
+        values (it.product_id, it.variant_id, it.qty, 'cancel', o.id);
+      end if;
     end if;
     if it.variant_id is not null then
       update variants set stock_qty = coalesce(stock_qty, 0) + it.qty

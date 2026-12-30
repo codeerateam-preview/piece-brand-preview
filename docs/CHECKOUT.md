@@ -38,4 +38,6 @@ Verified against the live project: sign-up with a real mailbox, the confirmation
 
 Verified on a local Postgres with `schema.sql` + `seed.sql` + `checkout.sql` loaded (Supabase roles stubbed): a full order with a 10% coupon — order `PC-261230-3029`, subtotal 2900, discount 290, shipping 50, total 2660, stock 5→3, an `inventory_movements` row of −2 `order`, `used_count` 1. Free shipping over the threshold took shipping to 0. Overselling was refused with "only 3 left of …" and left stock untouched. Cancel restored stock and the coupon use, and refused a second cancel. `validate_coupon` answered correctly for valid, unknown and below-minimum codes. No session, a bad payment method and a missing address were each refused.
 
-Not yet exercised: placing an order on the live project itself (needs `checkout.sql` deployed there).
+Stock semantics, decided here and worth keeping: `stock_qty` null means the count has not been set for that piece yet, so it is sellable and nothing is decremented; `stock_qty` 0 means sold out and the order is refused. Every seeded product is currently null, so a stricter rule would block the whole catalogue.
+
+Not yet exercised: placing an order on the live project itself.
