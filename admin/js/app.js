@@ -1,5 +1,5 @@
-import { session, myProfile, signIn, signOut, cfg } from './api.js?v=15';
-import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=15';
+import { session, myProfile, signIn, signOut, cfg } from './api.js?v=16';
+import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=16';
 
 const NAV = [
   { group: ['المتجر', 'Store'], items: [
@@ -29,7 +29,7 @@ const TITLES = {
   pages: ['الصفحات', 'Pages'], settings: ['إعدادات الموقع', 'Site settings'], subscribers: ['المشتركون', 'Subscribers'],
 };
 
-const V = '15';   // bump together with the ?v in index.html so a reload always gets fresh code
+const V = '16';   // bump together with the ?v in index.html so a reload always gets fresh code
 let PROFILE = null;
 
 /* ------------------------------------------------------------------ auth */
@@ -45,6 +45,17 @@ function paintAuthCopy() {
   document.getElementById('to-site').textContent = t('← العودة للمتجر', '← Back to store');
   const al = document.getElementById('auth-lang');
   if (al) al.textContent = LANG === 'ar' ? 'English' : 'العربية';
+}
+
+
+/* Supabase auth errors arrive in English; she never needs to see them raw */
+function authMessage(e) {
+  const raw = errText(e);
+  if (/invalid/i.test(raw)) return t('البريد أو كلمة المرور مش مظبوطين', 'Wrong email or password');
+  if (/email not confirmed/i.test(raw)) return t('الإيميل لسه ما اتأكدش. لازم يتأكد الأول.', 'This email is not confirmed yet.');
+  if (/rate limit|too many/i.test(raw)) return t('محاولات كتير. استني شوية وجرّبي تاني.', 'Too many attempts. Wait a moment and try again.');
+  if (/network|fetch/i.test(raw)) return t('النت قطع. جرّبي تاني.', 'Connection problem. Try again.');
+  return t('مش عارفين ندخّلك دلوقتي. جرّبي تاني.', 'We could not sign you in. Try again.');
 }
 
 function authError(msg) {
@@ -64,7 +75,7 @@ document.getElementById('auth-form').addEventListener('submit', async (ev) => {
     await signIn(fd.get('email').trim(), fd.get('password'));
     await boot();
   } catch (e) {
-    authError(/invalid/i.test(errText(e)) ? t('البريد أو كلمة المرور غير صحيحة', 'Wrong email or password') : errText(e));
+    authError(authMessage(e));
   } finally {
     btn.disabled = false;
     btn.textContent = t('دخول', 'Sign in');
