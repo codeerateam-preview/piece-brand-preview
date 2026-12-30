@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css?v=20261230h">
-<link rel="stylesheet" href="../css/shop.css?v=20261230h">
+<link rel="stylesheet" href="../css/site.css?v=20261230k">
+<link rel="stylesheet" href="../css/shop.css?v=20261230k">
 </head>
 <body class="shop">
 <div id="siteHeader"></div>
@@ -103,10 +103,10 @@
 </main>
 <div id="siteFooter"></div>
 
-<script src="../js/config.js?v=20261230h"></script>
-<script src="../js/shop/sb.js?v=20261230h"></script>
-<script src="../js/shop/cart.js?v=20261230h"></script>
-<script src="../js/shop/ui.js?v=20261230h"></script>
+<script src="../js/config.js?v=20261230k"></script>
+<script src="../js/shop/sb.js?v=20261230k"></script>
+<script src="../js/shop/cart.js?v=20261230k"></script>
+<script src="../js/shop/ui.js?v=20261230k"></script>
 <script>
 (function () {
   const C = window.PieceCart, DB = window.PieceDB, U = window.PieceUI, t = U.t;
@@ -130,6 +130,10 @@
   let user = DB.currentUser();
   let settings = {};
   let zones = [];
+  // Until the zones table is deployed (or if it has no active rows) one flat fee
+  // prices every order, read from site_settings.shipping_fee and 65 if unset.
+  const FLAT_SHIP_DEFAULT = 65;
+  let flatShip = FLAT_SHIP_DEFAULT;
   let addresses = [];
   let chosenAddressId = null;
   let profileName = '';
@@ -391,7 +395,9 @@
     }
     return $('aGov').value || '';
   }
+  function zonesLive() { return Array.isArray(zones) && zones.length > 0; }
   function shipFee() {
+    if (!zonesLive()) return flatShip;
     const z = zoneFor(chosenGov());
     return z ? Number(z.cost_egp) || 0 : null;
   }
@@ -408,6 +414,7 @@
     const shipEl = $('sumShip');
     if (!gov) shipEl.textContent = ar ? 'اختاري المحافظة' : 'Pick a governorate';
     else if (zone) shipEl.innerHTML = U.money(fee) + '<div class="zone-name">' + U.esc(ar ? zone.name_ar : zone.name_en) + '</div>';
+    else if (!zonesLive()) shipEl.innerHTML = U.money(flatShip) + '<div class="zone-name">' + (ar ? 'شحن ثابت' : 'Flat shipping') + '</div>';
     else shipEl.textContent = ar ? 'غير متاح هنا بعد' : 'Not available here yet';
     const total = Math.max(0, sub - disc + (fee || 0));
     $('sumTot').textContent = U.money(total);
@@ -446,11 +453,11 @@
       '<br><span dir="auto">' + U.esc(addrParts.join(' · ')) + '</span>' : '';
     const T2 = paintTotals();
     const hasAddr = !!(chosenAddressId || addressOk(addressFromForm()));
-    const ready = !!user && !!items.length && hasAddr && !!T2.zone && !placing;
+    const ready = !!user && !!items.length && hasAddr && T2.fee != null && !placing;
     $('placeOrder').disabled = !ready;
     const hint = $('shipHint');
     if (hint) {
-      if (items.length && hasAddr && !T2.zone) {
+      if (items.length && hasAddr && zonesLive() && !T2.zone) {
         hint.hidden = false;
         hint.className = 'notice bad';
         hint.textContent = U.lang() === 'ar'
@@ -534,6 +541,8 @@
     if (DB.configured) {
       try { settings = await DB.settings(); } catch (e) { settings = {}; }
       try { zones = await DB.shippingZones(); } catch (e) { zones = []; }
+      const flatSetting = DB.settingNum(settings, 'shipping_fee');
+      flatShip = (flatSetting != null && flatSetting >= 0) ? flatSetting : FLAT_SHIP_DEFAULT;
       if (user) { const v = await DB.verify(); if (!v) user = null; }
     }
     showSections();

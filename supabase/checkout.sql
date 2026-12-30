@@ -47,7 +47,7 @@ declare
   v_uid uuid := auth.uid();
   v_sub numeric(10,2) := 0;
   v_disc numeric(10,2) := 0;
-  v_ship numeric(10,2) := 0;
+  v_ship numeric(10,2) := null;   -- null means 'no price yet', so the flat fallback can fill it
   v_total numeric(10,2) := 0;
   v_item jsonb;
   v_qty int;
@@ -58,6 +58,8 @@ declare
   v_img text;
   v_order orders%rowtype;
   v_pm text := coalesce(nullif(btrim(p_payment_method), ''), 'instapay');
+  v_zone_rows int := 0;
+  v_flat numeric(10,2) := null;
 begin
   if v_uid is null then
     raise exception 'sign in to place an order' using errcode = '42501';
@@ -131,15 +133,35 @@ begin
     end if;
   end if;
 
-  -- 3. shipping comes from the zone that covers this governorate, and nowhere else.
-  -- No zone means we cannot quote a price, so the order is refused rather than shipped free.
-  select z.cost_egp into v_ship
-    from shipping_zones z
-   where z.is_active
-     and (p_address->>'governorate') = any(z.governorates)
-   limit 1;
+  -- 3. shipping.
+  -- The zone covering this governorate prices the order whenever the zones table is
+  -- deployed and has active rows. Until then (or if it is empty) one flat fee from
+  -- site_settings.shipping_fee applies, so the store can still take a real order.
+  -- to_regclass + EXECUTE keep this function valid while the table is still missing:
+  -- a plain SELECT against it would fail to compile the moment it runs.
+  if to_regclass('public.shipping_zones') is not null then
+    execute 'select count(*) from public.shipping_zones where is_active' into v_zone_rows;
+    if v_zone_rows > 0 then
+      execute 'select z.cost_egp from public.shipping_zones z'
+           || ' where z.is_active and $1 = any(z.governorates) limit 1'
+        into v_ship using (p_address->>'governorate');
+      if v_ship is null then
+        raise exception 'shipping is not available in % yet', coalesce(nullif(btrim(p_address->>'governorate'), ''), 'this governorate');
+      end if;
+    end if;
+  end if;
+
   if v_ship is null then
-    raise exception 'shipping is not available in % yet', coalesce(nullif(btrim(p_address->>'governorate'), ''), 'this governorate');
+    if to_regclass('public.site_settings') is not null then
+      begin
+        execute 'select nullif(btrim(value #>> ''{}''), '''')::numeric'
+             || ' from public.site_settings where key = $1 limit 1'
+          into v_flat using 'shipping_fee';
+      exception when others then
+        v_flat := null;
+      end;
+    end if;
+    v_ship := coalesce(v_flat, 65);
   end if;
 
   v_total := greatest(v_sub - v_disc + v_ship, 0);
