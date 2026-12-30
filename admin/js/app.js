@@ -1,24 +1,30 @@
-import { session, myProfile, signIn, signOut, cfg } from './api.js?v=26';
-import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=26';
+import { session, myProfile, signIn, signOut, cfg } from './api.js?v=27';
+import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=27';
+import { icon } from './icons.js?v=27';
 
+/* The sidebar mirrors the two jobs of a store admin: what you sell, and what
+   you publish. Overview sits alone above both, because it is the one screen
+   you open to decide what to do next. */
 const NAV = [
-  { group: ['المتجر', 'Store'], items: [
-    { id: 'dashboard', icon: '▦', ar: 'نظرة عامة', en: 'Overview' },
-    { id: 'products', icon: '▤', ar: 'المنتجات', en: 'Products' },
-    { id: 'categories', icon: '◈', ar: 'الأقسام', en: 'Categories' },
-    { id: 'attributes', icon: '⚑', ar: 'الخصائص', en: 'Attributes' },
-    { id: 'inventory', icon: '▣', ar: 'المخزون', en: 'Inventory' },
+  { group: null, items: [
+    { id: 'dashboard', icon: 'dashboard', ar: 'نظرة عامة', en: 'Overview' },
   ]},
   { group: ['البيع', 'Selling'], items: [
-    { id: 'orders', icon: '❐', ar: 'الأوردرات', en: 'Orders' },
-    { id: 'customers', icon: '☺', ar: 'العملاء', en: 'Customers' },
-    { id: 'discounts', icon: '%', ar: 'الكوبونات', en: 'Discounts' },
+    { id: 'orders', icon: 'orders', ar: 'الأوردرات', en: 'Orders' },
+    { id: 'products', icon: 'products', ar: 'المنتجات', en: 'Products' },
+    { id: 'inventory', icon: 'inventory', ar: 'المخزون', en: 'Inventory' },
+    { id: 'customers', icon: 'customers', ar: 'العملاء', en: 'Customers' },
+    { id: 'discounts', icon: 'discounts', ar: 'الكوبونات', en: 'Discounts' },
   ]},
-  { group: ['المحتوى والإعدادات', 'Content & settings'], items: [
-    { id: 'homepage', icon: '⌂', ar: 'الصفحة الرئيسية', en: 'Homepage' },
-    { id: 'pages', icon: '≡', ar: 'الصفحات', en: 'Pages' },
-    { id: 'settings', icon: '⚙', ar: 'إعدادات الموقع', en: 'Site settings' },
-    { id: 'subscribers', icon: '✉', ar: 'المشتركون', en: 'Subscribers' },
+  { group: ['المتجر', 'Store'], items: [
+    { id: 'categories', icon: 'categories', ar: 'الأقسام', en: 'Categories' },
+    { id: 'attributes', icon: 'attributes', ar: 'الخصائص', en: 'Attributes' },
+    { id: 'homepage', icon: 'homepage', ar: 'الصفحة الرئيسية', en: 'Homepage' },
+    { id: 'pages', icon: 'pages', ar: 'الصفحات', en: 'Pages' },
+  ]},
+  { group: ['الإعدادات', 'Settings'], items: [
+    { id: 'settings', icon: 'settings', ar: 'إعدادات الموقع', en: 'Site settings' },
+    { id: 'subscribers', icon: 'mail', ar: 'المشتركون', en: 'Subscribers' },
   ]},
 ];
 
@@ -28,8 +34,10 @@ const TITLES = {
   customers: ['العملاء', 'Customers'], discounts: ['الكوبونات', 'Discounts'], homepage: ['الصفحة الرئيسية', 'Homepage'],
   pages: ['الصفحات', 'Pages'], settings: ['إعدادات الموقع', 'Site settings'], subscribers: ['المشتركون', 'Subscribers'],
 };
+/* the four screens worth a permanent slot on a phone */
+const TABS = ['dashboard', 'orders', 'products', 'customers'];
 
-const V = '26';   // bump together with the ?v in index.html so a reload always gets fresh code
+const V = '27';   // bump together with the ?v in index.html so a reload always gets fresh code
 let PROFILE = null;
 
 /* ------------------------------------------------------------------ auth */
@@ -46,7 +54,6 @@ function paintAuthCopy() {
   const al = document.getElementById('auth-lang');
   if (al) al.textContent = LANG === 'ar' ? 'English' : 'العربية';
 }
-
 
 /* Supabase auth errors arrive in English; she never needs to see them raw */
 function authMessage(e) {
@@ -104,8 +111,7 @@ async function boot() {
   PROFILE = profile;
   authEl.hidden = true;
   appEl.hidden = false;
-  document.getElementById('who').textContent = profile.full_name || s.user.email;
-  document.getElementById('side-role').textContent = t('إدارة', 'admin');
+  document.getElementById('tabbar').hidden = false;
   paintChrome();
   window.addEventListener('hashchange', route);
   route();
@@ -113,28 +119,61 @@ async function boot() {
 
 function showAuth() { appEl.hidden = true; authEl.hidden = false; paintAuthCopy(); }
 
+function initials(name, email) {
+  const src = (name || email || 'P').trim();
+  const parts = src.split(/[\s@._-]+/).filter(Boolean);
+  return ((parts[0] || 'P')[0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+}
+
 function paintChrome() {
-  document.getElementById('view-site').innerHTML =
-    `<span>${t('المتجر', 'Store')}</span><svg class="ico-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>`;
+  document.getElementById('view-site').replaceChildren(icon('external', 'ico'));
+  document.getElementById('view-site').title = t('افتح المتجر', 'Open the store');
   document.getElementById('lang-toggle').textContent = LANG === 'ar' ? 'EN' : 'ع';
+  document.getElementById('logout-label').textContent = t('خروج', 'Sign out');
+
+  /* sidebar */
   const nav = document.getElementById('nav');
   clear(nav);
   for (const g of NAV) {
-    nav.append(h('div', { class: 'nav-sep' }, t(g.group[0], g.group[1])));
+    if (g.group) nav.append(h('div', { class: 'nav-sep' }, t(g.group[0], g.group[1])));
     for (const it of g.items) {
       nav.append(h('a', { href: `#/${it.id}`, dataset: { id: it.id } },
-        h('span', { style: { opacity: .8, width: '16px', textAlign: 'center' } }, it.icon),
-        h('span', null, t(it.ar, it.en))));
+        icon(it.icon, 'ico'), h('span', null, t(it.ar, it.en))));
     }
   }
+
+  /* who */
+  const who = document.getElementById('who');
+  clear(who).append(
+    h('span', { class: 'avatar' }, initials(PROFILE?.full_name, PROFILE?.email)),
+    h('span', { class: 'who-t' },
+      h('b', null, PROFILE?.full_name || t('مسؤول', 'Admin')),
+      h('span', null, PROFILE?.email || '')));
+
+  /* phone tab bar */
+  const tb = document.getElementById('tabbar');
+  clear(tb);
+  for (const id of TABS) {
+    const tt = TITLES[id];
+    tb.append(h('a', { href: `#/${id}`, dataset: { id } }, icon(NAV.flatMap((g) => g.items).find((i) => i.id === id).icon, 'ico'), h('span', null, t(tt[0], tt[1]))));
+  }
+  tb.append(h('button', { type: 'button', onClick: () => document.getElementById('side').classList.add('open') },
+    icon('menu', 'ico'), h('span', null, t('المزيد', 'More'))));
+
   markActive();
 }
 
 function markActive() {
   const id = currentRoute().id;
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.id === id));
+  document.querySelectorAll('#tabbar a').forEach((a) => a.classList.toggle('active', a.dataset.id === id));
   const tt = TITLES[id] || TITLES.dashboard;
   document.getElementById('page-title').textContent = t(tt[0], tt[1]);
+  document.title = `PIECE — ${t(tt[0], tt[1])}`;
+  clear(document.getElementById('crumbs')).append(
+    h('span', null, t('المتجر', 'Store')),
+    icon('chevronStart', 'ico'),
+    h('b', null, t(tt[0], tt[1])));
 }
 
 function currentRoute() {
@@ -151,7 +190,10 @@ async function route() {
   markActive();
   document.getElementById('side').classList.remove('open');
   if (!known.includes(id)) { viewEl.replaceChildren(h('div', { class: 'empty' }, t('الصفحة مش موجودة', 'Page not found'))); return; }
-  viewEl.replaceChildren(h('div', { class: 'loading' }, t('لحظة…', 'Loading…')));
+  viewEl.replaceChildren(h('div', { class: 'loading' },
+    h('div', { class: 'sk', style: { width: '34%' } }),
+    h('div', { class: 'sk', style: { width: '68%' } }),
+    h('div', { class: 'sk', style: { width: '52%' } })));
   try {
     const mod = await import(`./views/${id}.js?v=${V}`);
     clear(viewEl);

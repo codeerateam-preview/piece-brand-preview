@@ -1,4 +1,5 @@
 /* PIECE admin — DOM + i18n helpers. No framework, no build step. */
+import { icon } from './icons.js?v=27';
 
 const LANG_KEY = 'piece-admin-lang';
 export let LANG = localStorage.getItem(LANG_KEY) || 'ar';
@@ -231,13 +232,28 @@ export function form(fields, values = {}) {
 }
 
 /* ---------------- table ---------------- */
-export function dataTable({ columns, rows, onRowClick, emptyText }) {
-  if (!rows.length) return h('div', { class: 'table-wrap' }, h('div', { class: 'empty' }, emptyText || t('مفيش حاجة لسه', 'Nothing here yet')));
+export function emptyState({ title, text, iconName = 'spark', action } = {}) {
+  return h('div', { class: 'empty' },
+    icon(iconName, 'ico'),
+    title ? h('h4', null, title) : null,
+    text ? h('p', null, text) : null,
+    action || null);
+}
+
+export function dataTable({ columns, rows, onRowClick, emptyText, emptyTitle, emptyAction, emptyIcon }) {
+  if (!rows.length) {
+    return h('div', { class: 'table-wrap' }, emptyState({
+      title: emptyTitle || emptyText || t('مفيش حاجة لسه', 'Nothing here yet'),
+      iconName: emptyIcon || 'spark', action: emptyAction,
+    }));
+  }
   const thead = h('thead', null, h('tr', null, ...columns.map((c) => h('th', { class: c.num ? 'num' : '' }, c.label))));
   const tbody = h('tbody', null, ...rows.map((row) => h('tr', {
     class: onRowClick ? 'row-click' : '', onClick: onRowClick ? () => onRowClick(row) : undefined,
-  }, ...columns.map((c) => h('td', { class: c.num ? 'num' : '', dataset: { label: typeof c.label === 'string' ? c.label : '' } },
-    c.render ? c.render(row) : (row[c.key] ?? ''))))));
+  }, ...columns.map((c) => h('td', {
+    class: [c.num ? 'num' : '', c.ident ? 'cell-ident' : '', c.actions ? 'cell-actions' : ''].filter(Boolean).join(' '),
+    dataset: { label: typeof c.label === 'string' ? c.label : '' },
+  }, c.render ? c.render(row) : (row[c.key] ?? ''))))));
   return h('div', { class: 'table-wrap' }, h('table', null, thead, tbody));
 }
 
@@ -247,10 +263,10 @@ export function pager({ page, pageSize, count, onPage }) {
   const pages = Math.max(1, Math.ceil(count / pageSize));
   return h('div', { class: 'pager' },
     h('span', null, t(`${from}–${to} من ${count}`, `${from}–${to} of ${count}`)),
-    h('div', { style: { display: 'flex', gap: '6px' } },
-      h('button', { class: 'btn btn-outline btn-sm', disabled: page === 0, onClick: () => onPage(page - 1) }, t('السابق', 'Prev')),
-      h('span', { style: { padding: '6px 4px' } }, `${page + 1} / ${pages}`),
-      h('button', { class: 'btn btn-outline btn-sm', disabled: page + 1 >= pages, onClick: () => onPage(page + 1) }, t('التالي', 'Next'))));
+    h('div', { class: 'pgs' },
+      h('button', { class: 'btn btn-outline btn-sm', disabled: page === 0, onClick: () => onPage(page - 1) }, icon('chevronStart', 'ico-sm'), t('السابق', 'Prev')),
+      h('span', { class: 'tnum' }, `${page + 1} / ${pages}`),
+      h('button', { class: 'btn btn-outline btn-sm', disabled: page + 1 >= pages, onClick: () => onPage(page + 1) }, t('التالي', 'Next'), icon('chevronEnd', 'ico-sm'))));
 }
 
 /* ---------------- formatting ---------------- */
@@ -289,10 +305,37 @@ export const PAY_AR = { unpaid: 'غير مدفوع', pending_review: 'تحت ا�
 export const statusLabel = (s) => (LANG === 'ar' ? (STATUS_AR[s] || s) : s);
 export const payLabel = (s) => (LANG === 'ar' ? (PAY_AR[s] || s) : s);
 
-export function pageHead(title, sub, actions = []) {
+export function pageHead(title, sub, actions = [], eyebrow) {
   return h('div', { class: 'page-head' },
-    h('div', null, h('h1', null, title), sub ? h('p', null, sub) : null),
-    actions.length ? h('div', { class: 'pill-row' }, ...actions) : null);
+    h('div', null,
+      eyebrow ? h('div', { class: 'eyebrow' }, eyebrow) : null,
+      h('h1', null, title),
+      sub ? h('p', null, sub) : null),
+    actions.length ? h('div', { class: 'actions' }, ...actions) : null);
 }
 
-export function loadingBox() { return h('div', { class: 'loading' }, t('لحظة…', 'Loading…')); }
+/* one number, one meaning, and the line that explains it */
+export function statCard({ label, value, detail, iconName, lead = false, href }) {
+  const body = [
+    h('div', { class: 'k' }, iconName ? icon(iconName, 'ico') : null, h('span', null, label)),
+    h('div', { class: 'v' }, value),
+    detail ? h('div', { class: 'd' }, detail) : null,
+  ];
+  return href
+    ? h('a', { class: `stat${lead ? ' lead' : ''}`, href }, ...body)
+    : h('div', { class: `stat${lead ? ' lead' : ''}` }, ...body);
+}
+
+export function loadingBox() {
+  return h('div', { class: 'loading' },
+    h('div', { class: 'sk', style: { width: '34%' } }),
+    h('div', { class: 'sk', style: { width: '68%' } }),
+    h('div', { class: 'sk', style: { width: '52%' } }));
+}
+
+/* small helper: a search field with the icon inside it */
+export function searchField({ placeholder, onInput, value = '' }) {
+  const input = h('input', { type: 'search', placeholder, value });
+  if (onInput) input.addEventListener('input', onInput);
+  return h('div', { class: 'search-wrap' }, icon('search', 'ico'), input);
+}

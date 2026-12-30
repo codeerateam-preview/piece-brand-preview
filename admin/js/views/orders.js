@@ -1,8 +1,8 @@
-import { select, selectOne, update, sb } from '../api.js?v=26';
+import { select, selectOne, update, sb } from '../api.js?v=27';
 import {
   h, t, LANG, money, num, dataTable, badge, pageHead, pager, toast, errText, clear, dateStr,
-  STATUS_TONE, PAY_TONE, statusLabel, payLabel, form, modal, mediaUrl, comboBox,
-} from '../ui.js?v=26';
+  STATUS_TONE, PAY_TONE, statusLabel, payLabel, form, modal, mediaUrl, comboBox, searchField, icon,
+} from '../ui.js?v=27';
 
 const STATUSES = ['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
 const PAYS = ['unpaid', 'pending_review', 'paid', 'refunded'];
@@ -22,8 +22,9 @@ async function list(el, ctx) {
   const box = h('div');
   el.append(pageHead(t('الأوردرات', 'Orders'), t('كل أوردر، حالته، ودفعه', 'Every order, its fulfilment and payment state')), box);
 
+  const countChip = h('span', { class: 'count' });
   const toolbar = h('div', { class: 'toolbar' },
-    h('input', { type: 'search', class: 'grow', placeholder: t('رقم الأوردر أو اسم العميل أو التليفون…', 'Order number, customer or phone…'),
+    searchField({ placeholder: t('رقم الأوردر أو اسم العميل أو التليفون…', 'Order number, customer or phone…'),
       onInput: (e) => { state.search = e.target.value; state.page = 0; draw(); } }),
     comboBox({
       value: state.status, width: '170px', title: t('الحالة', 'Status'),
@@ -31,10 +32,14 @@ async function list(el, ctx) {
         ...STATUSES.map((s) => ({ value: s, label: statusLabel(s) }))],
       onChange: (v) => { state.status = v; state.page = 0; draw(); },
     }),
+    countChip,
   );
 
   async function draw() {
-    clear(box).append(toolbar, h('div', { class: 'loading' }, '…'));
+    clear(box).append(toolbar, h('div', { class: 'loading' },
+      h('div', { class: 'sk', style: { width: '100%' } }),
+      h('div', { class: 'sk', style: { width: '100%' } }),
+      h('div', { class: 'sk', style: { width: '78%' } })));
     const { data, count } = await select('orders', {
       order: 'created_at', asc: false, limit: state.pageSize, offset: state.page * state.pageSize,
       eq: { status: state.status }, search: state.search, searchCols: ['order_number', 'customer_name', 'phone'], count: true,
@@ -42,16 +47,27 @@ async function list(el, ctx) {
     clear(box).append(toolbar, dataTable({
       rows: data,
       onRowClick: (r) => { location.hash = `#/orders/${r.id}`; },
+      emptyTitle: t('مفيش أوردرات', 'No orders yet'),
+      emptyText: t('أول أوردر هيظهر هنا مع تفاصيله وحالته.', 'The first order will appear here with its details and status.'),
+      emptyIcon: 'orders',
       columns: [
-        { label: t('الأوردر', 'Order'), render: (r) => h('div', null, h('div', { class: 'cell-main nw' }, r.order_number), h('div', { class: 'cell-sub' }, dateStr(r.created_at))) },
-        { label: t('العميل', 'Customer'), render: (r) => h('div', null, h('div', null, r.customer_name), h('div', { class: 'cell-sub' }, r.phone)) },
+        { label: t('الأوردر', 'Order'), ident: true, render: (r) => h('div', { class: 'ident' },
+            h('div', null,
+              h('div', { class: 't nw' }, r.order_number),
+              h('div', { class: 's' }, dateStr(r.created_at)))) },
+        { label: t('العميل', 'Customer'), render: (r) => h('div', null,
+            h('div', { class: 'cell-main' }, r.customer_name),
+            h('div', { class: 'cell-sub tnum' }, r.phone)) },
         { label: t('المدينة', 'City'), render: (r) => h('span', { class: 'cell-sub' }, `${r.city} · ${r.governorate}`) },
         { label: t('الإجمالي', 'Total'), num: true, render: (r) => money(r.total, r.currency) },
         { label: t('الدفع', 'Payment'), render: (r) => badge(payLabel(r.payment_status), PAY_TONE[r.payment_status]) },
         { label: t('الحالة', 'Status'), render: (r) => badge(statusLabel(r.status), STATUS_TONE[r.status]) },
+        { label: '', actions: true, render: (r) => h('div', { class: 'row-actions' },
+            h('button', { class: 'icon-btn', title: t('افتح', 'Open'),
+              onClick: (e) => { e.stopPropagation(); location.hash = `#/orders/${r.id}`; } }, icon('chevronStart', 'ico'))) },
       ],
-      emptyText: t('مفيش أوردرات', 'No orders yet'),
     }), pager({ page: state.page, pageSize: state.pageSize, count: count || 0, onPage: (p) => { state.page = p; draw(); } }));
+    countChip.textContent = t(`${num(count || 0)} أوردر`, `${num(count || 0)} orders`);
   }
   await draw();
 }

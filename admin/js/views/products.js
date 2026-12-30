@@ -1,8 +1,8 @@
-import { select, selectOne, insert, update, remove, uploadMedia, cfg, slugify } from '../api.js?v=26';
+import { select, selectOne, insert, update, remove, uploadMedia, cfg, slugify } from '../api.js?v=27';
 import {
   h, t, LANG, money, num, dataTable, badge, pageHead, pager, form, modal, confirmDialog,
   toast, errText, clear, dateStr, STATUS_TONE, mediaUrl, comboBox,
-} from '../ui.js?v=26';
+} from '../ui.js?v=27';
 
 const STATUS_LABEL = { draft: ['مسودة', 'Draft'], published: ['منشور', 'Published'], hidden: ['مخفي', 'Hidden'] };
 const STATUS_BADGE = { draft: 'amber', published: 'green', hidden: 'gray' };
@@ -24,10 +24,12 @@ async function list(el, ctx) {
   };
   const box = h('div');
   el.append(pageHead(t('المنتجات', 'Products'), t('كل قطعة في المتجر، حالتها ومخزونها', 'Every piece in the store, its status and stock'),
-    [h('a', { class: 'btn btn-primary', href: '#/products/new' }, t('+ منتج جديد', '+ New product'))]), box);
+    [h('a', { class: 'btn btn-primary', href: '#/products/new' }, icon('plus', 'ico'), t('منتج جديد', 'New product'))],
+    t('المتجر', 'Store')), box);
 
+  const countChip = h('span', { class: 'count' });
   const toolbar = h('div', { class: 'toolbar' },
-    h('input', { type: 'search', class: 'grow', placeholder: t('ابحث بالاسم…', 'Search by name…'),
+    searchField({ placeholder: t('ابحث بالاسم…', 'Search by name…'),
       onInput: (e) => { state.search = e.target.value; state.page = 0; draw(); } }),
     comboBox({
       value: state.cat, width: '190px', title: t('القسم', 'Category'),
@@ -41,10 +43,14 @@ async function list(el, ctx) {
         ...Object.keys(STATUS_LABEL).map((s) => ({ value: s, label: stLabel(s) }))],
       onChange: (v) => { state.status = v; state.page = 0; draw(); },
     }),
+    countChip,
   );
 
   async function draw() {
-    clear(box).append(toolbar, h('div', { class: 'loading' }, '…'));
+    clear(box).append(toolbar, h('div', { class: 'loading' },
+      h('div', { class: 'sk', style: { width: '100%' } }),
+      h('div', { class: 'sk', style: { width: '100%' } }),
+      h('div', { class: 'sk', style: { width: '82%' } })));
     const { data, count } = await select('products', {
       order: 'created_at', asc: false, limit: state.pageSize, offset: state.page * state.pageSize,
       eq: { category_id: state.cat, status: state.status }, search: state.search,
@@ -58,41 +64,50 @@ async function list(el, ctx) {
     const table = dataTable({
       rows: data,
       onRowClick: (r) => { location.hash = `#/products/${r.id}`; },
+      emptyTitle: t('مفيش منتجات بالفلتر ده', 'No products match this filter'),
+      emptyText: t('جرّبي قسم تاني أو امسحي الفلتر.', 'Try another category, or clear the filter.'),
+      emptyIcon: 'products',
+      emptyAction: h('button', { class: 'btn btn-outline btn-sm', onClick: () => {
+        state.cat = ''; state.status = ''; state.search = ''; state.page = 0;
+        const inp = toolbar.querySelector('input[type=search]'); if (inp) inp.value = '';
+        draw();
+      } }, t('امسحي الفلتر', 'Clear filters')),
       columns: [
-        { label: '', render: (r) => thumbOf(r.id)
-            ? h('img', { class: 'thumb', src: mediaUrl(thumbOf(r.id)), alt: '' })
-            : h('div', { class: 'thumb' }) },
-        { label: t('المنتج', 'Product'), render: (r) => h('div', null,
-            h('div', { class: 'cell-main' }, LANG === 'ar' ? r.name_ar : r.name_en),
-            h('div', { class: 'cell-sub' }, `/${r.slug} · ${catName(r.category_id)}`)) },
+        { label: t('المنتج', 'Product'), ident: true, render: (r) => h('div', { class: 'ident' },
+            thumbOf(r.id)
+              ? h('img', { class: 'thumb', src: mediaUrl(thumbOf(r.id)), alt: '' })
+              : h('div', { class: 'thumb' }),
+            h('div', { style: { minWidth: 0 } },
+              h('div', { class: 't' }, LANG === 'ar' ? r.name_ar : r.name_en),
+              h('div', { class: 's' }, `${catName(r.category_id)} · /${r.slug}`))) },
         { label: t('السعر', 'Price'), num: true, render: (r) => h('div', null,
-            h('div', { class: 'cell-main' }, money(r.price, r.currency)),
+            h('div', null, money(r.price, r.currency)),
             r.compare_at_price ? h('div', { class: 'cell-sub', style: { textDecoration: 'line-through' } }, money(r.compare_at_price, r.currency)) : null) },
-        { label: t('المخزون', 'Stock'), num: true, render: (r) => r.stock_mode === 'made_to_order'
+        { label: t('المخزون', 'Stock'), render: (r) => r.stock_mode === 'made_to_order'
             ? badge(t('عند الطلب', 'Made to order'), 'blue')
             : r.stock_qty === null || r.stock_qty === undefined
               ? badge(t('غير متتبع', 'Not tracked'), 'gray')
               : badge(num(r.stock_qty), r.stock_qty <= (r.low_stock_at ?? 2) ? 'red' : 'gray') },
         { label: t('الحالة', 'Status'), render: (r) => badge(stLabel(r.status), STATUS_BADGE[r.status]) },
-        { label: '', render: (r) => h('div', { style: { display: 'flex', gap: '4px' } },
-            h('button', { class: 'btn btn-ghost btn-icon', title: t('تعديل', 'Edit'),
-              onClick: (e) => { e.stopPropagation(); location.hash = `#/products/${r.id}`; } }, '✎'),
-            h('button', { class: 'btn btn-ghost btn-icon', title: r.status === 'published' ? t('إخفاء', 'Hide') : t('نشر', 'Publish'),
+        { label: '', actions: true, render: (r) => h('div', { class: 'row-actions' },
+            h('button', { class: 'icon-btn', title: t('تعديل', 'Edit'),
+              onClick: (e) => { e.stopPropagation(); location.hash = `#/products/${r.id}`; } }, icon('pencil', 'ico')),
+            h('button', { class: 'icon-btn', title: r.status === 'published' ? t('إخفاء', 'Hide') : t('نشر', 'Publish'),
               onClick: async (e) => {
                 e.stopPropagation();
                 try { await update('products', r.id, { status: r.status === 'published' ? 'hidden' : 'published', updated_at: new Date().toISOString() });
                   toast(t('اتحفظ', 'Saved')); draw(); } catch (err) { toast(errText(err), 'bad'); }
-              } }, r.status === 'published' ? '◉' : '○'),
-            h('button', { class: 'btn btn-ghost btn-icon', title: t('امسح', 'Delete'),
+              } }, icon(r.status === 'published' ? 'eyeOff' : 'eye', 'ico')),
+            h('button', { class: 'icon-btn', title: t('امسح', 'Delete'),
               onClick: async (e) => {
                 e.stopPropagation();
                 if (!(await confirmDialog(t(`تحذف "${r.name_ar}"؟ مش هينفع ترجع.`, `Delete "${r.name_en}"? This cannot be undone.`), { danger: true, label: t('امسح', 'Delete') }))) return;
                 try { await remove('products', r.id); toast(t('اتحذف', 'Deleted')); draw(); } catch (err) { toast(errText(err), 'bad'); }
-              } }, '🗑')),
-        },
+              } }, icon('trash', 'ico')),
+          ) },
       ],
-      emptyText: t('مفيش منتجات بالفلتر ده', 'No products match this filter'),
     });
+    countChip.textContent = t(`${num(count || 0)} منتج`, `${num(count || 0)} products`);
     clear(box).append(toolbar, table, pager({ page: state.page, pageSize: state.pageSize, count: count || 0, onPage: (p) => { state.page = p; draw(); } }));
   }
   await draw();
