@@ -428,3 +428,10 @@ section{padding:var(--sp-section) 0}
   .qv-flip{bottom:10px}
   .qv-grid{max-height:92vh}
 }
+
+/* phone touch targets: bag/wishlist drawer controls + crumb links */
+@media(max-width:700px){
+  .dr-item .b-rm,.b-slot .b-rm{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  #bagClose,#wishClose{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  .crumb a{padding:14px 0}
+}
