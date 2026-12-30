@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css?v=20261230t">
-<link rel="stylesheet" href="../css/shop.css?v=20261230t">
+<link rel="stylesheet" href="../css/site.css?v=20261230u">
+<link rel="stylesheet" href="../css/shop.css?v=20261230u">
 </head>
 <body class="shop">
 <div id="siteHeader"></div>
@@ -70,10 +70,10 @@
 </main>
 <div id="siteFooter"></div>
 
-<script src="../js/config.js?v=20261230t"></script>
-<script src="../js/shop/sb.js?v=20261230t"></script>
-<script src="../js/shop/cart.js?v=20261230t"></script>
-<script src="../js/shop/ui.js?v=20261230t"></script>
+<script src="../js/config.js?v=20261230u"></script>
+<script src="../js/shop/sb.js?v=20261230u"></script>
+<script src="../js/shop/cart.js?v=20261230u"></script>
+<script src="../js/shop/ui.js?v=20261230u"></script>
 <script>
 (function () {
   const C = window.PieceCart, DB = window.PieceDB, U = window.PieceUI, t = U.t;
@@ -135,7 +135,7 @@
         ? (oneSize ? 'مقاس واحد' : ('المقاس ' + it.size))
         : (oneSize ? 'One size' : ('Size ' + it.size)));
       return '<div class="cart-row" data-i="' + i + '">' +
-        '<div class="th">' + (it.img ? '<img src="' + U.esc(it.img) + '" alt="' + U.esc(name) + '">' : '') + '</div>' +
+        '<div class="th">' + (it.img ? '<img src="' + U.esc(DB.imgUrl(it.img)) + '" alt="' + U.esc(name) + '">' : '') + '</div>' +
         '<div>' +
           '<div class="nm">' + U.esc(name) + '</div>' +
           '<div class="meta">' + (it.cat && U.lang() !== 'ar' ? '<span>' + U.esc(it.cat) + '</span>' : '') + (sizeLbl ? '<span>' + U.esc(sizeLbl) + '</span>' : '') + '</div>' +
