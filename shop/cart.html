@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css?v=20261230u">
-<link rel="stylesheet" href="../css/shop.css?v=20261230u">
+<link rel="stylesheet" href="../css/site.css?v=20261230v">
+<link rel="stylesheet" href="../css/shop.css?v=20261230v">
 </head>
 <body class="shop">
 <div id="siteHeader"></div>
@@ -70,10 +70,10 @@
 </main>
 <div id="siteFooter"></div>
 
-<script src="../js/config.js?v=20261230u"></script>
-<script src="../js/shop/sb.js?v=20261230u"></script>
-<script src="../js/shop/cart.js?v=20261230u"></script>
-<script src="../js/shop/ui.js?v=20261230u"></script>
+<script src="../js/config.js?v=20261230v"></script>
+<script src="../js/shop/sb.js?v=20261230v"></script>
+<script src="../js/shop/cart.js?v=20261230v"></script>
+<script src="../js/shop/ui.js?v=20261230v"></script>
 <script>
 (function () {
   const C = window.PieceCart, DB = window.PieceDB, U = window.PieceUI, t = U.t;
@@ -135,7 +135,7 @@
         ? (oneSize ? 'مقاس واحد' : ('المقاس ' + it.size))
         : (oneSize ? 'One size' : ('Size ' + it.size)));
       return '<div class="cart-row" data-i="' + i + '">' +
-        '<div class="th">' + (it.img ? '<img src="' + U.esc(DB.imgUrl(it.img)) + '" alt="' + U.esc(name) + '">' : '') + '</div>' +
+        '<div class="th">' + (it.img ? '<img src="' + U.esc(U.img(it.img)) + '" alt="' + U.esc(name) + '">' : '') + '</div>' +
         '<div>' +
           '<div class="nm">' + U.esc(name) + '</div>' +
           '<div class="meta">' + (it.cat && U.lang() !== 'ar' ? '<span>' + U.esc(it.cat) + '</span>' : '') + (sizeLbl ? '<span>' + U.esc(sizeLbl) + '</span>' : '') + '</div>' +
@@ -202,7 +202,7 @@
         if (!p) { stockInfo[it.id] = { stock_mode: 'stock', stock_qty: 0 }; return it; }
         stockInfo[it.id] = p;
         const price = Number(p.price);
-        const img = DB.imgUrl(p.img) || it.img;
+        const img = p.img || it.img;
         if ((price && price !== it.price) || img !== it.img) {
           changed = true;
           return Object.assign({}, it, { price: price || it.price, name: p.name_en || it.name, name_ar: p.name_ar || it.name_ar, img });

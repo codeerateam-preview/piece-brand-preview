@@ -77,6 +77,12 @@
     const s = v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
     return (lang() === 'ar' ? 'ج.م ' : 'EGP ') + s;
   }
+  // the bag stores a site-root path ("assets/p1.jpg"); these pages live in /shop/
+  function img(u) {
+    if (!u) return '';
+    if (/^(https?:|data:|\/\/)/i.test(String(u))) return String(u);
+    return '../' + String(u).replace(/^(\.\.\/)+/, '').replace(/^\/+/, '');
+  }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
@@ -150,5 +156,5 @@
     el._t = setTimeout(() => el.classList.remove('show'), 2600);
   }
 
-  window.PieceUI = { t, lang, setLang, money, esc, date, mountHeader, mountFooter, applyDir, toast, T };
+  window.PieceUI = { t, lang, setLang, money, esc, img, date, mountHeader, mountFooter, applyDir, toast, T };
 })();

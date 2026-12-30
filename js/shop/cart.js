@@ -18,7 +18,7 @@
       id: it.id,
       name: it.name || '',
       name_ar: it.name_ar || it.name || '',
-      img: it.img || '',
+      img: String(it.img || '').replace(/^(\.\.\/)+/, ''),
       cat: it.cat || '',
       price: Number(it.price) || 0,
       size: it.size || null,
