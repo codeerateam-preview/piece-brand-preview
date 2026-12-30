@@ -199,10 +199,10 @@
         if (!p) { stockInfo[it.id] = { stock_mode: 'stock', stock_qty: 0 }; return it; }
         stockInfo[it.id] = p;
         const price = Number(p.price);
-        const img = DB.imgUrl(p.img) || it.img;
-        if ((price && price !== it.price) || img !== it.img) {
+        const raw = String(p.img || it.img || '').replace(/^(\.\.\/)+/, '');
+        if ((price && price !== it.price) || raw !== it.img) {
           changed = true;
-          return Object.assign({}, it, { price: price || it.price, name: p.name_en || it.name, name_ar: p.name_ar || it.name_ar, img });
+          return Object.assign({}, it, { price: price || it.price, name: p.name_en || it.name, name_ar: p.name_ar || it.name_ar, img: raw });
         }
         return it;
       });

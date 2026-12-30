@@ -514,7 +514,7 @@ function renderBag(){
     const q=it.qty||1;total+=it.price*q;
     const prod=P.find(x=>x.id===it.id||(x.uuid&&x.uuid===it.id));const nm=prod?L(prod,"name"):it.name;const ct=prod?catName(prod.cat):it.cat;
     const d=document.createElement("div");d.className="dr-item";
-    d.innerHTML=`<img src="${it.img}" alt="${nm}"><div><div class="b-name">${nm}</div><div class="b-meta">${t("size_pre")} ${it.size} · ${ct}${q>1?` · ×${q}`:""}</div><div class="b-price">${fmt(it.price*q)}</div></div><button class="b-rm" aria-label="Remove ${nm}">✕</button>`;
+    d.innerHTML=`<img src="${String(it.img||"").replace(/^(\.\.\/)+/,"")}" alt="${nm}"><div><div class="b-name">${nm}</div><div class="b-meta">${t("size_pre")} ${it.size} · ${ct}${q>1?` · ×${q}`:""}</div><div class="b-price">${fmt(it.price*q)}</div></div><button class="b-rm" aria-label="Remove ${nm}">✕</button>`;
     d.querySelector(".b-rm").onclick=()=>{bag.splice(i,1);save();syncBadges();renderBag();};
     w.appendChild(d);
   });
