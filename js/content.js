@@ -45,11 +45,11 @@
       if (stats && stats.length) {
         var box = document.querySelector('.hero-stats');
         if (box) {
+          box.className = 'hero-stats hero-stats-lines';
           box.innerHTML = stats.map(function (row) {
             var b = row[0] == null ? '' : String(row[0]);
             var t = row[1] == null ? '' : String(row[1]);
-            if (!b) return '<div class="hstat hstat-txt"><b>' + t + '</b></div>';
-            return '<div class="hstat"><b>' + b + '</b><span>' + t + '</span></div>';
+            return '<div class="hstat-line">' + (b ? b + ' ' : '') + t + '</div>';
           }).join('');
         }
       }
