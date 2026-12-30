@@ -11,7 +11,7 @@
   function imgUrl(u) {
     if (!u) return '';
     if (/^(https?:|data:|\/\/)/i.test(u)) return u;
-    return (CFG.assetsBase || '../') + String(u).replace(/^\/+/, '');
+    return (CFG.assetsBase || '../') + String(u).replace(/^(\.\.\/)+/, '').replace(/^\/+/, '');
   }
 
   const PRODUCT_SELECT = 'id,slug,name_en,name_ar,price,compare_at_price,stock_mode,stock_qty,category_id,status,media:product_media(url,kind,sort)';
