@@ -339,7 +339,7 @@ td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
 
 /* codes, dates and numbers stay on one line on laptop; phones wrap in cards */
 @media (min-width:721px){
-  .nw{white-space:nowrap}
+  .nw, td.num, th.num{white-space:nowrap}
 }
 .ico-ext{width:13px;height:13px;margin-inline-start:5px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px}
 #view-site{display:inline-flex;align-items:center;gap:0}
