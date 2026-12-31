@@ -37,23 +37,26 @@
     if (hero) {
       put('.hero .eyebrow', pick(hero, 'subtitle'));
       put('.hero h1', pick(hero, 'title'), true);
-      put('.hero .lede', pick(hero, 'body'), true);
+      put('.hero-intro .lede', pick(hero, 'body'), true);
       var cta = document.querySelector('.cta-row .btn-blue');
       var label = pick(hero, 'cta_label');
       if (cta && label) { cta.textContent = label; if (hero.cta_url) cta.setAttribute('href', hero.cta_url); }
       var st = hero.settings || {};
-      var cta2 = document.querySelector('.cta-row .btn-line');
-      var l2 = st['cta2_label_' + lang()];
-      if (cta2 && l2) { cta2.textContent = l2; if (st.cta2_url) cta2.setAttribute('href', st.cta2_url); }
+      put('.hero .tagline', st['tagline_' + lang()] || hero['tagline_' + lang()]);
+      var cta2 = document.querySelector('.hero .cta-row .btn-line');
+      if (cta2) {
+        var l2 = st['cta2_label_' + lang()];
+        if (l2) cta2.textContent = l2;
+        cta2.setAttribute('href', st.cta2_url || '#videos');
+      }
       var stats = st['stats_' + lang()];
       if (stats && stats.length) {
-        var box = document.querySelector('.hero-stats');
+        var box = document.querySelector('.hero-intro .hero-stats');
         if (box) {
-          box.className = 'hero-stats hero-stats-lines';
           box.innerHTML = stats.map(function (row) {
             var b = row[0] == null ? '' : String(row[0]);
             var t = row[1] == null ? '' : String(row[1]);
-            return '<div class="hstat-line">' + (b ? b + ' ' : '') + t + '</div>';
+            return '<div class="hstat"><b>' + b + '</b><span>' + t + '</span></div>';
           }).join('');
         }
       }
