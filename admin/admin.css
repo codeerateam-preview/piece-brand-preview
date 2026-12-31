@@ -81,6 +81,7 @@ button{font-family:inherit}
 .app{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);min-height:100dvh}
 [dir=rtl] .app{grid-template-columns:var(--side-w) minmax(0,1fr)}
 
+html,body{overflow-x:clip}
 .side{background:var(--paper-2);border-inline-end:1px solid var(--line);
   display:flex;flex-direction:column;height:100dvh;position:sticky;top:0;z-index:30}
 .side-head{display:flex;align-items:center;gap:var(--s3);padding:var(--s5) var(--s4) var(--s4)}
