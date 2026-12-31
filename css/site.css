@@ -608,3 +608,29 @@ html[dir=rtl] .flash-timer-label{letter-spacing:normal;text-transform:none}
   .hero-intro .hero-stats .hstat b{font-size:26px}
   .hero-intro .hero-stats .hstat b:empty{display:none}
 }
+
+
+/* ===== header: one row, and the search opens over that same row ===== */
+.hd{position:relative;--hd-pad:clamp(18px,4vw,48px)}
+#langBtn{margin-inline-start:auto}
+.hd-search{position:absolute;inset:0;z-index:4;display:flex;align-items:center;
+  margin:0;padding:0 var(--hd-pad);width:auto;max-width:none;flex:none;
+  opacity:0;visibility:hidden;transform:translateY(-2px);
+  transition:opacity .2s ease,visibility .2s ease,transform .2s ease}
+.hd.searching .hd-search{opacity:1;visibility:visible;transform:none}
+.hd-field{position:relative;flex:1;display:flex;align-items:center;min-width:0}
+.hd-field svg{position:absolute;inset-inline-start:16px;top:50%;transform:translateY(-50%);opacity:.5}
+.hd-search input{padding:11px 44px}
+[dir=rtl] .hd-search input{padding:11px 44px}
+.hd-x{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);
+  width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;cursor:pointer;transition:.2s}
+.hd-x:hover{background:var(--blue-soft);color:var(--ink)}
+.hd .logo,.hd .hd-btn{transition:opacity .18s ease,transform .18s ease,border-color .25s ease,background .25s ease}
+.hd.searching .logo,.hd.searching .hd-btn{opacity:0;pointer-events:none;transform:scale(.96)}
+@media(max-width:700px){
+  .hd{--hd-pad:14px}
+  .hd-search input{padding:9px 40px;font-size:13.5px}
+  .hd-field svg{inset-inline-start:14px}
+  .hd-x{width:30px;height:30px}
+}
