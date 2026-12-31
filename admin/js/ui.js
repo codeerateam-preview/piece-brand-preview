@@ -1,5 +1,5 @@
 /* PIECE admin — DOM + i18n helpers. No framework, no build step. */
-import { icon } from './icons.js?v=42';
+import { icon } from './icons.js?v=43';
 export { icon };
 
 const LANG_KEY = 'piece-admin-lang';
@@ -278,7 +278,8 @@ const NUM_LOCALE = () => (LANG === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US');
 export function money(n, cur = 'EGP') {
   if (n === null || n === undefined || n === '') return '—';
   const v = Number(n);
-  return `${v.toLocaleString(NUM_LOCALE(), { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ${cur}`;
+  /* currency first, exactly like the storefront prints it (EGP 2,600) */
+  return `${cur} ${v.toLocaleString(NUM_LOCALE(), { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 }
 export function num(n) { return n === null || n === undefined ? '—' : Number(n).toLocaleString(NUM_LOCALE()); }
 export function dateStr(iso) {

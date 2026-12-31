@@ -1,8 +1,8 @@
-import { select, selectOne, insert, update, remove, uploadMedia, cfg, slugify } from '../api.js?v=42';
+import { select, selectOne, insert, update, remove, uploadMedia, cfg, slugify } from '../api.js?v=43';
 import {
   h, t, LANG, money, num, dataTable, badge, pageHead, pager, form, modal, confirmDialog,
   toast, errText, clear, dateStr, STATUS_TONE, mediaUrl, comboBox, searchField, icon, thumb,
-} from '../ui.js?v=42';
+} from '../ui.js?v=43';
 
 const STATUS_LABEL = { draft: ['مسودة', 'Draft'], published: ['منشور', 'Published'], hidden: ['مخفي', 'Hidden'] };
 const STATUS_BADGE = { draft: 'amber', published: 'green', hidden: 'gray' };
@@ -76,7 +76,7 @@ async function list(el, ctx) {
             thumb(thumbOf(r.id)),
             h('div', { style: { minWidth: 0 } },
               h('div', { class: 't' }, LANG === 'ar' ? r.name_ar : r.name_en),
-              h('div', { class: 's' }, `${catName(r.category_id)} · /${r.slug}`))) },
+              h('div', { class: 's' }, catName(r.category_id), ' · ', h('span', { style: { fontFamily: 'var(--mono)', opacity: '.85' } }, `/${r.slug}`)))) },
         { label: t('السعر', 'Price'), num: true, render: (r) => h('div', null,
             h('div', null, money(r.price, r.currency)),
             r.compare_at_price ? h('div', { class: 'cell-sub', style: { textDecoration: 'line-through' } }, money(r.compare_at_price, r.currency)) : null) },
