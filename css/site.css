@@ -554,8 +554,7 @@ html[dir=rtl] .flash-timer-label{letter-spacing:normal;text-transform:none}
 }
 
 
-/* ===== mobile pass: portrait film, shorter hero, lighter header (v20261231-0545) ===== */
-.hd-search-toggle{display:none}
+/* ===== mobile pass: portrait film, shorter hero, lighter header ===== */
 @media(max-width:700px){
   /* header: smaller circles, search behind one button */
   .hd{gap:9px 8px;padding:10px 14px}
@@ -566,13 +565,6 @@ html[dir=rtl] .flash-timer-label{letter-spacing:normal;text-transform:none}
   .logo{min-height:38px}
   .hd-btn .badge{min-width:16px;height:16px;font-size:9px;top:-3px;right:-3px;padding:0 4px}
   .logo .logo-icon{height:30px}
-  .hd-search-toggle{display:inline-flex}
-  /* only pages that carry the toggle button hide the search row */
-  .hd:has(.hd-search-toggle) .hd-search{display:none}
-  .hd.open-search .hd-search{display:flex;order:3;flex:1 1 100%;max-width:none;width:100%;min-width:0}
-  .hd-search input{padding:9px 14px;font-size:13.5px}
-  [dir=rtl] .hd-search input{padding-right:38px;padding-left:14px}
-  .hd-search svg{width:15px;height:15px}
   nav.main{gap:16px;font-size:13px;padding-bottom:0}
 
   /* hero: shorter, tighter stack, portrait film */
@@ -588,4 +580,31 @@ html[dir=rtl] .flash-timer-label{letter-spacing:normal;text-transform:none}
   .hero--film .hero-copy .btn{padding:13px 24px;font-size:14.5px}
   .hero--film .hero-copy .hero-stats-lines{margin-top:20px;gap:4px}
   .hero--film .hero-copy .hero-stats-lines .hstat-line{line-height:1.65}
+}
+
+
+/* ================= hero: one line on the film, the paragraph and the facts just below ================= */
+.hero--film .tagline{margin-top:18px;max-width:34ch;font-size:clamp(16px,1.5vw,20px);line-height:1.75;color:#3A372C}
+.hero-intro{padding:clamp(44px,5.5vw,76px) 0 clamp(34px,4.5vw,60px)}
+.hero-intro .lede{max-width:62ch;font-size:clamp(17px,1.5vw,20px);line-height:1.85;color:#4A4638}
+.hero-intro .lede b{color:var(--ink);font-weight:500}
+.hero-intro .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;
+  max-width:min(100%,760px);
+  margin-top:clamp(30px,4vw,46px);border-top:1px solid var(--line);padding-top:clamp(24px,3vw,34px)}
+.hero-intro .hero-stats .hstat{padding:0 clamp(16px,2.4vw,32px);min-width:0}
+.hero-intro .hero-stats .hstat:first-child{padding-inline-start:0}
+.hero-intro .hero-stats .hstat+.hstat{border-inline-start:1px solid var(--line)}
+.hero-intro .hero-stats .hstat b{display:block;min-height:1.05em;font-family:var(--serif);font-weight:500;
+  font-size:clamp(28px,3vw,38px);line-height:1.05;color:var(--ink)}
+.hero-intro .hero-stats .hstat span{display:block;margin-top:8px;font-family:var(--sans);
+  font-size:13.5px;line-height:1.6;letter-spacing:normal;text-transform:none;color:var(--muted)}
+[dir=rtl] .hero-intro .hero-stats .hstat b{font-family:"Amiri","Fraunces",serif}
+@media(max-width:700px){
+  .hero-intro{padding:36px 0 30px}
+  .hero-intro .hero-stats{grid-template-columns:1fr;gap:0;padding-top:20px;margin-top:26px}
+  .hero-intro .hero-stats .hstat{padding:0}
+  .hero-intro .hero-stats .hstat+.hstat{border-inline-start:0;border-top:1px solid var(--line);
+    margin-top:16px;padding-top:16px}
+  .hero-intro .hero-stats .hstat b{font-size:26px}
+  .hero-intro .hero-stats .hstat b:empty{display:none}
 }
