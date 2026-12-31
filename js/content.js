@@ -21,6 +21,10 @@
     if (!el) return;
     if (asHtml) el.innerHTML = text; else el.textContent = text;
   }
+  // the tools section carries three cards now: keep the CMS line, fix its count
+  function threeOf(t) {
+    return String(t || '').replace(/^Four\b/, 'Three').replace(/^أربع/, 'تلات');
+  }
   function get(path) {
     return fetch(CFG.url + '/rest/v1/' + path, { headers: H, cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
@@ -55,18 +59,12 @@
       }
     }
     var why = SECTIONS.why;
-    if (why) { put('.tools .eyebrow', pick(why, 'subtitle')); put('.tools h2.sec', pick(why, 'title'), true); }
+    if (why) { put('.tools .eyebrow', pick(why, 'subtitle')); put('.tools h2.sec', threeOf(pick(why, 'title')), true); }
     var shop = SECTIONS.shop;
     if (shop) {
       put('#shop .eyebrow', pick(shop, 'subtitle'));
       put('#shop h2.sec', pick(shop, 'title'), true);
       put('#shop .sec-sub', pick(shop, 'body'));
-    }
-    var looks = SECTIONS.looks;
-    if (looks) {
-      put('#looks .eyebrow', pick(looks, 'subtitle'));
-      put('#looks h2.sec', pick(looks, 'title'), true);
-      put('#looks .sec-sub', pick(looks, 'body'));
     }
     var vids = SECTIONS.videos;
     if (vids) {

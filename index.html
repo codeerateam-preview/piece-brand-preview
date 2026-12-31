@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Piece — More than just a piece</title>
-<meta name="description" content="Piece is a Cairo brand of clothes and things for the home: pieces worked by hand in small edits, looks you can shop straight off the picture, and films where every piece is tagged.">
+<meta name="description" content="Piece is a Cairo brand of clothes and things for the home: pieces worked by hand in small edits, and films where every piece is tagged.">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Piece">
@@ -18,9 +18,9 @@
 <link rel="icon" type="image/png" href="assets/brand/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/site.css?v=20261230-210103">
+  <link rel="stylesheet" href="css/site.css?v=20261231-032523">
 </head>
 <body>
 <header>
@@ -28,7 +28,6 @@
     <a class="logo" href="#top"><img class="logo-wordmark" src="assets/brand/piece-wordmark.png" width="79" height="44" alt="PIECE — More than just a piece"><img class="logo-icon" src="assets/brand/piece-icon.png" width="36" height="36" alt="PIECE"></a>
     <nav class="main">
       <a href="#shop">Shop</a>
-      <a href="#looks">Shop the look</a>
       <a href="#videos">Shoppable video</a>
     </nav>
     <div class="hd-search">
@@ -57,10 +56,9 @@
     <div>
       <div class="eyebrow">MORE THAN JUST A PIECE</div>
       <h1>Get dressed,<br><em>not distracted.</em></h1>
-      <p class="lede">Piece is a Cairo brand of clothes and things for the home, worked by hand in small edits. <b>Shop a whole look straight off the picture</b>, <b>see the pieces in short films</b>, and <b>keep the look together in one bag</b> — before you spend a pound.</p>
+      <p class="lede">Piece is a Cairo brand of clothes and things for the home, worked by hand in small edits. <b>See the pieces in short films</b>, and <b>keep them together in one bag</b> — before you spend a pound.</p>
       <div class="cta-row">
         <a class="btn btn-blue" href="#shop">Shop the drop</a>
-        <a class="btn btn-line" href="#looks">Shop the looks</a>
       </div>
       <div class="hero-stats">
         <div class="hstat"><b>22</b><span>pieces in the first edit</span></div>
@@ -68,13 +66,9 @@
         <div class="hstat"><b>1</b><span>city</span></div>
       </div>
     </div>
-    <div class="hero-visual">
-      <div class="hv-card">
-        <img src="assets/hero2.jpg" alt="Campaign image — a crochet dress by the sea">
-        <div class="hv-tag">More than just a piece</div>
-      </div>
-      <div class="hv-chip c1"><b>Sea Dress</b><span>EGP 2,600 · S–L</span></div>
-      <div class="hv-chip c2"><b>Drop 01 — Cairo Edit</b><span>22 pieces, first edit</span></div>
+    <div class="hero-visual hero-visual--facts">
+      <div class="hv-chip c2"><b data-i18n="chip2b">Drop 01 — Cairo Edit</b><span data-i18n="chip2s">22 pieces, first edit</span></div>
+      <div class="hv-chip c1"><b data-i18n="chip1b">Sea Dress</b><span data-i18n="chip1s">EGP 2,600 · S–L</span></div>
     </div>
   </div>
 </section>
@@ -85,14 +79,8 @@
 <section class="tools">
   <div class="wrap">
     <div class="eyebrow">Why Piece</div>
-    <h2 class="sec">Four tools. <em>No guessing.</em></h2>
+    <h2 class="sec">Three tools. <em>No guessing.</em></h2>
     <div class="tool-grid">
-      <a class="tool" href="#looks">
-        <div class="t-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2E44FF" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="9" r="2"/><circle cx="16" cy="15" r="2"/><path d="M3 17l4-3"/></svg></div>
-        <h3>Shop the look</h3>
-        <p>A whole outfit in one picture. Tap a dot on the piece you want and it opens with its price and sizes, ready for the bag.</p>
-        <div class="t-go">Open the looks →</div>
-      </a>
       <a class="tool" href="#videos">
         <div class="t-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2E44FF" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3V9z"/></svg></div>
         <h3>Shoppable video</h3>
@@ -135,38 +123,6 @@
     </div>
     <div class="count-line" id="countLine"></div>
     <div class="grid" id="grid"></div>
-  </div>
-</section>
-
-<!-- SHOP THE LOOK -->
-<section id="looks">
-  <div class="wrap">
-    <div class="eyebrow" data-i18n="lk_eyeb">Shop the look</div>
-    <h2 class="sec" data-i18n="lk_h2">Shop the <em>look.</em></h2>
-    <p class="sec-sub" data-i18n="lk_sub">One picture, every piece in it. Tap a dot to open the piece with its price and sizes, then drop it in your bag.</p>
-    <div class="split">
-      <div>
-        <div class="lk-stage">
-          <div class="lk-frame">
-            <img id="lkImg" alt="Lookry">
-            <div id="lkSpots"></div>
-          </div>
-        </div>
-        <div class="lk-nav">
-          <button class="lk-arrow" id="lkPrev" type="button" aria-label="Previous look">←</button>
-          <div class="lk-dots" id="lkDots"></div>
-          <button class="lk-arrow" id="lkNext" type="button" aria-label="Next look">→</button>
-        </div>
-      </div>
-      <div class="panel">
-        <div class="eyebrow" style="margin-bottom:8px" data-i18n="lk_in">In this look</div>
-        <h3 class="lk-title" id="lkTitle"></h3>
-        <div class="lk-sub" id="lkSub"></div>
-        <div class="lk-items" id="lkItems"></div>
-        <div class="lk-total"><span data-i18n="lk_total">Look total</span><b id="lkTotal">EGP 0</b></div>
-        <div class="lk-note" data-i18n="lk_note">Every dot opens the same product, price and sizes as the shop grid — one catalog, no duplicates.</div>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -237,10 +193,6 @@
         <button class="btn btn-blue" id="qvAdd" type="button">Add to bag</button>
         <button class="btn btn-line" id="qvWish" type="button"><span data-i18n="qv_wish">♡ Wishlist</span></button>
       </div>
-      <div class="qv-complete">
-        <div class="eyebrow" style="margin:4px 0 10px" data-i18n="qv_comp">Completes the look</div>
-        <div class="qv-comp-rail" id="qvComp"></div>
-      </div>
     </div>
   </div>
 </dialog>
@@ -272,8 +224,8 @@
 </dialog>
 
 <div id="toast" role="status"></div>
-<script src="js/config.js?v=20261230-210103"></script>
-<script src="js/site.js?v=20261230-210103"></script>
-<script src="js/content.js?v=20261230-210103"></script>
+<script src="js/config.js?v=20261231-032523"></script>
+<script src="js/site.js?v=20261231-032523"></script>
+<script src="js/content.js?v=20261231-032523"></script>
 </body>
 </html>

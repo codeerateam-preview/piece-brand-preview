@@ -193,57 +193,6 @@ $("bagBtn").onclick=()=>{closeDrawers();renderBag();$("bagDrawer").classList.add
 $("wishClose").onclick=closeDrawers;$("bagClose").onclick=closeDrawers;
 $("wishOverlay").onclick=closeDrawers;$("bagOverlay").onclick=closeDrawers;
 function syncBadges(){$("bagCount").textContent=bag.reduce((a,it)=>a+(it.qty||1),0);$("wishCount").textContent=wish.length;}
-/* ================= SHOP THE LOOK ================= */
-const LOOKS=[
- {id:"look-01",img:"assets/look-01.jpg",t_en:"Daylight, easy",t_ar:"نهار، على مهلي",
-  s_en:"The sea dress and the cream bag, shot in the studio before the heat.",
-  s_ar:"فستان البحر والشنطة الكريمي، قبل ما الحر يبدأ.",
-  spots:[{pid:"p8",x:46,y:42},{pid:"p3",x:68,y:62}]},
- {id:"look-02",img:"assets/look-02.jpg",t_en:"Home, slow",t_ar:"بيت، على مهله",
-  s_en:"The blue throw and the textured cushion, in the corner that gets the morning.",
-  s_ar:"البطانية الزرقا والكوشن البارز، في الركنة اللي بتاخد نور الصبح.",
-  spots:[{pid:"p10",x:32,y:50},{pid:"p14",x:63,y:50}]},
- {id:"look-03",img:"assets/look-03.jpg",t_en:"Evening, light",t_ar:"عصر، خفيف",
-  s_en:"The sea dress again, with the sun hat, for the walk back from the water.",
-  s_ar:"فستان البحر تاني، مع قبعة الشمس، لمشوار الرجوع من الماية.",
-  spots:[{pid:"p8",x:50,y:42},{pid:"p16",x:50,y:20}]}
-];
-let lookIdx=0;
-function renderLooks(){
-  const l=LOOKS[lookIdx];if(!l)return;
-  const im=$("lkImg");if(!im)return;
-  im.src=l.img;im.alt=(lang==="ar"?(l.t_ar||l.t_en):l.t_en)+"ry";
-  const sp=$("lkSpots");sp.innerHTML="";
-  l.spots.forEach((sp2,i)=>{
-    const pr=P.find(x=>x.id===sp2.pid);if(!pr)return;
-    const b=document.createElement("button");
-    b.type="button";b.className="lk-spot";b.style.left=sp2.x+"%";b.style.top=sp2.y+"%";b.textContent=(i+1);
-    b.setAttribute("aria-label",L(pr,"name"));
-    b.onclick=()=>{sp.querySelectorAll(".lk-spot").forEach(x=>x.classList.remove("on"));b.classList.add("on");openQV(pr);};
-    sp.appendChild(b);
-  });
-  $("lkTitle").textContent=lang==="ar"?(l.t_ar||l.t_en):l.t_en;
-  $("lkSub").textContent=lang==="ar"?(l.s_ar||l.s_en):l.s_en;
-  const items=$("lkItems");items.innerHTML="";let total=0;
-  l.spots.forEach(sp2=>{
-    const pr=P.find(x=>x.id===sp2.pid);if(!pr)return;
-    total+=pr.price;
-    const d=document.createElement("div");d.className="lk-item";
-    d.innerHTML=`<img src="${pr.img}" alt="${L(pr,"name")}" loading="lazy"><div><div class="li-name">${L(pr,"name")}</div><div class="li-cat">${catName(pr.cat)}</div><div class="li-price">${fmt(pr.price)}</div></div><span class="li-go">→</span>`;
-    d.onclick=()=>openQV(pr);
-    items.appendChild(d);
-  });
-  $("lkTotal").textContent=fmt(total);
-  const dots=$("lkDots");dots.innerHTML="";
-  LOOKS.forEach((x,i)=>{
-    const b=document.createElement("button");b.type="button";b.className="lk-dot"+(i===lookIdx?" on":"");
-    b.setAttribute("aria-label","Look "+(i+1));b.onclick=()=>{lookIdx=i;renderLooks();};
-    dots.appendChild(b);
-  });
-}
-$("lkPrev").onclick=()=>{lookIdx=(lookIdx-1+LOOKS.length)%LOOKS.length;renderLooks();};
-$("lkNext").onclick=()=>{lookIdx=(lookIdx+1)%LOOKS.length;renderLooks();};
-
 /* ================= SHOPPABLE VIDEO ================= */
 const VIDEOS=P.filter(p=>p.video).map(p=>({pid:p.id,src:p.video,poster:p.img}));
 let vdIdx=0;
@@ -290,13 +239,12 @@ function catName(c){return lang==="ar"?(CATS_AR[c]||c):c;}
 const MATS_AR={"Yarn":"الخيط","Hook":"الإبرة","Motif":"الموتيف","Trim":"الحافة","Edge":"الحافة","Pockets":"الجيوب","Brim":"الحافة","Stuffing":"الحشو","Ring":"الحلقة","Set":"المجموعة","Shell":"الخامة","Cut":"القصّة","Care":"العناية","Lining":"البطانة","Fit":"القصّة","Strap":"السير","Sole":"النعل","Size":"المقاس"};
 function matLabel(m){return lang==="ar"?(MATS_AR[m]||m):m;}
 const T={
-en:{title:"Piece — More than just a piece",nav_shop:"Shop",nav_looks:"Shop the look",nav_videos:"Shoppable video",search_ph:"Search pieces, materials, moods…",
+en:{title:"Piece — More than just a piece",nav_shop:"Shop",nav_videos:"Shoppable video",search_ph:"Search pieces, materials, moods…",
 hero_eyeb:"More than just a piece",hero_h1:"Get dressed,<br><em>not distracted.</em>",hero_lede:"Piece is a Cairo brand of clothes and things for the home, worked by hand in small edits. <b>Shop a whole look straight off the picture</b>, <b>see the pieces in short films</b>, and <b>keep the look together in one bag</b> — before you spend a pound.",
-cta_shop:"Shop the drop",cta_looks:"Shop the looks",stat1:"pieces in the first edit",stat2:"ways to shop",stat3:"city",statv1:""+P.length,statv2:"2",statv3:"1",
+cta_shop:"Shop the drop",stat1:"pieces in the first edit",stat2:"ways to shop",stat3:"city",statv1:""+P.length,statv2:"2",statv3:"1",
 chip1b:"Sea Dress",chip1s:"EGP 2,600 · S–L",chip2b:"Drop 01 — Cairo Edit",chip2s:P.length+" pieces, first edit",aitag:"More than just a piece",
 
-tools_eyeb:"Why Piece",tools_h2:"Four tools. <em>No guessing.</em>",
-tool1t:"Shop the look",tool1p:"A whole outfit in one picture. Tap a dot on the piece you want and it opens with its price and sizes, ready for the bag.",tool1g:"Open the looks →",
+tools_eyeb:"Why Piece",tools_h2:"Three things we hold to, on every piece",
 tool2t:"Shoppable video",tool2p:"Short films of the edit with sound, pause and fullscreen. The piece on screen stays one tap from your bag.",tool2g:"Watch the drop →",
 tool3t:"Shop the drop",tool3p:"Every piece with its yarn, its size and its price. Filter, search and sort — the grid works for you.",tool3g:"See all pieces →",
 tool4t:"Wishlist & Compare",tool4p:"Heart what you love, then put up to three pieces side by side — price, yarn, size — and pick calmly.",tool4g:"Start comparing →",
@@ -315,7 +263,6 @@ try_eyeb:"Tool 03",try_h2:"The Virtual <em>Try-On.</em>",try_sub:"No photo of yo
 try_hint_t:"The fitting room",try_hint_p:"Pick pieces from the rail. Stack as many as you like — drag each one into place and size it with the sliders.",
 front:"Front",back:"Back",size_lbl:"Size",rot_lbl:"Rotate",remove_layer:"Remove this piece",clear_all:"Clear all",
 try_note:"A prototype board: each piece's photo stacks on one board so you can build a whole look. No photo of you is ever needed or taken.",
-lk_eyeb:"Shop the look",lk_h2:"Shop the <em>look.</em>",lk_sub:"One picture, every piece in it. Tap a dot to open the piece with its price and sizes, then drop it in your bag.",lk_in:"In this look",lk_total:"Look total",lk_note:"Every dot opens the same product, price and sizes as the shop grid — one catalog, no duplicates.",
 vd_eyeb:"Shoppable video",vd_h2:"Watch it, <em>then wear it.</em>",vd_sub:"Short films of the edit. Play, pause, mute or go fullscreen — the piece on screen sits one tap from your bag.",vd_now:"On screen now",vd_empty_t:"The films are still being cut.",vd_empty_p:"The player is built — play, pause, sound, fullscreen and the tagged piece — and it goes live with the first clip.",vd_panel_t:"What this section will do",vd_panel_p:"Each clip carries its own piece tag: name, price and a button into the same bag.",
 wish_t:"Wishlist",bag_t:"Your bag",total_lbl:"Total",checkout_btn:"Checkout",
 checkout_note:"<b>Nothing is charged here.</b> The bag keeps your pieces while you look around.",
@@ -323,7 +270,6 @@ wish_empty:"Nothing saved yet.<br>Tap the heart on any piece.",bag_empty:"Your b
 cmp_t:"Side by side",cmp_tray:"Compare",cmp_piece:"Piece",cmp_price:"Price",cmp_cat:"Category",cmp_fit:"Fit",cmp_mat:"Material",cmp_sizes:"Sizes",
 qv_add:"Add to bag",qv_wish:"♡ Wishlist",qv_wished:"♥ Saved",qv_try:"Try it on",qv_size_link:"Not sure? Find my size ↓",qv_comp:"Completes the look",drop01:"Drop 01",
 f_p:"A Cairo brand of clothes and things for the home, worked by hand in small edits. Fewer pieces, made to stay.",f_store:"The brand",f_hon:"The details",
-f_s1:"Drop 01 — Cairo Edit",f_s2:"Shop the look",f_s3:"Shoppable video",f_s4:"Wishlist & compare",
 f_h1:"Worked by hand in Cairo",f_h2:"Prices in Egyptian pounds",f_h3:"Cotton, wool and thread",f_h4:"Looks are built from real pieces",
 f_bottom:"<b>Piece — More than just a piece.</b> Cairo. © 2026 Piece, Cairo.",f_about:"About PIECE",f_faq:"Questions",f_ship:"Shipping",f_ret:"Returns",f_contact:"Contact",view_bag:"View the full bag",cmp_open:"Open",
 t_wishadd:"saved to wishlist",t_wishrm:"removed from wishlist",t_cmpfull:"Compare holds 3 pieces — remove one first",t_picksize:"Pick a size first",
@@ -332,13 +278,12 @@ t_sizedef:"Sized pieces added in a default size — tap any to adjust",t_enterhw
 t_onmann:"— in the fitting room",t_notry:"This piece doesn't go in the fitting room — clothing only",
 t_copied:"Look link copied — send it to a friend",t_lookload:"A shared look was loaded for you",
 size_pre:"Size"},
-ar:{title:"Piece. أكتر من مجرد قطعة",nav_shop:"تسوقي",nav_looks:"تسوقي الطقم",nav_videos:"مقاطع",search_ph:"دوّري على قطعة، خامة، أو مزاج…",
+ar:{title:"Piece. أكتر من مجرد قطعة",nav_shop:"تسوقي",nav_videos:"مقاطع",search_ph:"دوّري على قطعة، خامة، أو مزاج…",
 hero_eyeb:"أكتر من مجرد قطعة",hero_h1:"اتلبسي،<br><em>ومتحتاريش.</em>",hero_lede:"قطع بتتعمل بالإيد في القاهرة، واحدة واحدة. شنط وهدوم وحاجات للبيت تفضل معاك سنين.",
-cta_shop:"تسوقي القطع",cta_looks:"شوفي الأطقم",stat1:"قطعة في أول دفعة",stat2:"طرق للتسوق",stat3:"مدينة",statv1:""+P.length,statv2:"2",statv3:"1",
+cta_shop:"تسوقي القطع",stat1:"قطعة في أول دفعة",stat2:"طرق للتسوق",stat3:"مدينة",statv1:""+P.length,statv2:"2",statv3:"1",
 chip1b:"فستان البحر",chip1s:"ج.م 2,600 · S–L",chip2b:"الدفعة الأولى: القاهرة",chip2s:P.length+" قطعة، أول دفعة",aitag:"أكتر من مجرد قطعة",
 
-tools_eyeb:"ليه Piece",tools_h2:"أربع أدوات. <em>مفيش تخمين.</em>",
-tool1t:"تسوقي الطقم",tool1p:"الطقم كله في صورة واحدة، وكل قطعة بسعرها ومقاساتها.",tool1g:"افتحي الأطقم ←",
+tools_eyeb:"ليه Piece",tools_h2:"تلات حاجات بنلتزم بيها في كل قطعة",
 tool2t:"مقاطع قصيرة",tool2p:"شوفي القطعة وهي بتتلبس، ووزن الخيط ووقعته على الجسم.",tool2g:"اتفرجي على المقاطع ←",
 tool3t:"تسوقي الدفعة",tool3p:"كل قطعة بخيطها ومقاسها وسعرها، من أول الدفعة لآخرها.",tool3g:"شوفي كل القطع ←",
 tool4t:"المفضلة والمقارنة",tool4p:"حطي لحد 3 قطع جنب بعض، وقارني السعر والخيط والمقاس قبل ما تقرري.",tool4g:"ابدئي المقارنة ←",
@@ -357,7 +302,6 @@ try_eyeb:"أداة 03",try_h2:"لوحة <em>القياس.</em>",try_sub:"اخت�
 try_hint_t:"لوحة القياس",try_hint_p:"اختاري قطع من الشريط، واسحبي كل قطعة لمكانها.",
 front:"قدام",back:"ورا",size_lbl:"الحجم",rot_lbl:"تدوير",remove_layer:"شيلي القطعة دي",clear_all:"امسحي الكل",
 try_note:"ركّبي الطقم على لوحة واحدة، وشوفيه قبل ما تطلبي.",
-lk_eyeb:"تسوقي الطقم",lk_h2:"تسوقي <em>الطقم.</em>",lk_sub:"الطقم كله في صورة واحدة، وكل قطعة بسعرها ومقاساتها.",lk_in:"في الطقم ده",lk_total:"إجمالي الطقم",lk_note:"كل نقطة بتفتح القطعة بسعرها ومقاسها.",
 vd_eyeb:"مقاطع قصيرة",vd_h2:"اتفرجي عليه، <em>وبعدين البسيه.</em>",vd_sub:"مقاطع قصيرة للقطعة وهي بتتلبس.",vd_now:"تشغيل وإيقاف وصوت، والقطعة موضوعة على الشاشة.",vd_empty_t:"المقطعهات لسه بتتقص.",vd_empty_p:"المشغّل جاهز. تشغيل وإيقاف وصوت وشاشة كاملة ووسم القطعة. وهينزل مع أول كليب.",vd_panel_t:"القسم ده هيعمل إيه",vd_panel_p:"كل كليب بيشيل وسم القطعة بتاعه: الاسم والسعر وزرار بيودّي لنفس الشنطة.",
 wish_t:"المفضلة",bag_t:"شنطتك",total_lbl:"الإجمالي",checkout_btn:"إتمام الشراء",
 checkout_note:"<b>مفيش دفع بيحصل هنا.</b> الشنطة بتحفظ قطعك لحد ما تخلصي.",
@@ -365,7 +309,6 @@ wish_empty:"لسه مفيش حاجة.<br>دوسي على القلب على أي 
 cmp_t:"جنب بعض",cmp_tray:"قارني",cmp_piece:"القطعة",cmp_price:"السعر",cmp_cat:"القسم",cmp_fit:"القصّة",cmp_mat:"الخامة",cmp_sizes:"المقاسات",
 qv_add:"ضيفي للشنطة",qv_wish:"♡ المفضلة",qv_wished:"♥ محفوظة",qv_try:"جرّبيها",qv_size_link:"مش متأكدة؟ اعرفي مقاسك ↓",qv_comp:"بيكمّلوا الطقم",drop01:"الدفعة الأولى",
 f_p:"Piece بتعمل قطع بالإيد في القاهرة، على دفعات صغيرة. قطع أقل، معمولة تعيش.",f_store:"المتجر",f_hon:"التفاصيل",
-f_s1:"الدفعة الأولى: القاهرة",f_s2:"تسوقي الطقم",f_s3:"مقاطع قصيرة",f_s4:"المفضلة والمقارنة",
 f_h1:"مشتغل بالإيد في القاهرة",f_h2:"الأسعار بالجنيه المصري",f_h3:"قطن وصوف وخيط",f_h4:"الأطقم مبنية من قطع حقيقية",
 f_bottom:"<b>Piece. أكتر من مجرد قطعة.</b> القاهرة. © 2026 Piece، القاهرة.",f_about:"عن PIECE",f_faq:"أسئلة",f_ship:"الشحن",f_ret:"الإرجاع",f_contact:"تواصل",view_bag:"شوفي الشنطة كلها",cmp_open:"افتحي",
 t_wishadd:"اتحفظت في المفضلة",t_wishrm:"اتشالت من المفضلة",t_cmpfull:"المقارنة بتاخد 3 قطع بالكتير. شيلي واحدة الأول",t_picksize:"اختاري المقاس الأول",
@@ -378,16 +321,14 @@ size_pre:"مقاس"}
 function t(k){return (T[lang]&&T[lang][k])||T.en[k]||k;}
 /* ================= I18N apply ================= */
 const SEL=[
-["nav.main a:nth-child(1)","nav_shop"],["nav.main a:nth-child(2)","nav_looks"],["nav.main a:nth-child(3)","nav_videos"],
+["nav.main a:nth-child(1)","nav_shop"],["nav.main a:nth-child(2)","nav_videos"],
 [".hero .eyebrow","hero_eyeb"],[".hero h1","hero_h1"],[".hero .lede","hero_lede"],
-[".cta-row .btn-blue","cta_shop"],[".cta-row .btn-line","cta_looks"],
-[".hstat:nth-child(1) span","stat1"],[".hstat:nth-child(2) span","stat2"],[".hstat:nth-child(3) span","stat3"],[".hstat:nth-child(1) b","statv1"],[".hstat:nth-child(2) b","statv2"],[".hstat:nth-child(3) b","statv3"],
+[".cta-row .btn-blue","cta_shop"],[".hstat:nth-child(1) span","stat1"],[".hstat:nth-child(2) span","stat2"],[".hstat:nth-child(3) span","stat3"],[".hstat:nth-child(1) b","statv1"],[".hstat:nth-child(2) b","statv2"],[".hstat:nth-child(3) b","statv3"],
 [".hv-chip.c1 b","chip1b"],[".hv-chip.c1 span","chip1s"],[".hv-chip.c2 b","chip2b"],[".hv-chip.c2 span","chip2s"],[".hv-tag","aitag"],
 [".tools .eyebrow","tools_eyeb"],[".tools h2.sec","tools_h2"],
-[".tool-grid .tool:nth-child(1) h3","tool1t"],[".tool-grid .tool:nth-child(1) p","tool1p"],[".tool-grid .tool:nth-child(1) .t-go","tool1g"],
-[".tool-grid .tool:nth-child(2) h3","tool2t"],[".tool-grid .tool:nth-child(2) p","tool2p"],[".tool-grid .tool:nth-child(2) .t-go","tool2g"],
-[".tool-grid .tool:nth-child(3) h3","tool3t"],[".tool-grid .tool:nth-child(3) p","tool3p"],[".tool-grid .tool:nth-child(3) .t-go","tool3g"],
-[".tool-grid .tool:nth-child(4) h3","tool4t"],[".tool-grid .tool:nth-child(4) p","tool4p"],[".tool-grid .tool:nth-child(4) .t-go","tool4g"],
+[".tool-grid .tool:nth-child(1) h3","tool2t"],[".tool-grid .tool:nth-child(1) p","tool2p"],[".tool-grid .tool:nth-child(1) .t-go","tool2g"],
+[".tool-grid .tool:nth-child(2) h3","tool3t"],[".tool-grid .tool:nth-child(2) p","tool3p"],[".tool-grid .tool:nth-child(2) .t-go","tool3g"],
+[".tool-grid .tool:nth-child(3) h3","tool4t"],[".tool-grid .tool:nth-child(3) p","tool4p"],[".tool-grid .tool:nth-child(3) .t-go","tool4g"],
 ["#shop .eyebrow","shop_eyeb"],["#shop h2.sec","shop_h2"],["#shop .sec-sub","shop_sub"],
 ["#wishDrawer h3","wish_t"],["#bagDrawer h3","bag_t"],[".dr-total span","total_lbl"],["#checkoutBtn","checkout_btn"],
 ["#cmp .cmp-head h3","cmp_t"],["#qvFront","front"],["#qvBack","back"],["#qvAdd","qv_add"],
@@ -413,7 +354,7 @@ function applyLang(){
   document.querySelectorAll("#sortSel option").forEach(o=>{o.textContent=t(sortMap[o.value]||o.value);});
   const fp=document.querySelector(".f-price");if(fp)fp.childNodes[0].textContent=t("maxprice")+" ";$("priceLabel").textContent=fmt(fMax);
   $("langBtn").textContent=lang==="ar"?"EN":"ع";
-  renderChips();renderGrid();renderWish();renderBag();renderLooks();renderVideos();
+  renderChips();renderGrid();renderWish();renderBag();renderVideos();
   $("cmpCount").textContent=t("cmp_tray")+" ("+cmp.length+")";
 }
 $("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("piece_lang",lang);}catch(e){}applyLang();};
@@ -533,26 +474,11 @@ function openQV(p){
   });
   if(p.sizes.length===1)sz.firstChild.click();
   $("qvWish").textContent=wish.some(w=>w.id===p.id)?t("qv_wished"):t("qv_wish");
-  fillComp(p);
   if(!$("qv").open)$("qv").showModal();
 }
 $("qvAdd").onclick=()=>{if(!qvSize){toast(t("t_picksize"));return;}addToBag(qvP,qvSize);$("qv").close();};
 $("qvWish").onclick=()=>{toggleWish(qvP);$("qvWish").textContent=wish.some(w=>w.id===qvP.id)?t("qv_wished"):t("qv_wish");};
-function fillComp(p){
-  const mySlot=SLOTS.find(s=>s.cats.includes(p.cat));
-  const box=$("qvComp");box.innerHTML="";
-  SLOTS.filter(s=>s!==mySlot).forEach(s=>{
-    const cand=P.find(x=>x.id!==p.id&&s.cats.includes(x.cat));
-    if(!cand)return;
-    const b=document.createElement("button");b.type="button";b.className="qc-thumb";
-    b.innerHTML=`<img src="${cand.img}" alt="${L(cand,"name")}" loading="lazy"><div class="qc-name">${L(cand,"name")}</div><div class="qc-price">${fmt(cand.price)}</div>`;
-    b.onclick=()=>openQV(cand);
-    box.appendChild(b);
-  });
-  box.parentElement.style.display=box.children.length?"":"none";
-}
 /* ================= SLOTS (used by the "completes the look" rail) ================= */
-const SLOTS=[{key:"top",label:"Top",cats:["Tops","Dresses"]},{key:"bottom",label:"Bottom",cats:["Blankets","Home"]},{key:"layer",label:"Layer",cats:["Bags"]},{key:"acc",label:"Accessory",cats:["Accessories","Shoes","Gifts"]}];
 applyLang();
 
 
@@ -582,9 +508,9 @@ function hydrate(){
       if(moved)save();
     })
     .catch(e=>{try{console.warn("catalog:",e.message);}catch(_){}})
-    .then(()=>{renderGrid();renderWish();renderBag();syncBadges();renderLooks();renderVideos();});
+    .then(()=>{renderGrid();renderWish();renderBag();syncBadges();renderVideos();});
 }
 /* ================= INIT ================= */
-function boot(){renderGrid();renderWish();renderBag();syncBadges();renderLooks();renderVideos();}
+function boot(){renderGrid();renderWish();renderBag();syncBadges();renderVideos();}
 boot();hydrate();
 document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
