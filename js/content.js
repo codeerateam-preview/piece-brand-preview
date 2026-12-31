@@ -47,7 +47,8 @@
       put('.hero .tagline', tag);
       var cta2 = document.querySelector('.hero .cta-row .btn-line');
       if (cta2) {
-        var l2 = st['cta2_label_' + lang()];
+        var l2 = st['cta2_label_' + lang()] ||
+          (lang() === 'en' ? 'See the PIECE story' : '');
         if (l2) cta2.textContent = l2;
         cta2.setAttribute('href', st.cta2_url || '#videos');
       }
