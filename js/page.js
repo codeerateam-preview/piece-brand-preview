@@ -126,3 +126,30 @@
     bodyEl.innerHTML = '<p class="pg-p">' + (lang === 'ar' ? 'تعذّر تحميل الصفحة.' : 'This page could not load.') + '</p>';
   });
 })();
+
+/* header search: the row itself turns into the field, height never changes */
+(function(){
+  var hd=document.querySelector('.hd');
+  if(!hd)return;
+  var t=document.getElementById('searchToggle');
+  var i=document.getElementById('searchInput')||document.getElementById('pageSearch');
+  var x=document.getElementById('searchClose');
+  if(!t||!i)return;
+  function open(){
+    hd.classList.add('searching');
+    t.setAttribute('aria-expanded','true');
+    setTimeout(function(){try{i.focus();}catch(e){}},60);
+  }
+  function close(){
+    if(!hd.classList.contains('searching'))return;
+    hd.classList.remove('searching');
+    t.setAttribute('aria-expanded','false');
+    try{t.focus();}catch(e){}
+  }
+  t.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();
+    hd.classList.contains('searching')?close():open();});
+  if(x)x.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Esc')close();});
+  document.addEventListener('click',function(e){
+    if(hd.classList.contains('searching')&&!hd.contains(e.target))close();});
+})();
