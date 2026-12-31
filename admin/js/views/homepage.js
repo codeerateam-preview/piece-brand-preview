@@ -1,5 +1,5 @@
-import { select, insert, update, uploadMedia } from '../api.js?v=44';
-import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, mediaUrl, icon, thumb, plainText } from '../ui.js?v=44';
+import { select, insert, update, uploadMedia } from '../api.js?v=45';
+import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, mediaUrl, icon, thumb, plainText } from '../ui.js?v=45';
 
 export async function render(el, params, ctx) {
   const box = h('div');

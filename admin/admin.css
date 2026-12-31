@@ -443,6 +443,12 @@ tr:hover .row-actions,tr:focus-within .row-actions,.row-actions:focus-within{opa
     border-top:1px dashed var(--line);margin-top:4px}
   .table-wrap td.cell-actions::before{display:none}
   .table-wrap td.cell-actions .row-actions{opacity:1;justify-content:flex-start}
+  /* a table inside a card is a list with dividers, never a card inside a card */
+  .card .table-wrap tbody tr{background:transparent;border:0;border-top:1px solid var(--line);
+    border-radius:0;padding:var(--s3) var(--s4);margin:0}
+  .card .table-wrap tbody tr:first-child{border-top:0}
+  .card .table-wrap tbody tr:last-child{padding-bottom:var(--s4)}
+  .card .table-wrap tbody tr:hover{background:transparent}
   .table-wrap td.num{text-align:start}
   .table-wrap td>.badge,.table-wrap td>.btn,.table-wrap td>.icon-btn,.table-wrap td>.thumb{justify-self:start}
   .thumb{width:52px;height:52px}
@@ -472,8 +478,5 @@ tr:hover .row-actions,tr:focus-within .row-actions,.row-actions:focus-within{opa
   .tabbar a .ico,.tabbar button .ico{width:21px;height:21px}
   .tabbar a.active{color:var(--ink)}
   .tabbar a.active .ico{color:var(--blue)}
-}
-@media(max-width:360px){
-  .page-head h1{font-size:var(--fs-21)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

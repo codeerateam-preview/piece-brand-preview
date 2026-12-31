@@ -1,8 +1,8 @@
-import { select, update } from '../api.js?v=44';
+import { select, update } from '../api.js?v=45';
 import {
   h, t, LANG, num, money, dataTable, badge, pageHead, toast, errText, clear, dateStr,
   confirmDialog, searchField, icon,
-} from '../ui.js?v=44';
+} from '../ui.js?v=45';
 
 export async function render(el, params, ctx) {
   const box = h('div');
