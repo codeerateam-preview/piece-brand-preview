@@ -1,8 +1,8 @@
-import { select, selectOne, insert, update, remove, uploadMedia, cfg, slugify } from '../api.js?v=32';
+import { select, selectOne, insert, update, remove, uploadMedia, cfg, slugify } from '../api.js?v=33';
 import {
   h, t, LANG, money, num, dataTable, badge, pageHead, pager, form, modal, confirmDialog,
   toast, errText, clear, dateStr, STATUS_TONE, mediaUrl, comboBox, searchField, icon,
-} from '../ui.js?v=32';
+} from '../ui.js?v=33';
 
 const STATUS_LABEL = { draft: ['مسودة', 'Draft'], published: ['منشور', 'Published'], hidden: ['مخفي', 'Hidden'] };
 const STATUS_BADGE = { draft: 'amber', published: 'green', hidden: 'gray' };
@@ -136,7 +136,7 @@ async function editor(el, id, ctx) {
         (LANG === 'ar' ? p.name_ar : p.name_en) || t('منتج جديد', 'New product'),
         isNew
           ? t('لسه متحفظش — املأ الأساسيات واحفظ', 'Not saved yet — fill in the basics and save')
-          : `${t('اتعمل', 'Created')} ${dateStr(p.created_at)}${p.updated_at ? ` · ${t('آخر تعديل', 'Updated')} ${dateStr(p.updated_at)}` : ''}`,
+          : `${t('اتعمل', 'Created')} ${dateStr(p.created_at)}${p.updated_at && p.updated_at !== p.created_at ? ` · ${t('آخر تعديل', 'Updated')} ${dateStr(p.updated_at)}` : ''}`,
         [
           badge(stLabel(p.status), STATUS_BADGE[p.status]),
           h('a', { class: 'btn btn-outline', href: '#/products' }, t('كل المنتجات', 'All products')),
@@ -214,7 +214,7 @@ async function editor(el, id, ctx) {
         paintHead();
       } catch (e) { toast(errText(e), 'bad'); } finally { save.disabled = false; }
     });
-    return h('div', { class: 'card' }, f.node, h('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: '18px' } }, save));
+    return h('div', { class: 'card' }, f.node, h('div', { class: 'form-actions' }, save));
   }
 
   /* ---------------- media ---------------- */
@@ -329,7 +329,7 @@ async function editor(el, id, ctx) {
     });
     wrap.append(h('div', { class: 'card-h' }, h('h3', null, t('خصائص القسم', 'Category attributes'))),
       ...rows.map((r) => r.row),
-      h('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: '16px' } }, save));
+      h('div', { class: 'form-actions' }, save));
   }
 
   /* ---------------- variants ---------------- */
@@ -439,7 +439,7 @@ async function editor(el, id, ctx) {
         }));
     }
     host.append(h('div', { class: 'card' }, h('div', { class: 'card-h' }, h('h3', null, t('المخزون', 'Stock'))), f.node,
-      h('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: '16px' } }, save),
+      h('div', { class: 'form-actions' }, save),
       h('div', { class: 'hr' }),
       h('div', { class: 'card-h' }, h('h3', null, t('تسجيل حركة مخزون', 'Record a stock movement'))),
       h('div', { style: { display: 'grid', gridTemplateColumns: '140px 1fr auto', gap: '10px' } }, delta, reason, apply),

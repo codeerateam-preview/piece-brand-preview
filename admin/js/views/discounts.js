@@ -1,5 +1,5 @@
-import { select, insert, update, remove } from '../api.js?v=32';
-import { h, t, LANG, money, num, dataTable, badge, pageHead, form, modal, confirmDialog, toast, errText, clear, dateStr } from '../ui.js?v=32';
+import { select, insert, update, remove } from '../api.js?v=33';
+import { h, t, LANG, money, num, dataTable, badge, pageHead, form, modal, confirmDialog, toast, errText, clear, dateStr } from '../ui.js?v=33';
 
 export async function render(el, params, ctx) {
   const box = h('div');

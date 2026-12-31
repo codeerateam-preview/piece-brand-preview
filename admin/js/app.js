@@ -1,6 +1,6 @@
-import { session, myProfile, signIn, signOut, cfg } from './api.js?v=32';
-import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=32';
-import { icon } from './icons.js?v=32';
+import { session, myProfile, signIn, signOut, cfg } from './api.js?v=33';
+import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=33';
+import { icon } from './icons.js?v=33';
 
 /* The sidebar mirrors the two jobs of a store admin: what you sell, and what
    you publish. Overview sits alone above both, because it is the one screen
@@ -37,7 +37,7 @@ const TITLES = {
 /* the four screens worth a permanent slot on a phone */
 const TABS = ['dashboard', 'orders', 'products', 'customers'];
 
-const V = '32';   // bump together with the ?v in index.html so a reload always gets fresh code
+const V = '33';   // bump together with the ?v in index.html so a reload always gets fresh code
 let PROFILE = null;
 
 /* ------------------------------------------------------------------ auth */
@@ -98,7 +98,16 @@ document.getElementById('logout').addEventListener('click', async () => { await 
 
 /* ------------------------------------------------------------------ boot */
 async function boot() {
-  const s = await session();
+  /* a stored session can be stale or unreadable (expired refresh token, a
+     half-written storage entry). Never leave the page blank: drop it and ask
+     for a fresh sign-in. */
+  let s = null;
+  try {
+    s = await session();
+  } catch (e) {
+    try { await signOut(); } catch (_) { /* storage already gone */ }
+    s = null;
+  }
   if (!s) { showAuth(); return; }
   let profile = null;
   try { profile = await myProfile(); } catch (e) { showAuth(); authError(errText(e)); return; }
@@ -233,4 +242,8 @@ document.getElementById('burger').addEventListener('click', () => document.getEl
 document.getElementById('side-close').addEventListener('click', () => document.getElementById('side').classList.remove('open'));
 
 paintAuthCopy();
-boot();
+boot().catch((e) => {
+  showAuth();
+  authError(t('الصفحة ما اتحمّلتش كاملة. حدّثي الصفحة (Ctrl+R).', 'The page did not finish loading. Reload it (Ctrl+R).'));
+  console.error(e);
+});

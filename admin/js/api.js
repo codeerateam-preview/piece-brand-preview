@@ -1,5 +1,15 @@
 /* thin data layer over supabase-js: every call returns data or throws */
-const { createClient } = window.supabase;
+/* If the Supabase library did not load (offline, a cached half-download, a
+   blocked script) the app must say so instead of painting a blank page. */
+const lib = window.supabase;
+if (!lib || typeof lib.createClient !== 'function') {
+  const card = document.getElementById('auth');
+  if (card) card.hidden = false;
+  const sub = document.getElementById('auth-sub');
+  if (sub) sub.textContent = 'الصفحة ما اتحمّلتش كاملة — حدّثي الصفحة (Ctrl+R).';
+  throw new Error('supabase-js did not load');
+}
+const { createClient } = lib;
 export const cfg = window.PIECE_CONFIG;
 
 export const sb = createClient(cfg.url, cfg.anonKey, {

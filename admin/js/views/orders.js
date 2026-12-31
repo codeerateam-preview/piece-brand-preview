@@ -1,8 +1,8 @@
-import { select, selectOne, update, sb } from '../api.js?v=32';
+import { select, selectOne, update, sb } from '../api.js?v=33';
 import {
   h, t, LANG, money, num, dataTable, badge, pageHead, pager, toast, errText, clear, dateStr,
   STATUS_TONE, PAY_TONE, statusLabel, payLabel, form, modal, mediaUrl, comboBox, searchField, icon,
-} from '../ui.js?v=32';
+} from '../ui.js?v=33';
 
 const STATUSES = ['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
 const PAYS = ['unpaid', 'pending_review', 'paid', 'refunded'];
@@ -108,16 +108,18 @@ async function detail(el, id, ctx) {
     } catch (e) { toast(errText(e), 'bad'); } finally { saveBtn.disabled = false; }
   });
 
-  const header = h('div', { class: 'card-h', style: { marginBottom: '18px' } });
+  const header = h('div');
   function paintHeader() {
     clear(header).append(
-      h('div', null,
-        h('a', { class: 'btn btn-ghost btn-sm', href: '#/orders' }, t('→ كل الأوردرات', '→ All orders')),
-        h('h3', { style: { fontSize: '20px', marginTop: '8px' } }, o.order_number),
-        h('div', { class: 'muted', style: { fontSize: '12.5px' } }, dateStr(o.created_at))),
-      h('div', { style: { display: 'flex', gap: '8px' } },
-        badge(statusLabel(o.status), STATUS_TONE[o.status]),
-        badge(payLabel(o.payment_status), PAY_TONE[o.payment_status])),
+      pageHead(
+        o.order_number,
+        `${t('اتعمل', 'Placed')} ${dateStr(o.created_at)} · ${t('العميل', 'Customer')} ${o.customer_name || '—'}`,
+        [
+          badge(statusLabel(o.status), STATUS_TONE[o.status]),
+          badge(payLabel(o.payment_status), PAY_TONE[o.payment_status]),
+          h('a', { class: 'btn btn-outline', href: '#/orders' }, t('كل الأوردرات', 'All orders')),
+        ],
+        t('الأوردرات', 'Orders')),
     );
   }
   paintHeader();
