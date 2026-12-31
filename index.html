@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/site.css?v=20261231-141541">
+  <link rel="stylesheet" href="css/site.css?v=20261231-1655">
 </head>
 <body>
 <header>
@@ -30,9 +30,6 @@
       <a href="#shop">Shop</a>
       <a href="#videos">Shoppable video</a>
     </nav>
-    <button class="hd-btn hd-search-toggle" id="searchToggle" aria-label="Search" aria-expanded="false">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17160F" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    </button>
     <div class="hd-search">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17160F" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="searchInput" type="text" placeholder="Search pieces, materials, moods…" aria-label="Search products">
@@ -57,12 +54,12 @@
 <section class="hero hero--film">
   <div class="hero-film" aria-hidden="true">
     <video class="hero-video" autoplay muted loop playsinline preload="metadata"
-           poster="assets/hero-poster.jpg?v=20261231-141541"
-           data-desktop-src="assets/hero-loop.mp4?v=20261231-141541"
-           data-mobile-src="assets/hero-loop-mobile.mp4?v=20261231-141541"
-           data-desktop-poster="assets/hero-poster.jpg?v=20261231-141541"
-           data-mobile-poster="assets/hero-poster-mobile.jpg?v=20261231-141541">
-      <source src="assets/hero-loop.mp4?v=20261231-141541" type="video/mp4">
+           poster="assets/hero-poster.jpg?v=20261231-1655"
+           data-desktop-src="assets/hero-loop.mp4?v=20261231-1655"
+           data-mobile-src="assets/hero-loop-mobile.mp4?v=20261231-1655"
+           data-desktop-poster="assets/hero-poster.jpg?v=20261231-1655"
+           data-mobile-poster="assets/hero-poster-mobile.jpg?v=20261231-1655">
+      <source src="assets/hero-loop.mp4?v=20261231-1655" type="video/mp4">
     </video>
   </div>
   <div class="hero-scrim" aria-hidden="true"></div>
@@ -70,15 +67,23 @@
     <div class="hero-copy">
       <div class="eyebrow">MORE THAN JUST A PIECE</div>
       <h1>Get dressed,<br><em>not distracted.</em></h1>
-      <p class="lede">Piece is a Cairo brand of clothes and things for the home, worked by hand in small edits. <b>See the pieces in short films</b>, and <b>keep them together in one bag</b> — before you spend a pound.</p>
+      <p class="tagline">Pieces worked by hand in Cairo, one at a time.</p>
       <div class="cta-row">
         <a class="btn btn-blue" href="#shop">Shop the drop</a>
+        <a class="btn btn-line" href="#videos">Watch the films</a>
       </div>
-      <div class="hero-stats">
-        <div class="hstat"><b>22</b><span>pieces in the first edit</span></div>
-        <div class="hstat"><b>2</b><span>ways to shop</span></div>
-        <div class="hstat"><b>1</b><span>city</span></div>
-      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HERO INTRO: the paragraph and the three facts, off the film -->
+<section class="hero-intro">
+  <div class="wrap">
+    <p class="lede">Piece is a Cairo brand of clothes and things for the home, worked by hand in small edits. <b>See the pieces in short films</b>, and <b>keep them together in one bag</b> — before you spend a pound.</p>
+    <div class="hero-stats">
+      <div class="hstat"><b>22</b><span>pieces in the first edit</span></div>
+      <div class="hstat"><b>2</b><span>ways to shop</span></div>
+      <div class="hstat"><b>1</b><span>city</span></div>
     </div>
   </div>
 </section>
@@ -260,8 +265,8 @@
 </dialog>
 
 <div id="toast" role="status"></div>
-<script src="js/config.js?v=20261231-141541"></script>
-<script src="js/site.js?v=20261231-141541"></script>
-<script src="js/content.js?v=20261231-141541"></script>
+<script src="js/config.js?v=20261231-1655"></script>
+<script src="js/site.js?v=20261231-1655"></script>
+<script src="js/content.js?v=20261231-1655"></script>
 </body>
 </html>
