@@ -1,8 +1,8 @@
-import { select, update, insert } from '../api.js?v=48';
+import { select, update, insert } from '../api.js?v=49';
 import {
   h, t, LANG, num, dataTable, badge, pageHead, toast, errText, clear, dateStr,
   searchField, icon, modal, form,
-} from '../ui.js?v=48';
+} from '../ui.js?v=49';
 
 export async function render(el, params, ctx) {
   const state = { q: '' };

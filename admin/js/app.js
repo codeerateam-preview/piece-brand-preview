@@ -1,6 +1,6 @@
-import { session, myProfile, signIn, signOut, cfg } from './api.js?v=48';
-import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=48';
-import { icon } from './icons.js?v=48';
+import { session, myProfile, signIn, signOut, cfg } from './api.js?v=49';
+import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=49';
+import { icon } from './icons.js?v=49';
 
 /* The sidebar mirrors the two jobs of a store admin: what you sell, and what
    you publish. Overview sits alone above both, because it is the one screen
@@ -37,7 +37,7 @@ const TITLES = {
 /* the four screens worth a permanent slot on a phone */
 const TABS = ['dashboard', 'orders', 'products', 'customers'];
 
-const V = '48';   // bump together with the ?v in index.html so a reload always gets fresh code
+const V = '49';   // bump together with the ?v in index.html so a reload always gets fresh code
 let PROFILE = null;
 
 /* ------------------------------------------------------------------ auth */

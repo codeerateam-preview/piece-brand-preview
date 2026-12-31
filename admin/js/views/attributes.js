@@ -1,8 +1,8 @@
-import { select, insert, update, remove } from '../api.js?v=48';
+import { select, insert, update, remove } from '../api.js?v=49';
 import {
   h, t, LANG, dataTable, badge, pageHead, form, modal, confirmDialog, toast, errText, clear,
   searchField, icon, num,
-} from '../ui.js?v=48';
+} from '../ui.js?v=49';
 
 const TYPES = [['text', 'نص', 'Text'], ['number', 'رقم', 'Number'], ['select', 'اختيار', 'Select'], ['color', 'لون', 'Color']];
 
