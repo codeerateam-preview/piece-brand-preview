@@ -82,6 +82,7 @@ button{font-family:inherit}
 [dir=rtl] .app{grid-template-columns:var(--side-w) minmax(0,1fr)}
 
 html,body{overflow-x:clip}
+.scrim{display:none}
 .side{background:var(--paper-2);border-inline-end:1px solid var(--line);
   display:flex;flex-direction:column;height:100dvh;position:sticky;top:0;z-index:30}
 .side-head{display:flex;align-items:center;gap:var(--s3);padding:var(--s5) var(--s4) var(--s4)}
@@ -91,7 +92,7 @@ html,body{overflow-x:clip}
 .side-brand small{font-size:var(--fs-11);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
 .side-close,.burger{display:none!important}
 
-.nav{flex:1;overflow:auto;padding:var(--s2) var(--s3) var(--s5);display:flex;flex-direction:column;gap:2px}
+.nav{flex:1;overflow:auto;overscroll-behavior:contain;padding:var(--s2) var(--s3) var(--s5);display:flex;flex-direction:column;gap:2px}
 .nav-sep{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
   font-weight:700;padding:var(--s4) var(--s3) var(--s2)}
 .nav a{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:9px;
@@ -462,10 +463,15 @@ tr:hover .row-actions,tr:focus-within .row-actions,.row-actions:focus-within{opa
     z-index:60;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);
     padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   .tabbar a,.tabbar button{display:grid;justify-items:center;gap:3px;background:none;border:0;
-    padding:6px 2px;color:var(--muted);font-size:10.5px;font-weight:600;cursor:pointer}
+    padding:6px 2px;color:var(--muted);font-size:10.5px;font-weight:600;line-height:inherit;
+    font-family:inherit;appearance:none;-webkit-appearance:none;cursor:pointer}
   .tabbar a .ico,.tabbar button .ico{width:21px;height:21px}
-  .tabbar a.active{color:var(--ink)}
-  .tabbar a.active .ico{color:var(--blue)}
+  .tabbar a.active,.tabbar button.on{color:var(--ink)}
+  .tabbar a.active .ico,.tabbar button.on .ico{color:var(--blue)}
+  .scrim{display:block;position:fixed;inset:0;z-index:29;background:rgba(22,21,16,.34);
+    opacity:0;pointer-events:none;transition:opacity .22s ease}
+  .scrim.show{opacity:1;pointer-events:auto}
+  html.drawer-open{overflow:hidden}
 }
 @media(max-width:640px){
   .grid-2,.grid-3{grid-template-columns:minmax(0,1fr)}

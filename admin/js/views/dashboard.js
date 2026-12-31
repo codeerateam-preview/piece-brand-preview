@@ -1,8 +1,8 @@
-import { select, countRows } from '../api.js?v=46';
+import { select, countRows } from '../api.js?v=47';
 import {
   h, t, money, num, dateStr, dataTable, badge, statusLabel, STATUS_TONE, payLabel, PAY_TONE,
   pageHead, statCard, LANG, icon, emptyState,
-} from '../ui.js?v=46';
+} from '../ui.js?v=47';
 
 export async function render(el, params, ctx) {
   const [published, draft, orders, pending, subs] = await Promise.all([

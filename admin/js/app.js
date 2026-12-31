@@ -1,6 +1,6 @@
-import { session, myProfile, signIn, signOut, cfg } from './api.js?v=46';
-import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=46';
-import { icon } from './icons.js?v=46';
+import { session, myProfile, signIn, signOut, cfg } from './api.js?v=47';
+import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=47';
+import { icon } from './icons.js?v=47';
 
 /* The sidebar mirrors the two jobs of a store admin: what you sell, and what
    you publish. Overview sits alone above both, because it is the one screen
@@ -37,7 +37,7 @@ const TITLES = {
 /* the four screens worth a permanent slot on a phone */
 const TABS = ['dashboard', 'orders', 'products', 'customers'];
 
-const V = '46';   // bump together with the ?v in index.html so a reload always gets fresh code
+const V = '47';   // bump together with the ?v in index.html so a reload always gets fresh code
 let PROFILE = null;
 
 /* ------------------------------------------------------------------ auth */
@@ -134,6 +134,19 @@ function initials(name, email) {
   return ((parts[0] || 'P')[0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
 }
 
+/* the phone drawer: one place opens and closes it, so the page behind stays
+   locked while it is open and the scrim and the More cell always agree with it. */
+function openDrawer() {
+  document.getElementById('side').classList.add('open');
+  document.getElementById('scrim').classList.add('show');
+  document.documentElement.classList.add('drawer-open');
+}
+function closeDrawer() {
+  document.getElementById('side').classList.remove('open');
+  document.getElementById('scrim').classList.remove('show');
+  document.documentElement.classList.remove('drawer-open');
+}
+
 function paintChrome() {
   document.getElementById('view-site').replaceChildren(icon('external', 'ico'));
   document.getElementById('view-site').title = t('افتح المتجر', 'Open the store');
@@ -166,7 +179,7 @@ function paintChrome() {
     const tt = TITLES[id];
     tb.append(h('a', { href: `#/${id}`, dataset: { id } }, icon(NAV.flatMap((g) => g.items).find((i) => i.id === id).icon, 'ico'), h('span', null, t(tt[0], tt[1]))));
   }
-  tb.append(h('button', { type: 'button', onClick: () => document.getElementById('side').classList.add('open') },
+  tb.append(h('button', { type: 'button', onClick: openDrawer },
     icon('menu', 'ico'), h('span', null, t('المزيد', 'More'))));
 
   markActive();
@@ -176,6 +189,8 @@ function markActive() {
   const id = currentRoute().id;
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.id === id));
   document.querySelectorAll('#tabbar a').forEach((a) => a.classList.toggle('active', a.dataset.id === id));
+  const moreBtn = document.querySelector('#tabbar button');
+  if (moreBtn) moreBtn.classList.toggle('on', !TABS.includes(id));
   const tt = TITLES[id] || TITLES.dashboard;
   const narrow = window.innerWidth <= 430 && tt[2];
   const label = narrow ? t(tt[2][0], tt[2][1]) : t(tt[0], tt[1]);
@@ -199,7 +214,7 @@ async function route() {
   const known = NAV.flatMap((g) => g.items.map((i) => i.id));
   const viewEl = document.getElementById('view');
   markActive();
-  document.getElementById('side').classList.remove('open');
+  closeDrawer();
   if (!known.includes(id)) { viewEl.replaceChildren(h('div', { class: 'empty' }, t('الصفحة مش موجودة', 'Page not found'))); return; }
   viewEl.replaceChildren(h('div', { class: 'loading' },
     h('div', { class: 'sk', style: { width: '34%' } }),
@@ -240,8 +255,13 @@ function labelTables(root = document) {
 }
 labelTables();
 new MutationObserver(() => labelTables()).observe(document.body, { childList: true, subtree: true });
-document.getElementById('burger').addEventListener('click', () => document.getElementById('side').classList.toggle('open'));
-document.getElementById('side-close').addEventListener('click', () => document.getElementById('side').classList.remove('open'));
+document.getElementById('burger').addEventListener('click', () => {
+  document.getElementById('side').classList.contains('open') ? closeDrawer() : openDrawer();
+});
+document.getElementById('side-close').addEventListener('click', closeDrawer);
+document.getElementById('scrim').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+window.addEventListener('resize', () => { if (window.innerWidth > 860) closeDrawer(); });
 
 paintAuthCopy();
 boot().catch((e) => {

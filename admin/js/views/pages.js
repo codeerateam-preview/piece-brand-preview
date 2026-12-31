@@ -1,7 +1,7 @@
-import { select, update, insert } from '../api.js?v=46';
+import { select, update, insert } from '../api.js?v=47';
 import {
   h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, dateStr, icon, emptyState, plainText,
-} from '../ui.js?v=46';
+} from '../ui.js?v=47';
 
 export async function render(el, params, ctx) {
   const box = h('div');
