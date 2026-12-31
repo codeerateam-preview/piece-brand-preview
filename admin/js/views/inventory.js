@@ -1,17 +1,26 @@
-import { select, update, insert } from '../api.js?v=33';
-import { h, t, LANG, num, dataTable, badge, pageHead, toast, errText, clear, dateStr, money } from '../ui.js?v=33';
+import { select, update, insert } from '../api.js?v=34';
+import {
+  h, t, LANG, num, dataTable, badge, pageHead, toast, errText, clear, dateStr,
+  searchField, icon, modal, form,
+} from '../ui.js?v=34';
 
 export async function render(el, params, ctx) {
-  const box = h('div');
-  el.append(pageHead(t('المخزون', 'Inventory'), t('كمية كل منتج وآخر حركات المخزون', 'Stock per product and every stock movement')), box);
-
-  const filter = h('div', { class: 'toolbar' },
-    h('input', { type: 'search', class: 'grow', placeholder: t('ابحث عن منتج…', 'Search a product…'), onInput: (e) => { q = e.target.value.toLowerCase(); paint(); } }),
-    h('span', { class: 'muted', style: { fontSize: '12.5px' } }, t('التعديل السريع بيكتب حركة مخزون مع السبب', 'Quick edit writes a stock movement with a reason')));
-  let q = '';
+  const state = { q: '' };
+  const countChip = h('span', { class: 'count' });
   const prodBox = h('div');
-  const moveBox = h('div', { style: { marginTop: '22px' } });
-  el.append(filter, prodBox, moveBox);
+  const moveBox = h('div', { style: { marginTop: 'var(--s6)' } });
+
+  el.append(pageHead(
+    t('المخزون', 'Inventory'),
+    t('الكمية المتاحة من كل قطعة، وكل حركة دخلت أو خرجت', 'How much of each piece is left, and every movement in or out')),
+    h('div', { class: 'toolbar' },
+      searchField({
+        placeholder: t('ابحث عن منتج…', 'Search a product…'),
+        onInput: (e) => { state.q = e.target.value.toLowerCase(); paint(); },
+      }),
+      countChip),
+    prodBox,
+    moveBox);
 
   let products = [];
   let moves = [];
@@ -19,56 +28,94 @@ export async function render(el, params, ctx) {
 
   async function load() {
     const [{ data: ps }, { data: ms }] = await Promise.all([
-      select('products', { select: 'id,name_en,name_ar,stock_qty,low_stock_at,stock_mode,price,status', order: 'name_en', asc: true, limit: 500 }),
+      select('products', {
+        select: 'id,name_en,name_ar,stock_qty,low_stock_at,stock_mode,price,status',
+        order: 'name_en', asc: true, limit: 500,
+      }),
       select('inventory_movements', { order: 'created_at', asc: false, limit: 40 }),
     ]);
-    products = ps; moves = ms;
+    products = ps;
+    moves = ms;
     ps.forEach((p) => { names[p.id] = LANG === 'ar' ? p.name_ar : p.name_en; });
   }
 
+  /* one product, one adjustment: a small dialog keeps the table quiet and
+     works the same on a phone */
+  function adjust(p) {
+    const f = form([
+      { key: 'delta', label: t('التغيير', 'Change'), type: 'number',
+        hint: t('مثال: 5 للزيادة، -2 للنقص', 'e.g. 5 to add, -2 to take away'), full: true },
+      { key: 'reason', label: t('السبب', 'Reason'), type: 'text',
+        hint: t('تصنيع جديد / جرد / تالف', 'restock / count / damage'), full: true },
+    ], { delta: '', reason: '' });
+    modal({
+      title: t(`تعديل مخزون: ${LANG === 'ar' ? p.name_ar : p.name_en}`, `Adjust stock: ${p.name_en}`),
+      body: h('div', null,
+        h('p', { class: 'muted', style: { marginBottom: 'var(--s4)' } },
+          t(`المتاح دلوقتي ${num(p.stock_qty ?? 0)}.`, `Currently ${num(p.stock_qty ?? 0)} available.`)),
+        f.node),
+      actions: [
+        { label: t('بلاش', 'Cancel') },
+        { label: t('طبّق', 'Apply'), class: 'btn-primary', onClick: async () => {
+          const v = f.read();
+          const d = Number(v.delta);
+          if (!d) throw new Error(t('اكتب كمية', 'Enter a quantity'));
+          const next = (p.stock_qty ?? 0) + d;
+          await update('products', p.id, { stock_qty: next, updated_at: new Date().toISOString() });
+          await insert('inventory_movements', { product_id: p.id, delta: d, reason: v.reason || 'admin adjustment' });
+          toast(t(`المخزون بقى ${num(next)}`, `Stock is now ${num(next)}`));
+          await load(); paint();
+        } },
+      ],
+    });
+  }
+
   function paint() {
-    const rows = products.filter((p) => !q || (p.name_en + p.name_ar).toLowerCase().includes(q));
+    const rows = products.filter((p) => !state.q || (p.name_en + ' ' + p.name_ar).toLowerCase().includes(state.q));
+    const lowCount = rows.filter((p) => p.stock_mode !== 'made_to_order' && (p.stock_qty ?? 0) <= (p.low_stock_at ?? 2)).length;
+    countChip.textContent = lowCount
+      ? t(`${num(rows.length)} منتج · ${num(lowCount)} قرب يخلص`, `${num(rows.length)} products · ${num(lowCount)} running low`)
+      : t(`${num(rows.length)} منتج`, `${num(rows.length)} products`);
+
     clear(prodBox).append(dataTable({
       rows,
+      emptyTitle: t('مفيش منتج بالاسم ده', 'No product matches that'),
+      emptyText: t('جرّبي جزء من الاسم.', 'Try part of the name.'),
+      emptyIcon: 'inventory',
       columns: [
-        { label: t('المنتج', 'Product'), render: (p) => h('div', null, h('div', { class: 'cell-main' }, LANG === 'ar' ? p.name_ar : p.name_en),
-            h('div', { class: 'cell-sub' }, p.stock_mode === 'made_to_order' ? t('يصنع عند الطلب', 'made to order') : t('من المخزون', 'from stock'))) },
+        { label: t('المنتج', 'Product'), ident: true, render: (p) => h('div', { class: 'ident' },
+            h('div', { style: { minWidth: 0 } },
+              h('div', { class: 't' }, LANG === 'ar' ? p.name_ar : p.name_en),
+              h('div', { class: 's' }, p.stock_mode === 'made_to_order'
+                ? t('يصنع عند الطلب', 'made to order')
+                : t('من المخزون', 'from stock')))) },
         { label: t('المتاح', 'Available'), num: true, render: (p) => p.stock_mode === 'made_to_order'
-            ? badge('∞', 'blue')
+            ? badge(t('عند الطلب', 'on order'), 'blue')
             : badge(num(p.stock_qty ?? 0), (p.stock_qty ?? 0) <= (p.low_stock_at ?? 2) ? 'red' : 'gray') },
-        { label: t('تعديل', 'Adjust'), render: (p) => {
-            const input = h('input', { type: 'number', style: { width: '90px' }, placeholder: '±' });
-            const reason = h('input', { type: 'text', style: { width: '130px' }, placeholder: t('السبب', 'reason') });
-            const go = h('button', { class: 'btn btn-outline btn-sm' }, t('تطبيق', 'Apply'));
-            go.addEventListener('click', async () => {
-              const d = Number(input.value);
-              if (!d) { toast(t('اكتب كمية', 'Enter a quantity'), 'bad'); return; }
-              go.disabled = true;
-              try {
-                const next = (p.stock_qty ?? 0) + d;
-                await update('products', p.id, { stock_qty: next, updated_at: new Date().toISOString() });
-                await insert('inventory_movements', { product_id: p.id, delta: d, reason: reason.value || 'admin adjustment' });
-                toast(t('اتحدث', 'Updated'));
-                await load(); paint();
-              } catch (e) { toast(errText(e), 'bad'); } finally { go.disabled = false; }
-            });
-            return h('div', { style: { display: 'flex', gap: '6px' } }, input, reason, go);
-          } },
+        { label: t('تنبيه عند', 'Low at'), num: true, render: (p) => h('span', { class: 'cell-sub' }, num(p.low_stock_at ?? 2)) },
+        { label: '', actions: true, render: (p) => h('div', { class: 'row-actions' },
+            h('button', {
+              class: 'icon-btn', title: t('تعديل المخزون', 'Adjust stock'),
+              onClick: (e) => { e.stopPropagation(); adjust(p); },
+            }, icon('pencil', 'ico'))) },
       ],
-      emptyText: t('مفيش منتجات', 'No products'),
     }));
 
     clear(moveBox).append(
       h('div', { class: 'section-title' }, t('آخر الحركات', 'Latest movements')),
       dataTable({
         rows: moves,
+        emptyTitle: t('مفيش حركات لسه', 'No movements yet'),
+        emptyText: t('أول تعديل مخزون هيتسجل هنا بسببه.', 'The first stock adjustment is recorded here with its reason.'),
+        emptyIcon: 'clock',
         columns: [
-          { label: t('التاريخ', 'When'), render: (m) => dateStr(m.created_at) },
+          { label: t('التاريخ', 'When'), render: (m) => h('span', { class: 'cell-sub' }, dateStr(m.created_at)) },
           { label: t('المنتج', 'Product'), render: (m) => names[m.product_id] || '—' },
-          { label: t('التغيير', 'Change'), num: true, render: (m) => h('strong', { style: { color: m.delta > 0 ? 'var(--ok)' : 'var(--bad)' } }, (m.delta > 0 ? '+' : '') + m.delta) },
-          { label: t('السبب', 'Reason'), key: 'reason' },
+          { label: t('التغيير', 'Change'), num: true, render: (m) => h('strong', {
+              style: { color: m.delta > 0 ? 'var(--ok)' : 'var(--bad)' } },
+              (m.delta > 0 ? '+' : '') + num(m.delta)) },
+          { label: t('السبب', 'Reason'), render: (m) => h('span', { class: 'cell-sub' }, m.reason || '—') },
         ],
-        emptyText: t('مفيش حركات لسه', 'No movements yet'),
       }));
   }
 

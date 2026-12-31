@@ -1,5 +1,5 @@
 /* PIECE admin — DOM + i18n helpers. No framework, no build step. */
-import { icon } from './icons.js?v=33';
+import { icon } from './icons.js?v=34';
 export { icon };
 
 const LANG_KEY = 'piece-admin-lang';
@@ -295,6 +295,18 @@ export function mediaUrl(u) {
   if (/^(https?:|data:|blob:)/i.test(u)) return u;
   if (u.startsWith('/')) return '..' + u;
   return '../' + u;
+}
+
+/* a catalogue thumbnail that never shows an empty box: if the file is missing
+   or blocked, it falls back to a neutral tile with the product icon */
+export function thumb(url, cls = 'thumb') {
+  if (!url) return h('div', { class: cls }, icon('products', 'ico'));
+  const img = h('img', { class: cls, src: mediaUrl(url), alt: '', loading: 'lazy', decoding: 'async' });
+  img.addEventListener('error', () => {
+    const tile = h('div', { class: cls }, icon('products', 'ico'));
+    img.replaceWith(tile);
+  });
+  return img;
 }
 
 export function badge(text, tone = 'gray') { return h('span', { class: `badge ${tone}` }, text); }

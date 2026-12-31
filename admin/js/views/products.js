@@ -1,8 +1,8 @@
-import { select, selectOne, insert, update, remove, uploadMedia, cfg, slugify } from '../api.js?v=33';
+import { select, selectOne, insert, update, remove, uploadMedia, cfg, slugify } from '../api.js?v=34';
 import {
   h, t, LANG, money, num, dataTable, badge, pageHead, pager, form, modal, confirmDialog,
-  toast, errText, clear, dateStr, STATUS_TONE, mediaUrl, comboBox, searchField, icon,
-} from '../ui.js?v=33';
+  toast, errText, clear, dateStr, STATUS_TONE, mediaUrl, comboBox, searchField, icon, thumb,
+} from '../ui.js?v=34';
 
 const STATUS_LABEL = { draft: ['مسودة', 'Draft'], published: ['منشور', 'Published'], hidden: ['مخفي', 'Hidden'] };
 const STATUS_BADGE = { draft: 'amber', published: 'green', hidden: 'gray' };
@@ -73,9 +73,7 @@ async function list(el, ctx) {
       } }, t('امسحي الفلتر', 'Clear filters')),
       columns: [
         { label: t('المنتج', 'Product'), ident: true, render: (r) => h('div', { class: 'ident' },
-            thumbOf(r.id)
-              ? h('img', { class: 'thumb', src: mediaUrl(thumbOf(r.id)), alt: '' })
-              : h('div', { class: 'thumb' }),
+            thumb(thumbOf(r.id)),
             h('div', { style: { minWidth: 0 } },
               h('div', { class: 't' }, LANG === 'ar' ? r.name_ar : r.name_en),
               h('div', { class: 's' }, `${catName(r.category_id)} · /${r.slug}`))) },
