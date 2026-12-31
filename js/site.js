@@ -242,10 +242,6 @@ const T={
 en:{title:"Piece — More than just a piece",search_ph:"Search pieces, materials, moods…",
 cta_videos:"Watch the films",cta_shop:"Shop the drop",chip1b:"Sea Dress",chip1s:"EGP 2,600 · S–L",chip2b:"Drop 01 — Cairo Edit",chip2s:P.length+" pieces, first edit",aitag:"More than just a piece",
 
-tools_eyeb:"Why Piece",tools_h2:"Three things we hold to, on every piece",
-flash_eyeb:"Ends soon",flash_h2:"Flash <em>sale.</em>",fl_ends:"Ends in",fl_days:"days",fl_hours:"hrs",fl_mins:"min",fl_secs:"sec",best_eyeb:"Best sellers",best_h2:"The ones <em>that keep going.</em>",tool2t:"Shoppable video",tool2p:"Short films of the edit with sound, pause and fullscreen. The piece on screen stays one tap from your bag.",tool2g:"Watch the drop →",
-tool3t:"Shop the drop",tool3p:"Every piece with its yarn, its size and its price. Filter, search and sort — the grid works for you.",tool3g:"See all pieces →",
-tool4t:"Wishlist & Compare",tool4p:"Heart what you love, then put up to three pieces side by side — price, yarn, size — and pick calmly.",tool4g:"Start comparing →",
 shop_eyeb:"Drop 01 — The Cairo Edit",shop_h2:"Shop all <em>"+P.length+" pieces.</em>",shop_sub:"Every piece shows its yarn, its size and who it is for. Filter, search, compare — the grid works for you.",
 maxprice:"MAX PRICE",sort_featured:"Featured",sort_low:"Price: low to high",sort_high:"Price: high to low",sort_name:"Name A–Z",
 count:"Showing {a} of {b} pieces",empty_msg:"<b>Nothing matches.</b>Loosen a filter or clear the search — the edit is small on purpose.",
@@ -279,10 +275,6 @@ size_pre:"Size"},
 ar:{title:"Piece. أكتر من مجرد قطعة",search_ph:"دوّري على قطعة، خامة، أو مزاج…",
 cta_videos:"شوفي المقاطع",cta_shop:"تسوقي القطع",chip1b:"فستان البحر",chip1s:"ج.م 2,600 · S–L",chip2b:"الدفعة الأولى: القاهرة",chip2s:P.length+" قطعة، أول دفعة",aitag:"أكتر من مجرد قطعة",
 
-tools_eyeb:"ليه Piece",tools_h2:"تلات حاجات بنلتزم بيها في كل قطعة",
-flash_eyeb:"لفترة محدودة",flash_h2:"فلاش <em>سيل.</em>",fl_ends:"باقي",fl_days:"يوم",fl_hours:"ساعة",fl_mins:"دقيقة",fl_secs:"ثانية",best_eyeb:"الأكثر مبيعاً",best_h2:"اللي <em>بيتكرر.</em>",tool2t:"مقاطع قصيرة",tool2p:"شوفي القطعة وهي بتتلبس، ووزن الخيط ووقعته على الجسم.",tool2g:"اتفرجي على المقاطع ←",
-tool3t:"تسوقي الدفعة",tool3p:"كل قطعة بخيطها ومقاسها وسعرها، من أول الدفعة لآخرها.",tool3g:"شوفي كل القطع ←",
-tool4t:"المفضلة والمقارنة",tool4p:"حطي لحد 3 قطع جنب بعض، وقارني السعر والخيط والمقاس قبل ما تقرري.",tool4g:"ابدئي المقارنة ←",
 shop_eyeb:"الدفعة الأولى: القاهرة",shop_h2:"تسوقي <em>الـ"+P.length+" قطعة.</em>",shop_sub:"كل قطعة بخيطها ومقاسها وسعرها. صفّي زي ما تحبي وقارني.",
 maxprice:"أقصى سعر",sort_featured:"مميز",sort_low:"السعر: من الأقل",sort_high:"السعر: من الأعلى",sort_name:"الاسم أ–ي",
 count:"بيعرض {a} من {b} قطعة",empty_msg:"<b>مفيش نتايج.</b>وسّعي البحث أو امسحيه. الدفعة صغيرة بقصد.",
@@ -320,10 +312,6 @@ const SEL=[
 [".hero .cta-row .btn-line","cta_videos"],
 [".cta-row .btn-blue","cta_shop"],
 [".hv-chip.c1 b","chip1b"],[".hv-chip.c1 span","chip1s"],[".hv-chip.c2 b","chip2b"],[".hv-chip.c2 span","chip2s"],[".hv-tag","aitag"],
-[".tools .eyebrow","tools_eyeb"],[".tools h2.sec","tools_h2"],
-[".tool-grid .tool:nth-child(1) h3","tool2t"],[".tool-grid .tool:nth-child(1) p","tool2p"],[".tool-grid .tool:nth-child(1) .t-go","tool2g"],
-[".tool-grid .tool:nth-child(2) h3","tool3t"],[".tool-grid .tool:nth-child(2) p","tool3p"],[".tool-grid .tool:nth-child(2) .t-go","tool3g"],
-[".tool-grid .tool:nth-child(3) h3","tool4t"],[".tool-grid .tool:nth-child(3) p","tool4p"],[".tool-grid .tool:nth-child(3) .t-go","tool4g"],
 ["#shop .eyebrow","shop_eyeb"],["#shop h2.sec","shop_h2"],["#shop .sec-sub","shop_sub"],
 ["#wishDrawer h3","wish_t"],["#bagDrawer h3","bag_t"],[".dr-total span","total_lbl"],["#checkoutBtn","checkout_btn"],
 ["#cmp .cmp-head h3","cmp_t"],["#qvFront","front"],["#qvBack","back"],["#qvAdd","qv_add"],
@@ -673,4 +661,14 @@ document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
   document.addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Esc')close();});
   document.addEventListener('click',function(e){
     if(hd.classList.contains('searching')&&!hd.contains(e.target))close();});
+})();
+
+/* home header: transparent over the hero, cream once the page is scrolled */
+(function(){
+  var body=document.body,hd=document.querySelector('.hd'),hdr=document.querySelector('header');
+  if(!body||!body.classList.contains('home')||!hd||!hdr)return;
+  function sync(){hdr.classList.toggle('scrolled',window.scrollY>20||hd.classList.contains('searching'));}
+  window.addEventListener('scroll',sync,{passive:true});
+  new MutationObserver(sync).observe(hd,{attributes:true,attributeFilter:['class']});
+  sync();
 })();
