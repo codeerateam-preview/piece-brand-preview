@@ -385,18 +385,6 @@ tr:hover .row-actions,tr:focus-within .row-actions,.row-actions:focus-within{opa
   .view{padding:var(--s6) var(--s5) var(--s8)}
   .topbar{padding:0 var(--s5)}
 }
-@media(max-width:430px){
-  .card-h:has(.ident){flex-wrap:wrap;row-gap:var(--s2)}
-  .card-h:has(.ident) .ident{flex:1 1 100%;min-width:0}
-  .card-h:has(.ident) .ident>div:not(.thumb){flex:1 1 auto;min-width:0}
-  .card-h:has(.ident) .ident>.thumb{flex:0 0 auto;width:44px;height:44px}
-  .card-h:has(.ident) h3,.card-h:has(.ident) .nw{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.45}
-  .card-h:has(.ident)>*:last-child{margin-inline-start:auto}
-}
-@media(max-width:560px){
-  .grid-2,.grid-3{grid-template-columns:minmax(0,1fr)}
-  .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
 @media(max-width:860px){
   .app,[dir=rtl] .app,[dir=ltr] .app{grid-template-columns:minmax(0,1fr)}
   .side{position:fixed;inset-block:0;inset-inline-start:0;width:280px;transform:translateX(100%);
@@ -479,4 +467,17 @@ tr:hover .row-actions,tr:focus-within .row-actions,.row-actions:focus-within{opa
   .tabbar a.active{color:var(--ink)}
   .tabbar a.active .ico{color:var(--blue)}
 }
+@media(max-width:640px){
+  .grid-2,.grid-3{grid-template-columns:minmax(0,1fr)}
+  .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:430px){
+  .card-h:has(.ident){flex-wrap:wrap;row-gap:var(--s2)}
+  .card-h:has(.ident) .ident{flex:1 1 100%;min-width:0}
+  .card-h:has(.ident) .ident>div:not(.thumb){flex:1 1 auto;min-width:0}
+  .card-h:has(.ident) .ident>.thumb{flex:0 0 auto;width:44px;height:44px}
+  .card-h:has(.ident) h3,.card-h:has(.ident) .nw{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.45}
+  .card-h:has(.ident)>*:last-child{margin-inline-start:auto}
+}
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

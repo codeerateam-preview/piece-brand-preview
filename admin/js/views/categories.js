@@ -1,8 +1,8 @@
-import { select, insert, update, remove, slugify } from '../api.js?v=45';
+import { select, insert, update, remove, slugify } from '../api.js?v=46';
 import {
   h, t, LANG, dataTable, badge, pageHead, form, modal, confirmDialog, toast, errText, clear,
   searchField, icon, num,
-} from '../ui.js?v=45';
+} from '../ui.js?v=46';
 
 export async function render(el, params, ctx) {
   const state = { q: '' };
@@ -64,8 +64,7 @@ export async function render(el, params, ctx) {
         { label: t('القسم', 'Category'), ident: true, render: (c) => h('div', {
             class: 'ident', style: c.depth ? { paddingInlineStart: '24px' } : {} },
             h('div', { style: { minWidth: 0 } },
-              h('div', { class: 't' }, (c.depth ? '↳ ' : '') + (LANG === 'ar' ? c.name_ar : c.name_en)),
-              h('div', { class: 's' }, `/${c.slug}`))) },
+              h('div', { class: 't' }, (c.depth ? '↳ ' : '') + (LANG === 'ar' ? c.name_ar : c.name_en)))) },
         { label: t('الخصائص', 'Attributes'), render: (c) => badge(num(attrCount(c.id)), attrCount(c.id) ? 'blue' : 'gray') },
         { label: t('في القائمة', 'In nav'), render: (c) => badge(c.in_nav ? t('موجود', 'listed') : t('مخفي', 'hidden'),
             c.in_nav ? 'green' : 'gray') },

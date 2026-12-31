@@ -1,8 +1,8 @@
-import { select, update } from '../api.js?v=45';
+import { select, update } from '../api.js?v=46';
 import {
   h, t, LANG, num, money, dataTable, badge, pageHead, toast, errText, clear, dateStr,
   confirmDialog, searchField, icon,
-} from '../ui.js?v=45';
+} from '../ui.js?v=46';
 
 export async function render(el, params, ctx) {
   const box = h('div');
@@ -55,10 +55,10 @@ export async function render(el, params, ctx) {
       emptyIcon: 'customers',
       columns: [
         { label: t('العميل', 'Customer'), ident: true, render: (p) => h('div', { class: 'ident' },
-            h('div', { class: 'avatar' }, initials(p.full_name || p.phone || '؟')),
+            h('div', { class: 'avatar' }, p.full_name ? initials(p.full_name) : '؟'),
             h('div', { style: { minWidth: 0 } },
-              h('div', { class: 't' }, p.full_name || '—'),
-              h('div', { class: 's tnum' }, p.phone || p.id.slice(0, 8)))) },
+              h('div', { class: 't' }, p.full_name || t('عميل بدون اسم', 'Unnamed customer')),
+              p.phone ? h('div', { class: 's tnum' }, p.phone) : null)) },
         { label: t('الدور', 'Role'), render: (p) => badge(
             p.role === 'admin' ? t('مسؤول', 'admin') : t('عميل', 'customer'),
             p.role === 'admin' ? 'blue' : 'gray') },

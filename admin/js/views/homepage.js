@@ -1,5 +1,5 @@
-import { select, insert, update, uploadMedia } from '../api.js?v=45';
-import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, mediaUrl, icon, thumb, plainText } from '../ui.js?v=45';
+import { select, insert, update, uploadMedia } from '../api.js?v=46';
+import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, mediaUrl, icon, thumb, plainText } from '../ui.js?v=46';
 
 export async function render(el, params, ctx) {
   const box = h('div');
@@ -33,7 +33,7 @@ export async function render(el, params, ctx) {
           s.image_url ? thumb(s.image_url) : h('div', { class: 'thumb' }, icon('image', 'ico')),
           h('div', { style: { minWidth: 0 } },
             h('h3', { class: 'nw' }, plain(LANG === 'ar' ? s.title_ar : s.title_en) || nameOf(s.key)),
-            h('div', { class: 'sub', style: { fontFamily: 'var(--mono)' } }, `${s.key} · ${t('ترتيب', 'sort')} ${s.sort ?? 0}`))),
+            h('div', { class: 'sub' }, `${t('ترتيب', 'sort')} ${s.sort ?? 0}`))),
         h('div', { style: { display: 'flex', gap: 'var(--s2)', alignItems: 'center' } },
           badge(s.is_visible ? t('ظاهر', 'visible') : t('مخفي', 'hidden'), s.is_visible ? 'green' : 'gray'),
           h('div', { class: 'row-actions' },
