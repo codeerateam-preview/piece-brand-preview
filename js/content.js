@@ -42,7 +42,9 @@
       var label = pick(hero, 'cta_label');
       if (cta && label) { cta.textContent = label; if (hero.cta_url) cta.setAttribute('href', hero.cta_url); }
       var st = hero.settings || {};
-      put('.hero .tagline', st['tagline_' + lang()] || hero['tagline_' + lang()]);
+      var tag = st['tagline_' + lang()] || hero['tagline_' + lang()] ||
+        (lang() === 'ar' ? 'قطع بتتعمل بالإيد في القاهرة، واحدة واحدة.' : 'Pieces worked by hand in Cairo, one at a time.');
+      put('.hero .tagline', tag);
       var cta2 = document.querySelector('.hero .cta-row .btn-line');
       if (cta2) {
         var l2 = st['cta2_label_' + lang()];
