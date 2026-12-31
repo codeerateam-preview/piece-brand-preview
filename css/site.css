@@ -48,21 +48,12 @@ nav.main a:hover{color:var(--ink);border-color:var(--blue)}
 .hero{padding:clamp(40px,6vw,84px) 0 clamp(56px,7vw,100px)}
 .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,4vw,64px);align-items:center}
 @media(max-width:960px){.hero-grid{grid-template-columns:1fr}}
-.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,6.6vw,86px);line-height:1.02;letter-spacing:-.015em}
-.hero h1 em{font-style:italic;color:var(--blue)}
-.hero .lede{margin-top:22px;font-size:clamp(16px,1.4vw,19px);color:var(--muted);max-width:44ch}
-.hero .lede b{color:var(--ink);font-weight:500}
 .cta-row{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:10px;font-weight:500;font-size:15px;padding:15px 28px;border-radius:100px;transition:.25s;border:1px solid transparent}
 .btn-blue{background:var(--blue);color:#fff}
 .btn-blue:hover{background:#1F32D6;transform:translateY(-1px)}
 .btn-line{border-color:var(--line);background:#fff;color:var(--ink)}
 .btn-line:hover{border-color:var(--blue);color:var(--blue)}
-.hero-stats{display:flex;gap:clamp(20px,3vw,44px);margin-top:44px;flex-wrap:wrap}
-.hstat b{display:block;font-family:var(--serif);font-weight:500;font-size:26px}
-.hero-stats-lines{display:grid;gap:10px;margin-top:44px}
-.hero-stats-lines .hstat-line{font-family:var(--serif);font-size:clamp(15px,1.7vw,18px);line-height:1.45}
-.hstat span{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
 .hero-visual{position:relative}
 .hero-visual .hv-card{border-radius:24px;overflow:hidden;box-shadow:var(--shadow);position:relative}
 .hero-visual img{width:100%;aspect-ratio:16/11;object-fit:cover}
@@ -366,7 +357,7 @@ h2.sec,#shop h2.sec,#videos h2.sec,.pg h2{font-size:var(--fs-h2);line-height:1.1
 .sec-sub,.pg-p,.cart-sub,#pageSub{font-size:var(--fs-body)}
 .cart-row .nm,.qv-name,.oi .nm,.p-name,.look-name{font-size:var(--fs-h3)}
 .pr,.price,.money{font-size:var(--fs-price)}
-.eyebrow,.drop-note,.crumb,.cart-list .lh,.hstat span,.form-hint,.hint{font-size:var(--fs-small)}
+.eyebrow,.drop-note,.crumb,.cart-list .lh,.form-hint,.hint{font-size:var(--fs-small)}
 section{padding:var(--sp-section) 0}
 
 /* ================= phone: 44px targets, full-width fields ================= */
@@ -435,7 +426,7 @@ html[dir="rtl"] .sum-total span,html[dir="rtl"] .cart-list .lh,html[dir="rtl"] .
 html[dir="rtl"] .field label,html[dir="rtl"] .field > span,html[dir="rtl"] .rm,
 html[dir="rtl"] .auth-tabs button,html[dir="rtl"] .b-slot .s-cat,html[dir="rtl"] .dr-item .b-meta,
 html[dir="rtl"] .honest-chip,html[dir="rtl"] .slider-row label,html[dir="rtl"] .tool .t-go,
-html[dir="rtl"] .hstat span,html[dir="rtl"] .vd-eyeb{
+html[dir="rtl"] .vd-eyeb{
   font-family:"IBM Plex Sans Arabic","Space Grotesk",sans-serif;
   letter-spacing:normal !important;text-transform:none;
 }
@@ -451,26 +442,12 @@ body{font-size:var(--t-body)}
 .hd-search input{text-overflow:ellipsis;min-width:0}
 [dir=rtl] .hd-search input{padding-right:40px;padding-left:16px}
 @media(max-width:900px){.hd-search{order:3;flex:1 1 100%;width:100%;max-width:none;min-width:0}}
-/* hero stat lines: real line boxes, never stacked on each other */
-.hero-stats{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-start}
-.hero-stats .hstat{display:flex;flex-direction:column;gap:4px;min-width:0}
-.hero-stats .hstat b{line-height:1.1}
-.hero-stats .hstat span{line-height:1.5;letter-spacing:normal}
-[dir=rtl] .hero-stats .hstat span{letter-spacing:normal}
-
 /* hero without the campaign card: two plain fact cards, no overlap */
 .hero-visual--facts{display:grid;gap:14px;align-content:center;max-width:420px}
 .hero-visual--facts .hv-chip{position:static;inset:auto;padding:16px 20px;border-radius:16px}
 .hero-visual--facts .hv-chip b{font-size:15px}
 .hero-visual--facts .hv-chip span{display:block;margin-top:4px}
 @media(max-width:960px){.hero-visual--facts{max-width:none;margin-top:22px}}
-
-/* the three hero lines: stacked on phones, one row on desktop, never overlapping */
-.hero-stats{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start}
-.hero-stats .hstat-line{flex:1 1 100%;line-height:1.75;letter-spacing:normal}
-.hero-stats .hstat-line:last-child{margin-bottom:0}
-@media(min-width:960px){.hero-stats .hstat-line{flex:0 1 auto}}
-[dir=rtl] .hero-stats .hstat-line{letter-spacing:normal;text-align:right}
 
 /* logo never clips on phones, in either direction */
 @media(max-width:900px){
@@ -543,13 +520,12 @@ html[dir=rtl] .flash-timer-label{letter-spacing:normal;text-transform:none}
   [dir=ltr] .hero--film .hero-scrim{background:
     linear-gradient(180deg,rgba(246,246,238,0) 0%,rgba(246,246,238,.30) 26%,rgba(246,246,238,.80) 46%,rgba(246,246,238,.95) 68%,#F6F6EE 100%)}
 }
-.hero--film .hero-inner{display:flex;align-items:flex-end;min-height:clamp(440px,74vh,660px);
-  padding-top:clamp(80px,14vh,150px);padding-bottom:clamp(30px,5vh,56px)}
+.hero--film .hero-inner{display:flex;align-items:flex-end;min-height:clamp(300px,40vh,420px);
+  padding-top:clamp(56px,8vh,90px);padding-bottom:clamp(28px,4vh,44px)}
 .hero--film .hero-copy{max-width:720px;width:100%}
-.hero--film .lede{color:#403C31}
-.hero--film .hstat span{color:#4A4638}
+.hero--film .hero-copy .cta-row{margin-top:0}
 @media(max-width:960px){
-  .hero--film .hero-inner{min-height:clamp(400px,70vh,560px);padding-top:clamp(64px,12vh,110px)}
+  .hero--film .hero-inner{min-height:clamp(240px,34vh,320px);padding-top:clamp(44px,7vh,70px)}
   .hero--film .hero-video{object-position:42% 50%}
 }
 
@@ -572,41 +548,10 @@ html[dir=rtl] .flash-timer-label{letter-spacing:normal;text-transform:none}
     linear-gradient(180deg,rgba(246,246,238,0) 0%,rgba(246,246,238,.18) 18%,rgba(246,246,238,.48) 36%,rgba(246,246,238,.74) 56%,rgba(246,246,238,.93) 78%,#F6F6EE 100%)}
   [dir=ltr] .hero--film .hero-scrim{background:
     linear-gradient(180deg,rgba(246,246,238,0) 0%,rgba(246,246,238,.18) 18%,rgba(246,246,238,.48) 36%,rgba(246,246,238,.74) 56%,rgba(246,246,238,.93) 78%,#F6F6EE 100%)}
-  .hero--film .hero-inner{min-height:clamp(340px,54vh,470px);
-    padding-top:clamp(40px,8vh,70px);padding-bottom:clamp(20px,4vh,34px)}
+  .hero--film .hero-inner{min-height:clamp(230px,32vh,300px);
+    padding-top:clamp(36px,6vh,56px);padding-bottom:clamp(22px,3.5vh,32px)}
   .hero--film .hero-video{object-position:50% 50%}
-  .hero--film .hero-copy .lede{margin-top:12px}
-  .hero--film .hero-copy .cta-row{margin-top:18px}
   .hero--film .hero-copy .btn{padding:13px 24px;font-size:14.5px}
-  .hero--film .hero-copy .hero-stats-lines{margin-top:20px;gap:4px}
-  .hero--film .hero-copy .hero-stats-lines .hstat-line{line-height:1.65}
-}
-
-
-/* ================= hero: one line on the film, the paragraph and the facts just below ================= */
-.hero--film .tagline{margin-top:18px;max-width:34ch;font-size:clamp(16px,1.5vw,20px);line-height:1.75;color:#3A372C}
-.hero-intro{padding:clamp(44px,5.5vw,76px) 0 clamp(34px,4.5vw,60px)}
-.hero-intro .lede{max-width:62ch;font-size:clamp(17px,1.5vw,20px);line-height:1.85;color:#4A4638}
-.hero-intro .lede b{color:var(--ink);font-weight:500}
-.hero-intro .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;
-  max-width:min(100%,760px);
-  margin-top:clamp(30px,4vw,46px);border-top:1px solid var(--line);padding-top:clamp(24px,3vw,34px)}
-.hero-intro .hero-stats .hstat{padding:0 clamp(16px,2.4vw,32px);min-width:0}
-.hero-intro .hero-stats .hstat:first-child{padding-inline-start:0}
-.hero-intro .hero-stats .hstat+.hstat{border-inline-start:1px solid var(--line)}
-.hero-intro .hero-stats .hstat b{display:block;min-height:1.05em;font-family:var(--serif);font-weight:500;
-  font-size:clamp(28px,3vw,38px);line-height:1.05;color:var(--ink)}
-.hero-intro .hero-stats .hstat span{display:block;margin-top:8px;font-family:var(--sans);
-  font-size:13.5px;line-height:1.6;letter-spacing:normal;text-transform:none;color:var(--muted)}
-[dir=rtl] .hero-intro .hero-stats .hstat b{font-family:"Amiri","Fraunces",serif}
-@media(max-width:700px){
-  .hero-intro{padding:36px 0 30px}
-  .hero-intro .hero-stats{grid-template-columns:1fr;gap:0;padding-top:20px;margin-top:26px}
-  .hero-intro .hero-stats .hstat{padding:0}
-  .hero-intro .hero-stats .hstat+.hstat{border-inline-start:0;border-top:1px solid var(--line);
-    margin-top:16px;padding-top:16px}
-  .hero-intro .hero-stats .hstat b{font-size:26px}
-  .hero-intro .hero-stats .hstat b:empty{display:none}
 }
 
 
