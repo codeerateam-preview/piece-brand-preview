@@ -581,3 +581,36 @@ body.home header.scrolled::before{opacity:0}
 @media(prefers-reduced-motion:reduce){
   body.home header,body.home header::before{transition:none}
 }
+
+/* ===== manifesto: cinematic band directly under the hero ===== */
+.manifesto{position:relative;isolation:isolate;overflow:hidden;background:#17160F;
+  display:flex;align-items:center;min-height:clamp(420px,58vh,640px)}
+.manifesto .mf-bg{position:absolute;inset:0;z-index:-2}
+.manifesto .mf-bg img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 42%;filter:saturate(1.05) brightness(1.04)}
+.manifesto .mf-veil{position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(115% 100% at 50% 45%,rgba(23,22,15,.34) 0%,rgba(23,22,15,.58) 62%,rgba(23,22,15,.86) 100%),
+    linear-gradient(180deg,rgba(23,22,15,.80) 0%,rgba(23,22,15,.30) 30%,rgba(23,22,15,.30) 70%,rgba(23,22,15,.82) 100%)}
+.manifesto .mf-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(20px,3.2vh,32px);padding:clamp(58px,8vh,96px) 0;width:100%;
+  transition:opacity .9s ease,transform 1s cubic-bezier(.2,.7,.3,1)}
+.manifesto.mf-armed .mf-inner{opacity:0;transform:translateY(26px)}
+.manifesto.mf-armed .mf-inner.in{opacity:1;transform:none}
+.manifesto .mf-line{font-family:var(--serif);font-weight:400;color:#F6F6EE;text-align:center;
+  font-size:clamp(30px,5.2vw,68px);line-height:1.12;letter-spacing:-.01em;margin:0;
+  text-wrap:balance;max-width:18ch}
+html[dir="rtl"] .manifesto .mf-line{letter-spacing:normal;line-height:1.28;max-width:22ch}
+.manifesto .mf-orn{position:relative;width:min(320px,62%);height:16px}
+.manifesto .mf-orn::before,.manifesto .mf-orn::after{content:"";position:absolute;left:0;right:0;height:1px;background:rgba(246,246,238,.30)}
+.manifesto .mf-orn::before{top:0}
+.manifesto .mf-orn::after{bottom:0}
+.manifesto .mf-orn i{position:absolute;top:50%;left:50%;width:7px;height:7px;
+  border:1px solid #2E44FF;background:rgba(46,68,255,.18);transform:translate(-50%,-50%) rotate(45deg)}
+.manifesto .mf-orn i:nth-child(1){margin-left:-24px}
+.manifesto .mf-orn i:nth-child(3){margin-left:24px}
+@media(max-width:700px){
+  .manifesto{min-height:clamp(340px,54vh,520px)}
+  .manifesto .mf-bg img{object-position:50% 40%}
+  .manifesto .mf-line{font-size:clamp(30px,8.6vw,46px)}
+  .manifesto .mf-orn{width:min(240px,74%);height:14px}
+}
