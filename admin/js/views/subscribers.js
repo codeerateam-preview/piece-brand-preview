@@ -1,5 +1,5 @@
-import { select } from '../api.js?v=38';
-import { h, t, num, dataTable, pageHead, dateStr, clear, searchField, icon } from '../ui.js?v=38';
+import { select } from '../api.js?v=39';
+import { h, t, num, dataTable, pageHead, dateStr, clear, searchField, icon } from '../ui.js?v=39';
 
 export async function render(el, params, ctx) {
   const state = { q: '' };
