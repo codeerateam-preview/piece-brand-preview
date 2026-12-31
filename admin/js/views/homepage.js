@@ -1,31 +1,41 @@
-import { select, insert, update, uploadMedia } from '../api.js?v=35';
-import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, mediaUrl } from '../ui.js?v=35';
+import { select, insert, update, uploadMedia } from '../api.js?v=36';
+import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, mediaUrl, icon, thumb } from '../ui.js?v=36';
 
 export async function render(el, params, ctx) {
   const box = h('div');
   el.append(pageHead(t('الصفحة الرئيسية', 'Homepage sections'),
     t('نصوص وصور كل قسم في الرئيسية، وترتيب ظهوره', 'Text and imagery for each homepage section, and the order they appear in'),
-    [h('button', { class: 'btn btn-primary', onClick: () => create() }, t('+ قسم جديد', '+ New section'))]), box);
+    [h('button', { class: 'btn btn-primary', onClick: () => create() }, icon('plus', 'ico'), t('قسم جديد', 'New section'))]), box);
 
   const plain = (v) => (v ? String(v).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '');
 
   async function draw() {
+    clear(box).append(h('div', { class: 'loading' },
+      h('div', { class: 'sk', style: { width: '100%' } }),
+      h('div', { class: 'sk', style: { width: '82%' } })));
     const { data } = await select('homepage_sections', { order: 'sort', asc: true });
     clear(box).append(h('div', { class: 'grid' }, ...data.map((s) => h('div', { class: 'card' },
       h('div', { class: 'card-h' },
-        h('div', null,
-          h('h3', null, plain(LANG === 'ar' ? s.title_ar : s.title_en) || s.key),
-          h('div', { class: 'muted', style: { fontSize: '12px' } }, s.key)),
-        h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center' } },
+        h('div', { class: 'ident' },
+          s.image_url ? thumb(s.image_url) : h('div', { class: 'thumb' }, icon('image', 'ico')),
+          h('div', { style: { minWidth: 0 } },
+            h('h3', { class: 'nw' }, plain(LANG === 'ar' ? s.title_ar : s.title_en) || s.key),
+            h('div', { class: 'sub', style: { fontFamily: 'var(--mono)' } }, `${s.key} · ${t('ترتيب', 'sort')} ${s.sort ?? 0}`))),
+        h('div', { style: { display: 'flex', gap: 'var(--s2)', alignItems: 'center' } },
           badge(s.is_visible ? t('ظاهر', 'visible') : t('مخفي', 'hidden'), s.is_visible ? 'green' : 'gray'),
-          h('button', { class: 'btn btn-ghost btn-sm', onClick: async () => {
-            try { await update('homepage_sections', s.id, { is_visible: !s.is_visible, updated_at: new Date().toISOString() }); draw(); }
-            catch (e) { toast(errText(e), 'bad'); }
-          } }, s.is_visible ? t('إخفاء', 'Hide') : t('إظهار', 'Show')),
-          h('button', { class: 'btn btn-outline btn-sm', onClick: () => edit(s) }, t('تعديل', 'Edit')))),
-      h('div', { class: 'muted', style: { fontSize: '13px' } },
-        plain((LANG === 'ar' ? s.subtitle_ar : s.subtitle_en) || (LANG === 'ar' ? s.body_ar : s.body_en)) || '—'),
-      s.image_url ? h('img', { src: mediaUrl(s.image_url), alt: '', style: { width: '100%', height: '110px', objectFit: 'cover', borderRadius: '10px', marginTop: '10px' } }) : null,
+          h('div', { class: 'row-actions' },
+            h('button', {
+              class: 'icon-btn', title: s.is_visible ? t('إخفاء', 'Hide') : t('إظهار', 'Show'),
+              onClick: async (e) => {
+                e.stopPropagation();
+                try { await update('homepage_sections', s.id, { is_visible: !s.is_visible, updated_at: new Date().toISOString() }); draw(); }
+                catch (err) { toast(errText(err), 'bad'); }
+              },
+            }, icon(s.is_visible ? 'eyeOff' : 'eye', 'ico')),
+            h('button', { class: 'icon-btn', title: t('تعديل', 'Edit'), onClick: (e) => { e.stopPropagation(); edit(s); } },
+              icon('pencil', 'ico'))))),
+      h('p', { class: 'muted', style: { fontSize: 'var(--fs-13)', lineHeight: 1.7, margin: 0 } },
+        plain((LANG === 'ar' ? s.subtitle_ar : s.subtitle_en) || (LANG === 'ar' ? s.body_ar : s.body_en)) || t('مفيش نص لسه', 'No text yet')),
     ))));
   }
 

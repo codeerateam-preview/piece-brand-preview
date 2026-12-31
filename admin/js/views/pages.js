@@ -1,22 +1,44 @@
-import { select, update, insert } from '../api.js?v=35';
-import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, dateStr } from '../ui.js?v=35';
+import { select, update, insert } from '../api.js?v=36';
+import {
+  h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, dateStr, icon, emptyState,
+} from '../ui.js?v=36';
 
 export async function render(el, params, ctx) {
   const box = h('div');
-  el.append(pageHead(t('الصفحات', 'Pages'), t('من نحن، الأسئلة، الشحن، الاسترجاع، تواصل معنا', 'About, FAQ, shipping, returns, contact'),
-    [h('button', { class: 'btn btn-primary', onClick: () => create() }, t('+ صفحة جديدة', '+ New page'))]), box);
+  el.append(pageHead(
+    t('الصفحات', 'Pages'),
+    t('من نحن، الأسئلة، الشحن، الاسترجاع، تواصل معنا', 'About, FAQ, shipping, returns, contact'),
+    [h('button', { class: 'btn btn-primary', onClick: () => create() }, icon('plus', 'ico'), t('صفحة جديدة', 'New page'))]),
+    box);
 
   async function draw() {
+    clear(box).append(h('div', { class: 'loading' },
+      h('div', { class: 'sk', style: { width: '100%' } }),
+      h('div', { class: 'sk', style: { width: '76%' } })));
     const { data } = await select('pages', { order: 'slug', asc: true });
+    if (!data.length) {
+      clear(box).append(emptyState({
+        iconName: 'pages',
+        title: t('مفيش صفحات لسه', 'No pages yet'),
+        text: t('الصفحات هي من نحن والأسئلة والشحن والاسترجاع.', 'Pages are About, FAQ, shipping and returns.'),
+        action: h('button', { class: 'btn btn-primary', onClick: () => create() }, icon('plus', 'ico'), t('صفحة جديدة', 'New page')),
+      }));
+      return;
+    }
     clear(box).append(h('div', { class: 'grid grid-2' }, ...data.map((p) => h('div', { class: 'card' },
       h('div', { class: 'card-h' },
-        h('div', null, h('h3', null, LANG === 'ar' ? p.title_ar : p.title_en), h('div', { class: 'muted', style: { fontSize: '12px' } }, `/${p.slug}`)),
-        h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center' } },
+        h('div', { class: 'ident' },
+          h('div', { class: 'thumb' }, icon('pages', 'ico')),
+          h('div', { style: { minWidth: 0 } },
+            h('h3', { class: 'nw' }, LANG === 'ar' ? p.title_ar : p.title_en),
+            h('div', { class: 'sub' }, `/${p.slug}`))),
+        h('div', { style: { display: 'flex', gap: 'var(--s2)', alignItems: 'center' } },
           badge(p.is_published ? t('منشورة', 'published') : t('مسودة', 'draft'), p.is_published ? 'green' : 'amber'),
-          h('button', { class: 'btn btn-outline btn-sm', onClick: () => edit(p) }, t('تعديل', 'Edit')))),
-      h('p', { class: 'muted', style: { fontSize: '13px', maxHeight: '80px', overflow: 'hidden' } },
-        ((LANG === 'ar' ? p.body_ar : p.body_en) || '').slice(0, 200) || '—'),
-      h('div', { class: 'muted', style: { fontSize: '11.5px' } }, t('آخر تحديث', 'Updated') + ' ' + dateStr(p.updated_at)),
+          h('div', { class: 'row-actions' },
+            h('button', { class: 'icon-btn', title: t('تعديل', 'Edit'), onClick: () => edit(p) }, icon('pencil', 'ico'))))),
+      h('p', { class: 'muted', style: { fontSize: 'var(--fs-13)', lineHeight: 1.7, margin: '0 0 var(--s3)' } },
+        ((LANG === 'ar' ? p.body_ar : p.body_en) || '').slice(0, 180) || t('مفيش محتوى لسه', 'No content yet')),
+      h('div', { class: 'cell-sub' }, `${t('آخر تحديث', 'Updated')} ${dateStr(p.updated_at)}`),
     ))));
   }
 
@@ -35,7 +57,8 @@ export async function render(el, params, ctx) {
           const v = f.read();
           if (!v.slug || !v.title_ar || !v.title_en) throw new Error(t('الرابط والعنوان مطلوبين', 'Slug and titles are required'));
           await insert('pages', v);
-          toast(t('اتعملت', 'Created')); draw();
+          toast(t('اتعملت', 'Created'));
+          draw();
         } },
       ],
     });
@@ -59,7 +82,8 @@ export async function render(el, params, ctx) {
           const v = f.read();
           v.updated_at = new Date().toISOString();
           await update('pages', p.id, v);
-          toast(t('اتحفظت', 'Saved')); draw();
+          toast(t('اتحفظت', 'Saved'));
+          draw();
         } },
       ],
     });

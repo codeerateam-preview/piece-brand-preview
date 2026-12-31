@@ -1,8 +1,8 @@
-import { select, insert, update, remove, slugify } from '../api.js?v=35';
+import { select, insert, update, remove, slugify } from '../api.js?v=36';
 import {
   h, t, LANG, dataTable, badge, pageHead, form, modal, confirmDialog, toast, errText, clear,
   searchField, icon, num,
-} from '../ui.js?v=35';
+} from '../ui.js?v=36';
 
 export async function render(el, params, ctx) {
   const state = { q: '' };
@@ -67,9 +67,9 @@ export async function render(el, params, ctx) {
               h('div', { class: 't' }, (c.depth ? '↳ ' : '') + (LANG === 'ar' ? c.name_ar : c.name_en)),
               h('div', { class: 's' }, `/${c.slug}`))) },
         { label: t('الخصائص', 'Attributes'), render: (c) => badge(num(attrCount(c.id)), attrCount(c.id) ? 'blue' : 'gray') },
-        { label: t('في القائمة', 'In nav'), render: (c) => badge(c.in_nav ? t('ظاهر', 'shown') : t('مخفي', 'hidden'),
+        { label: t('في القائمة', 'In nav'), render: (c) => badge(c.in_nav ? t('موجود', 'listed') : t('مخفي', 'hidden'),
             c.in_nav ? 'green' : 'gray') },
-        { label: t('ظاهر', 'Active'), render: (c) => badge(c.is_active ? t('ظاهر', 'live') : t('متوقف', 'off'),
+        { label: t('الحالة', 'Status'), render: (c) => badge(c.is_active ? t('معروض', 'live') : t('متوقف', 'off'),
             c.is_active ? 'green' : 'gray') },
         { label: t('الترتيب', 'Sort'), num: true, render: (c) => h('span', { class: 'cell-sub tnum' }, num(c.sort)) },
         { label: '', actions: true, render: (c) => h('div', { class: 'row-actions' },

@@ -1,5 +1,5 @@
 /* PIECE admin — DOM + i18n helpers. No framework, no build step. */
-import { icon } from './icons.js?v=35';
+import { icon } from './icons.js?v=36';
 export { icon };
 
 const LANG_KEY = 'piece-admin-lang';
@@ -244,7 +244,8 @@ export function emptyState({ title, text, iconName = 'spark', action } = {}) {
 export function dataTable({ columns, rows, onRowClick, emptyText, emptyTitle, emptyAction, emptyIcon }) {
   if (!rows.length) {
     return h('div', { class: 'table-wrap' }, emptyState({
-      title: emptyTitle || emptyText || t('مفيش حاجة لسه', 'Nothing here yet'),
+      title: emptyTitle || t('مفيش حاجة لسه', 'Nothing here yet'),
+      text: emptyTitle ? emptyText : null,
       iconName: emptyIcon || 'spark', action: emptyAction,
     }));
   }
