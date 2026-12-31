@@ -160,9 +160,10 @@ html,body{overflow-x:clip}
 .icon-btn:hover{background:rgba(22,20,13,.06)}
 
 /* ============================================================ cards */
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s5)}
-.card-h{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s4)}
-.card-h h3{font-size:var(--fs-15);font-weight:700;letter-spacing:-.005em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s5);min-width:0}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s4);min-width:0}
+.card-h>*{min-width:0}
+.card-h h3{font-size:var(--fs-15);font-weight:700;letter-spacing:-.005em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card-h .sub{font-size:var(--fs-12);color:var(--muted);font-weight:400;margin-top:2px}
 .card.flush{padding:0;overflow:hidden}
 .card.flush .card-h{padding:var(--s4) var(--s5);margin:0;border-bottom:1px solid var(--line)}
@@ -170,7 +171,8 @@ html,body{overflow-x:clip}
 .section-title{font-size:var(--fs-11);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);
   font-weight:700;margin:var(--s6) 0 var(--s3)}
 .split{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:var(--s5);align-items:start}
-.grid{display:grid;gap:var(--s4)}
+.grid{display:grid;gap:var(--s4);min-width:0;grid-template-columns:minmax(0,1fr)}
+.grid>*{min-width:0}
 .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -377,8 +379,18 @@ tr:hover .row-actions,tr:focus-within .row-actions,.row-actions:focus-within{opa
   .view{padding:var(--s6) var(--s5) var(--s8)}
   .topbar{padding:0 var(--s5)}
 }
+@media(max-width:430px){
+  .card-h:has(.ident){flex-wrap:wrap;row-gap:var(--s2)}
+  .card-h:has(.ident) .ident{flex:1 1 100%;min-width:0}
+  .card-h:has(.ident) .ident>div{flex:1 1 auto;min-width:0}
+  .card-h:has(.ident) h3,.card-h:has(.ident) .nw{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.45}
+  .card-h:has(.ident)>*:last-child{margin-inline-start:auto}
+}
+@media(max-width:560px){
+  .grid-2,.grid-3,.grid-4{grid-template-columns:minmax(0,1fr)}
+}
 @media(max-width:860px){
-  .app{grid-template-columns:minmax(0,1fr)}
+  .app,[dir=rtl] .app,[dir=ltr] .app{grid-template-columns:minmax(0,1fr)}
   .side{position:fixed;inset-block:0;inset-inline-start:0;width:280px;transform:translateX(100%);
     transition:transform .22s ease;box-shadow:var(--sh-3)}
   [dir=ltr] .side{transform:translateX(-100%)}

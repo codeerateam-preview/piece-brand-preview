@@ -1,6 +1,6 @@
-import { session, myProfile, signIn, signOut, cfg } from './api.js?v=40';
-import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=40';
-import { icon } from './icons.js?v=40';
+import { session, myProfile, signIn, signOut, cfg } from './api.js?v=41';
+import { h, t, setLang, LANG, toast, errText, clear } from './ui.js?v=41';
+import { icon } from './icons.js?v=41';
 
 /* The sidebar mirrors the two jobs of a store admin: what you sell, and what
    you publish. Overview sits alone above both, because it is the one screen
@@ -31,13 +31,13 @@ const NAV = [
 const TITLES = {
   dashboard: ['نظرة عامة', 'Overview'], products: ['المنتجات', 'Products'], categories: ['الأقسام', 'Categories'],
   attributes: ['الخصائص', 'Attributes'], inventory: ['المخزون', 'Inventory'], orders: ['الأوردرات', 'Orders'],
-  customers: ['العملاء', 'Customers'], discounts: ['الكوبونات', 'Discounts'], homepage: ['الصفحة الرئيسية', 'Homepage'],
-  pages: ['الصفحات', 'Pages'], settings: ['إعدادات الموقع', 'Site settings'], subscribers: ['المشتركون', 'Subscribers'],
+  customers: ['العملاء', 'Customers'], discounts: ['الكوبونات', 'Discounts'], homepage: ['الصفحة الرئيسية', 'Homepage', ['الرئيسية', 'Home']],
+  pages: ['الصفحات', 'Pages'], settings: ['إعدادات الموقع', 'Site settings', ['الإعدادات', 'Settings']], subscribers: ['المشتركون', 'Subscribers'],
 };
 /* the four screens worth a permanent slot on a phone */
 const TABS = ['dashboard', 'orders', 'products', 'customers'];
 
-const V = '40';   // bump together with the ?v in index.html so a reload always gets fresh code
+const V = '41';   // bump together with the ?v in index.html so a reload always gets fresh code
 let PROFILE = null;
 
 /* ------------------------------------------------------------------ auth */
@@ -177,12 +177,14 @@ function markActive() {
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.id === id));
   document.querySelectorAll('#tabbar a').forEach((a) => a.classList.toggle('active', a.dataset.id === id));
   const tt = TITLES[id] || TITLES.dashboard;
-  document.getElementById('page-title').textContent = t(tt[0], tt[1]);
+  const narrow = window.innerWidth <= 430 && tt[2];
+  const label = narrow ? t(tt[2][0], tt[2][1]) : t(tt[0], tt[1]);
+  document.getElementById('page-title').textContent = label;
   document.title = `PIECE — ${t(tt[0], tt[1])}`;
   clear(document.getElementById('crumbs')).append(
     h('span', { class: 'crumb-root' }, t('المتجر', 'Store')),
     h('span', { class: 'crumb-sep' }, icon('chevronStart', 'ico')),
-    h('b', null, t(tt[0], tt[1])));
+    h('b', null, label));
 }
 
 function currentRoute() {
