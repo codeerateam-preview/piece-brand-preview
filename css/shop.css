@@ -231,8 +231,8 @@ html[dir="rtl"] .p-back-tag,html[dir="rtl"] .step,html[dir="rtl"] .cart-row .met
 html[dir="rtl"] .sum-total span,html[dir="rtl"] .cart-list .lh,html[dir="rtl"] .b-rail-label,
 html[dir="rtl"] .field label,html[dir="rtl"] .field > span,html[dir="rtl"] .rm,
 html[dir="rtl"] .auth-tabs button,html[dir="rtl"] .b-slot .s-cat,html[dir="rtl"] .dr-item .b-meta,
-html[dir="rtl"] .honest-chip,html[dir="rtl"] .slider-row label,html[dir="rtl"] .tool .t-go,
-html[dir="rtl"] .hstat span,html[dir="rtl"] .lk-eyeb,html[dir="rtl"] .vd-eyeb{
+html[dir="rtl"] .honest-chip,html[dir="rtl"] .slider-row label,
+html[dir="rtl"] .lk-eyeb,html[dir="rtl"] .vd-eyeb{
   font-family:"IBM Plex Sans Arabic","Space Grotesk",sans-serif;
   letter-spacing:normal !important;text-transform:none;
 }
