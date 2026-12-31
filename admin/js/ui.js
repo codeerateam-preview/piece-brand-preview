@@ -1,5 +1,5 @@
 /* PIECE admin — DOM + i18n helpers. No framework, no build step. */
-import { icon } from './icons.js?v=30';
+import { icon } from './icons.js?v=31';
 export { icon };
 
 const LANG_KEY = 'piece-admin-lang';
@@ -265,9 +265,9 @@ export function pager({ page, pageSize, count, onPage }) {
   return h('div', { class: 'pager' },
     h('span', null, t(`${from}–${to} من ${count}`, `${from}–${to} of ${count}`)),
     h('div', { class: 'pgs' },
-      h('button', { class: 'btn btn-outline btn-sm', disabled: page === 0, onClick: () => onPage(page - 1) }, icon('chevronStart', 'ico-sm'), t('السابق', 'Prev')),
+      h('button', { class: 'btn btn-outline btn-sm', disabled: page === 0, onClick: () => onPage(page - 1) }, icon('chevronEnd', 'ico-sm'), t('السابق', 'Prev')),
       h('span', { class: 'tnum' }, `${page + 1} / ${pages}`),
-      h('button', { class: 'btn btn-outline btn-sm', disabled: page + 1 >= pages, onClick: () => onPage(page + 1) }, t('التالي', 'Next'), icon('chevronEnd', 'ico-sm'))));
+      h('button', { class: 'btn btn-outline btn-sm', disabled: page + 1 >= pages, onClick: () => onPage(page + 1) }, t('التالي', 'Next'), icon('chevronStart', 'ico-sm'))));
 }
 
 /* ---------------- formatting ---------------- */

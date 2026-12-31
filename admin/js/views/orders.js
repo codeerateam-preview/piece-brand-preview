@@ -1,8 +1,8 @@
-import { select, selectOne, update, sb } from '../api.js?v=30';
+import { select, selectOne, update, sb } from '../api.js?v=31';
 import {
   h, t, LANG, money, num, dataTable, badge, pageHead, pager, toast, errText, clear, dateStr,
   STATUS_TONE, PAY_TONE, statusLabel, payLabel, form, modal, mediaUrl, comboBox, searchField, icon,
-} from '../ui.js?v=30';
+} from '../ui.js?v=31';
 
 const STATUSES = ['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
 const PAYS = ['unpaid', 'pending_review', 'paid', 'refunded'];
@@ -62,9 +62,6 @@ async function list(el, ctx) {
         { label: t('الإجمالي', 'Total'), num: true, render: (r) => money(r.total, r.currency) },
         { label: t('الدفع', 'Payment'), render: (r) => badge(payLabel(r.payment_status), PAY_TONE[r.payment_status]) },
         { label: t('الحالة', 'Status'), render: (r) => badge(statusLabel(r.status), STATUS_TONE[r.status]) },
-        { label: '', actions: true, render: (r) => h('div', { class: 'row-actions' },
-            h('button', { class: 'icon-btn', title: t('افتح', 'Open'),
-              onClick: (e) => { e.stopPropagation(); location.hash = `#/orders/${r.id}`; } }, icon('chevronStart', 'ico'))) },
       ],
     }), pager({ page: state.page, pageSize: state.pageSize, count: count || 0, onPage: (p) => { state.page = p; draw(); } }));
     countChip.textContent = t(`${num(count || 0)} أوردر`, `${num(count || 0)} orders`);
