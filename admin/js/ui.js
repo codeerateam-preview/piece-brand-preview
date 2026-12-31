@@ -1,5 +1,5 @@
 /* PIECE admin — DOM + i18n helpers. No framework, no build step. */
-import { icon } from './icons.js?v=37';
+import { icon } from './icons.js?v=38';
 export { icon };
 
 const LANG_KEY = 'piece-admin-lang';
@@ -308,6 +308,18 @@ export function thumb(url, cls = 'thumb') {
     img.replaceWith(tile);
   });
   return img;
+}
+
+export function plainText(v, max = 180) {
+  if (!v) return '';
+  const out = String(v)
+    .replace(/\[\[[a-z_]+\]\]/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[#*_>`~]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return max && out.length > max ? out.slice(0, max).trim() + '…' : out;
 }
 
 export function badge(text, tone = 'gray') { return h('span', { class: `badge ${tone}` }, text); }

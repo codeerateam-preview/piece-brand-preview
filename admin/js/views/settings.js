@@ -1,8 +1,8 @@
-import { select, update, insert, remove, sb } from '../api.js?v=37';
+import { select, update, insert, remove, sb } from '../api.js?v=38';
 import {
   h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, money, confirmDialog,
   icon, num, thumb,
-} from '../ui.js?v=37';
+} from '../ui.js?v=38';
 
 /* ---------------------------------------------------------------- shape
    Shipping lives in its own table (owned by the schema, written here):
@@ -72,7 +72,7 @@ export async function render(el, params, ctx) {
         } catch (e) { toast(errText(e), 'bad'); }
       });
       return h('label', { class: 'field' },
-        h('span', null, icon(f.icon, 'ico'), t(f.label[0], f.label[1])),
+        h('span', { class: 'field-label' }, icon(f.icon, 'ico'), t(f.label[0], f.label[1])),
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 'var(--s2)' } }, input, saved));
     });
     return h('div', { class: 'card' },

@@ -1,5 +1,5 @@
-import { select, insert, update, uploadMedia } from '../api.js?v=37';
-import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, mediaUrl, icon, thumb } from '../ui.js?v=37';
+import { select, insert, update, uploadMedia } from '../api.js?v=38';
+import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, mediaUrl, icon, thumb, plainText } from '../ui.js?v=38';
 
 export async function render(el, params, ctx) {
   const box = h('div');
@@ -7,7 +7,20 @@ export async function render(el, params, ctx) {
     t('نصوص وصور كل قسم في الرئيسية، وترتيب ظهوره', 'Text and imagery for each homepage section, and the order they appear in'),
     [h('button', { class: 'btn btn-primary', onClick: () => create() }, icon('plus', 'ico'), t('قسم جديد', 'New section'))]), box);
 
-  const plain = (v) => (v ? String(v).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '');
+  const NAMES = {
+    hero: ['الواجهة', 'Hero'],
+    stats: ['أرقام المتجر', 'Store numbers'],
+    why: ['ليه PIECE', 'Why PIECE'],
+    featured: ['قطع مختارة', 'Featured pieces'],
+    shop: ['تسوّق الكل', 'Shop all'],
+    looks: ['تسوّق الطقم', 'Shop the look'],
+    video: ['الفيديو', 'Video'],
+    instagram: ['إنستجرام', 'Instagram'],
+    reviews: ['آراء العملاء', 'Reviews'],
+    marquee: ['الشريط المتحرك', 'Marquee'],
+  };
+  const nameOf = (key) => (NAMES[key] ? t(NAMES[key][0], NAMES[key][1]) : key);
+  const plain = (v) => plainText(v, 0);
 
   async function draw() {
     clear(box).append(h('div', { class: 'loading' },
@@ -19,7 +32,7 @@ export async function render(el, params, ctx) {
         h('div', { class: 'ident' },
           s.image_url ? thumb(s.image_url) : h('div', { class: 'thumb' }, icon('image', 'ico')),
           h('div', { style: { minWidth: 0 } },
-            h('h3', { class: 'nw' }, plain(LANG === 'ar' ? s.title_ar : s.title_en) || s.key),
+            h('h3', { class: 'nw' }, plain(LANG === 'ar' ? s.title_ar : s.title_en) || nameOf(s.key)),
             h('div', { class: 'sub', style: { fontFamily: 'var(--mono)' } }, `${s.key} · ${t('ترتيب', 'sort')} ${s.sort ?? 0}`))),
         h('div', { style: { display: 'flex', gap: 'var(--s2)', alignItems: 'center' } },
           badge(s.is_visible ? t('ظاهر', 'visible') : t('مخفي', 'hidden'), s.is_visible ? 'green' : 'gray'),

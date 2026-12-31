@@ -1,7 +1,7 @@
-import { select, update, insert } from '../api.js?v=37';
+import { select, update, insert } from '../api.js?v=38';
 import {
-  h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, dateStr, icon, emptyState,
-} from '../ui.js?v=37';
+  h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, dateStr, icon, emptyState, plainText,
+} from '../ui.js?v=38';
 
 export async function render(el, params, ctx) {
   const box = h('div');
@@ -37,7 +37,7 @@ export async function render(el, params, ctx) {
           h('div', { class: 'row-actions' },
             h('button', { class: 'icon-btn', title: t('تعديل', 'Edit'), onClick: () => edit(p) }, icon('pencil', 'ico'))))),
       h('p', { class: 'muted', style: { fontSize: 'var(--fs-13)', lineHeight: 1.7, margin: '0 0 var(--s3)' } },
-        ((LANG === 'ar' ? p.body_ar : p.body_en) || '').slice(0, 180) || t('مفيش محتوى لسه', 'No content yet')),
+        plainText(LANG === 'ar' ? p.body_ar : p.body_en) || t('مفيش محتوى لسه', 'No content yet'),
       h('div', { class: 'cell-sub' }, `${t('آخر تحديث', 'Updated')} ${dateStr(p.updated_at)}`),
     ))));
   }
