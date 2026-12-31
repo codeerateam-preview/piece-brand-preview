@@ -194,6 +194,15 @@ export function form(fields, values = {}) {
         input = h('input', { ...common, type: 'date' });
         input.value = v ? String(v).slice(0, 10) : '';
         break;
+      case 'datetime': {
+        input = h('input', { ...common, type: 'datetime-local' });
+        if (v) {
+          const d = new Date(v);
+          const p2 = (n) => String(n).padStart(2, '0');
+          input.value = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+        }
+        break;
+      }
       case 'file':
         input = h('input', { ...common, type: 'file', accept: f.accept || 'image/*', class: 'file-input' });
         break;
@@ -224,6 +233,7 @@ export function form(fields, values = {}) {
         const raw = el.value.trim();
         out[f.key] = raw === '' ? (f.default ?? {}) : JSON.parse(raw);
       } else if (f.type === 'date') out[f.key] = el.value || null;
+      else if (f.type === 'datetime') out[f.key] = el.value || null;
       else if (f.type === 'file') continue;
       else out[f.key] = el.value === '' ? (f.nullable === false ? '' : null) : el.value;
     }

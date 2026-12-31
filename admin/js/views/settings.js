@@ -85,6 +85,45 @@ export async function render(el, params, ctx) {
         t('الحفظ تلقائي أول ما تسيبي الخانة.', 'Saves by itself as soon as you leave the field.')));
   }
 
+  /* ---------------- flash sale + best sellers ---------------- */
+  function salesCard() {
+    const flash = (map.flash_sale && typeof map.flash_sale === 'object') ? map.flash_sale : { enabled: true, duration_hours: 24 };
+    const best = (map.best_sellers && typeof map.best_sellers === 'object') ? map.best_sellers : { enabled: true, limit: 8 };
+    const save = async (key, value) => {
+      try { await writeSetting(key, value); map[key] = value; toast(t('اتحفظ', 'Saved')); }
+      catch (e) { toast(errText(e), 'bad'); }
+    };
+    const onOff = (key, obj) => {
+      const input = h('input', { type: 'checkbox' });
+      input.checked = obj.enabled !== false;
+      input.addEventListener('change', () => save(key, { ...obj, enabled: input.checked }));
+      return h('label', { class: 'field', style: { display: 'flex', alignItems: 'center', gap: '10px' } },
+        input, h('span', { class: 'field-label', style: { margin: 0 } }, t('السكشن ظاهر', 'Section is on')));
+    };
+    const numberField = (key, obj, prop, label, min) => {
+      const input = h('input', { type: 'number', min, step: 1, value: obj[prop] ?? '' });
+      input.addEventListener('blur', () => {
+        const v = input.value === '' ? null : Number(input.value);
+        save(key, { ...obj, [prop]: v });
+      });
+      return h('label', { class: 'field' }, h('span', { class: 'field-label' }, label), input);
+    };
+    return h('div', { class: 'card' },
+      h('div', { class: 'card-h' },
+        h('div', null,
+          h('h3', null, t('فلاش سيل والأكثر مبيعاً', 'Flash sale and best sellers')),
+          h('div', { class: 'sub' }, t('لو السكشن مقفول أو مفيش قطع، مابيظهرش للعميل خالص.',
+            'A section that is off, or has no pieces, never shows to the customer.')))),
+      h('div', { class: 'form-grid' },
+        onOff('flash_sale', flash),
+        numberField('flash_sale', flash, 'duration_hours', t('مدة الفلاش (ساعات)', 'Flash length (hours)'), 1),
+        onOff('best_sellers', best),
+        numberField('best_sellers', best, 'limit', t('أقصى عدد قطع', 'Max pieces'), 1)),
+      h('p', { class: 'muted', style: { fontSize: 'var(--fs-12)', margin: 'var(--s3) 0 0' } },
+        t('سعر الفلاش ووقته لكل قطعة من صفحة المنتج. اليدوي في الأكثر مبيعاً بيكسب الأوتوماتيك.',
+          'Per-piece flash price and window live on the product page. A manual best-seller rank beats the automatic list.')));
+  }
+
   /* ---------------- shipping ---------------- */
   function shippingCard() {
     const card = h('div', { class: 'card flush' });
@@ -203,6 +242,7 @@ export async function render(el, params, ctx) {
   clear(box).append(
     h('div', { class: 'grid', style: { gap: 'var(--s5)' } },
       paymentCard(),
+      salesCard(),
       shippingCard(),
       otherCard()));
 }

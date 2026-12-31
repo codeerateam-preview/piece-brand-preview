@@ -181,6 +181,11 @@ async function editor(el, id, ctx) {
       { type: 'section', label: t('التسعير والقسم', 'Pricing and category') },
       { key: 'price', label: t('السعر', 'Price'), type: 'number', min: 0 },
       { key: 'compare_at_price', label: t('السعر قبل الخصم', 'Compare-at price'), type: 'number', min: 0, hint: t('لو حبيتي', 'optional') },
+      { type: 'section', label: t('فلاش سيل والأكثر مبيعاً', 'Flash sale and best sellers') },
+      { key: 'flash_price', label: t('سعر الفلاش', 'Flash price'), type: 'number', min: 0, hint: t('سيبيه فاضي = القطعة مش في فلاش', 'empty = not on flash') },
+      { key: 'best_seller_rank', label: t('ترتيب الأكثر مبيعاً (يدوي)', 'Best-seller rank (manual)'), type: 'number', min: 1, hint: t('1 = الأول. اليدوي بيكسب الأوتوماتيك', '1 = first. Manual wins over automatic') },
+      { key: 'flash_starts_at', label: t('الفلاش يبدأ', 'Flash starts'), type: 'datetime' },
+      { key: 'flash_ends_at', label: t('الفلاش ينتهي', 'Flash ends'), type: 'datetime' },
       { key: 'currency', label: t('العملة', 'Currency'), type: 'text', hint: t('EGP افتراضي', 'EGP by default') },
       { key: 'category_id', label: t('القسم', 'Category'), type: 'select',
         options: [...cats.map((c) => ({ value: c.id, label: (c.parent_id ? '— ' : '') + (LANG === 'ar' ? c.name_ar : c.name_en) })),
@@ -194,6 +199,21 @@ async function editor(el, id, ctx) {
       { key: 'seo_description', label: t('وصف SEO', 'SEO description'), type: 'textarea', rows: 2 },
     ], { ...p, tags: (p.tags || []).join(', ') });
 
+    const startBtn = h('button', { class: 'btn btn-outline btn-sm', type: 'button' },
+      t('شغّلي الفلاش لمدة المحفوظة', 'Start the flash for the saved length'));
+    startBtn.addEventListener('click', async () => {
+      let hours = 24;
+      try {
+        const { data } = await select('site_settings', { eq: { key: 'flash_sale' } });
+        if (data && data[0] && data[0].value && data[0].value.duration_hours) hours = Number(data[0].value.duration_hours) || 24;
+      } catch (e) { /* keep 24 */ }
+      const p2 = (n) => String(n).padStart(2, '0');
+      const local = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+      const now = new Date();
+      f.inputs.flash_starts_at.value = local(now);
+      f.inputs.flash_ends_at.value = local(new Date(now.getTime() + hours * 3600 * 1000));
+      toast(t(`الفلاش اتظبط لمدة ${hours} ساعة — اضغطي احفظ`, `Flash set for ${hours} hours — now press Save`));
+    });
     const save = h('button', { class: 'btn btn-primary', type: 'button' }, t('احفظ', 'Save'));
     save.addEventListener('click', async () => {
       let v;
@@ -201,6 +221,9 @@ async function editor(el, id, ctx) {
       v.slug = slugify(v.slug || v.name_en || v.name_ar);
       v.tags = (v.tags || '').split(',').map((s) => s.trim()).filter(Boolean);
       v.compare_at_price = v.compare_at_price || null;
+      ['flash_starts_at', 'flash_ends_at'].forEach((k) => { v[k] = v[k] ? new Date(v[k]).toISOString() : null; });
+      v.flash_price = v.flash_price ? Number(v.flash_price) : null;
+      v.best_seller_rank = v.best_seller_rank ? Number(v.best_seller_rank) : null;
       v.currency = (v.currency || cfg.currency).toUpperCase();
       v.updated_at = new Date().toISOString();
       if (!v.name_ar || !v.name_en || !v.slug) { toast(t('الاسم والرابط لازم', 'Name and slug are required'), 'bad'); return; }
@@ -212,7 +235,7 @@ async function editor(el, id, ctx) {
         paintHead();
       } catch (e) { toast(errText(e), 'bad'); } finally { save.disabled = false; }
     });
-    return h('div', { class: 'card' }, f.node, h('div', { class: 'form-actions' }, save));
+    return h('div', { class: 'card' }, f.node, h('div', { class: 'form-actions' }, startBtn, save));
   }
 
   /* ---------------- media ---------------- */

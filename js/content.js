@@ -86,7 +86,10 @@
     .catch(function () {});
 
   // products: a published product in the database appears without a deploy
-  get('products?select=id,slug,name_en,name_ar,price,status,sort,media:product_media(url,kind,sort),categories(name_en,name_ar)&status=eq.published&order=sort.asc')
+  var PROD_COLS = 'id,slug,name_en,name_ar,price,flash_price,flash_starts_at,flash_ends_at,best_seller_rank,status,sort,media:product_media(url,kind,sort),categories(name_en,name_ar)';
+  var PROD_COLS_OLD = 'id,slug,name_en,name_ar,price,status,sort,media:product_media(url,kind,sort),categories(name_en,name_ar)';
+  get('products?select=' + PROD_COLS + '&status=eq.published&order=sort.asc')
+    .catch(function () { return get('products?select=' + PROD_COLS_OLD + '&status=eq.published&order=sort.asc'); })
     .then(function (rows) {
       if (!Array.isArray(rows) || !rows.length) return;
       if (typeof P === 'undefined') return;
@@ -99,13 +102,25 @@
       // a published piece that the page does not know yet joins it
       rows.forEach(function (r) {
         var key = String(r.slug || '').split('--')[0];
-        if (P.some(function (p) { return p.id === key || p.uuid === r.id; })) return;
+        var known = P.filter(function (p) { return p.id === key || p.uuid === r.id; })[0];
+        if (known) {
+          known.uuid = known.uuid || r.id;
+          known.flash_price = r.flash_price == null ? null : Number(r.flash_price);
+          known.flash_starts_at = r.flash_starts_at || null;
+          known.flash_ends_at = r.flash_ends_at || null;
+          known.best_seller_rank = r.best_seller_rank == null ? null : Number(r.best_seller_rank);
+          return;
+        }
         var m = (r.media || []).slice().sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); })[0];
         P.push({
           id: key || r.id, uuid: r.id,
           name: r.name_en || '', name_ar: r.name_ar || r.name_en || '',
           cat: (r.categories && r.categories.name_en) || 'Pieces',
           price: Number(r.price) || 0,
+          flash_price: r.flash_price == null ? null : Number(r.flash_price),
+          flash_starts_at: r.flash_starts_at || null,
+          flash_ends_at: r.flash_ends_at || null,
+          best_seller_rank: r.best_seller_rank == null ? null : Number(r.best_seller_rank),
           img: (m && m.url) || 'assets/p1.jpg',
           sizes: ['One size'], cut: 'regular',
           fit: '', fit_ar: '', mats: [], mats_ar: [],
@@ -114,6 +129,7 @@
       });
       if (typeof renderGrid === 'function') renderGrid();
       if (typeof syncBadges === 'function') syncBadges();
+      if (typeof renderSalesSections === 'function') renderSalesSections();
     })
     .catch(function () {});
 })();

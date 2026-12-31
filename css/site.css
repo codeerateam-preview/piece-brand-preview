@@ -500,3 +500,27 @@ dialog#qv{max-height:92dvh;overflow:auto;overscroll-behavior:contain}
   .hero-visual--facts .hv-chip b{font-size:18px;line-height:1.5}
   .hero-visual--facts .hv-chip span{font-size:14px;margin-top:6px}
 }
+
+/* ================= flash sale + best sellers ================= */
+#flash,#best{scroll-margin-top:90px}
+.flash-head{display:flex;flex-wrap:wrap;gap:18px 30px;align-items:flex-end;justify-content:space-between;margin-bottom:26px}
+.flash-head .sec{margin-bottom:0}
+.flash-timer-label{font-family:var(--mono);font-size:var(--fs-label);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+html[dir=rtl] .flash-timer-label{letter-spacing:normal;text-transform:none}
+.flash-timer{display:flex;gap:10px}
+.flash-timer .ft-cell{min-width:64px;padding:10px 8px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:center}
+.flash-timer .ft-cell b{display:block;font-family:var(--mono);font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.flash-timer .ft-cell i{display:block;font-style:normal;font-size:10.5px;color:var(--muted);margin-top:4px}
+.flash-rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:16px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.flash-rail .pcard{scroll-snap-align:start}
+.flash-rail::-webkit-scrollbar{height:6px}
+.flash-rail::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+.off-chip{position:absolute;top:10px;inset-inline-start:10px;background:var(--red);color:#fff;font-family:var(--mono);font-size:11px;line-height:1;padding:5px 8px;border-radius:99px}
+.price-was{color:var(--muted);font-size:.82em;margin-inline-start:8px;text-decoration:line-through}
+#best .grid{margin-top:26px}
+@media(max-width:700px){
+  .flash-timer{gap:8px}
+  .flash-timer .ft-cell{min-width:56px;padding:9px 6px}
+  .flash-timer .ft-cell b{font-size:18px}
+  .flash-rail{grid-auto-columns:76%}
+}

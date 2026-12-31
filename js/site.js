@@ -72,7 +72,7 @@ function renderGrid(){
   $("countLine").textContent=`Showing ${list.length} of ${P.length} pieces`;
   if(!list.length){g.innerHTML=`<div class="empty-msg"><b>Nothing matches.</b>Loosen a filter or clear the search — the drop is small on purpose.</div>`;return;}
   list.forEach(p=>{
-    const d=document.createElement("div");d.className="pcard reveal";
+    const d=document.createElement("div");d.className="pcard";
     d.innerHTML=`<div class="p-img">
       <img src="${p.img}" alt="${p.name}" loading="lazy">
       <button class="p-icon p-heart ${wish.some(w=>w.id===p.id)?"active":""}" data-id="${p.id}" aria-label="Wishlist ${p.name}">${heartSvg()}</button>
@@ -82,7 +82,7 @@ function renderGrid(){
     d.querySelector(".p-heart").onclick=e=>{e.stopPropagation();toggleWish(p);};
     d.querySelector(".p-compare").onclick=e=>{e.stopPropagation();toggleCmp(p.id);};
     d.onclick=()=>openQV(p);
-    g.appendChild(d);io.observe(d);
+    g.appendChild(d);
   });
 }
 /* filter bar */
@@ -245,7 +245,7 @@ cta_shop:"Shop the drop",stat1:"pieces in the first edit",stat2:"ways to shop",s
 chip1b:"Sea Dress",chip1s:"EGP 2,600 · S–L",chip2b:"Drop 01 — Cairo Edit",chip2s:P.length+" pieces, first edit",aitag:"More than just a piece",
 
 tools_eyeb:"Why Piece",tools_h2:"Three things we hold to, on every piece",
-tool2t:"Shoppable video",tool2p:"Short films of the edit with sound, pause and fullscreen. The piece on screen stays one tap from your bag.",tool2g:"Watch the drop →",
+flash_eyeb:"Ends soon",flash_h2:"Flash <em>sale.</em>",fl_ends:"Ends in",fl_days:"days",fl_hours:"hrs",fl_mins:"min",fl_secs:"sec",best_eyeb:"Best sellers",best_h2:"The ones <em>that keep going.</em>",tool2t:"Shoppable video",tool2p:"Short films of the edit with sound, pause and fullscreen. The piece on screen stays one tap from your bag.",tool2g:"Watch the drop →",
 tool3t:"Shop the drop",tool3p:"Every piece with its yarn, its size and its price. Filter, search and sort — the grid works for you.",tool3g:"See all pieces →",
 tool4t:"Wishlist & Compare",tool4p:"Heart what you love, then put up to three pieces side by side — price, yarn, size — and pick calmly.",tool4g:"Start comparing →",
 shop_eyeb:"Drop 01 — The Cairo Edit",shop_h2:"Shop all <em>"+P.length+" pieces.</em>",shop_sub:"Every piece shows its yarn, its size and who it is for. Filter, search, compare — the grid works for you.",
@@ -284,7 +284,7 @@ cta_shop:"تسوقي القطع",stat1:"قطعة في أول دفعة",stat2:"ط
 chip1b:"فستان البحر",chip1s:"ج.م 2,600 · S–L",chip2b:"الدفعة الأولى: القاهرة",chip2s:P.length+" قطعة، أول دفعة",aitag:"أكتر من مجرد قطعة",
 
 tools_eyeb:"ليه Piece",tools_h2:"تلات حاجات بنلتزم بيها في كل قطعة",
-tool2t:"مقاطع قصيرة",tool2p:"شوفي القطعة وهي بتتلبس، ووزن الخيط ووقعته على الجسم.",tool2g:"اتفرجي على المقاطع ←",
+flash_eyeb:"لفترة محدودة",flash_h2:"فلاش <em>سيل.</em>",fl_ends:"باقي",fl_days:"يوم",fl_hours:"ساعة",fl_mins:"دقيقة",fl_secs:"ثانية",best_eyeb:"الأكثر مبيعاً",best_h2:"اللي <em>بيتكرر.</em>",tool2t:"مقاطع قصيرة",tool2p:"شوفي القطعة وهي بتتلبس، ووزن الخيط ووقعته على الجسم.",tool2g:"اتفرجي على المقاطع ←",
 tool3t:"تسوقي الدفعة",tool3p:"كل قطعة بخيطها ومقاسها وسعرها، من أول الدفعة لآخرها.",tool3g:"شوفي كل القطع ←",
 tool4t:"المفضلة والمقارنة",tool4p:"حطي لحد 3 قطع جنب بعض، وقارني السعر والخيط والمقاس قبل ما تقرري.",tool4g:"ابدئي المقارنة ←",
 shop_eyeb:"الدفعة الأولى: القاهرة",shop_h2:"تسوقي <em>الـ"+P.length+" قطعة.</em>",shop_sub:"كل قطعة بخيطها ومقاسها وسعرها. صفّي زي ما تحبي وقارني.",
@@ -354,7 +354,7 @@ function applyLang(){
   document.querySelectorAll("#sortSel option").forEach(o=>{o.textContent=t(sortMap[o.value]||o.value);});
   const fp=document.querySelector(".f-price");if(fp)fp.childNodes[0].textContent=t("maxprice")+" ";$("priceLabel").textContent=fmt(fMax);
   $("langBtn").textContent=lang==="ar"?"EN":"ع";
-  renderChips();renderGrid();renderWish();renderBag();renderVideos();
+  renderChips();renderGrid();renderWish();renderBag();renderVideos();renderSalesSections();
   $("cmpCount").textContent=t("cmp_tray")+" ("+cmp.length+")";
 }
 $("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("piece_lang",lang);}catch(e){}applyLang();};
@@ -486,8 +486,12 @@ applyLang();
 function hydrate(){
   if(!REMOTE)return Promise.resolve();
   const h={apikey:CFG.anonKey,Authorization:"Bearer "+CFG.anonKey};
-  return fetch(CFG.url+"/rest/v1/products?select=id,slug,name_en,name_ar,price,stock_mode,stock_qty,sort,categories(name_en,name_ar),product_media(url,sort)&status=eq.published&order=sort.asc",{headers:h})
-    .then(r=>r.ok?r.json():Promise.reject(new Error("catalog "+r.status)))
+  const COLS_NEW="id,slug,name_en,name_ar,price,flash_price,flash_starts_at,flash_ends_at,best_seller_rank,stock_mode,stock_qty,sort,categories(name_en,name_ar),product_media(url,sort)";
+  const COLS_OLD="id,slug,name_en,name_ar,price,stock_mode,stock_qty,sort,categories(name_en,name_ar),product_media(url,sort)";
+  const catalog=cols=>fetch(CFG.url+"/rest/v1/products?select="+cols+"&status=eq.published&order=sort.asc",{headers:h})
+    .then(r=>r.ok?r.json():Promise.reject(new Error("catalog "+r.status)));
+  /* the flash columns arrive with supabase/flash-bestsellers.sql; until it runs the store still loads */
+  return catalog(COLS_NEW).catch(()=>catalog(COLS_OLD))
     .then(rows=>{
       if(!Array.isArray(rows)||!rows.length)return;
       const byPrefix={};rows.forEach(x=>{const k=String(x.slug||"").split("--")[0];byPrefix[k]=x;});
@@ -497,6 +501,10 @@ function hydrate(){
         if(row.name_en)p.name=row.name_en;
         if(row.name_ar)p.name_ar=row.name_ar;
         if(row.price!=null)p.price=+row.price;
+        p.flash_price=row.flash_price==null?null:+row.flash_price;
+        p.flash_starts_at=row.flash_starts_at||null;
+        p.flash_ends_at=row.flash_ends_at||null;
+        p.best_seller_rank=row.best_seller_rank==null?null:+row.best_seller_rank;
         if(row.categories&&row.categories.name_en)p.cat=row.categories.name_en;
         if(row.stock_mode)p.stock_mode=row.stock_mode;
         if(row.stock_qty!=null)p.stock_qty=row.stock_qty;
@@ -508,9 +516,118 @@ function hydrate(){
       if(moved)save();
     })
     .catch(e=>{try{console.warn("catalog:",e.message);}catch(_){}})
-    .then(()=>{renderGrid();renderWish();renderBag();syncBadges();renderVideos();});
+    .then(()=>{renderGrid();renderWish();renderBag();syncBadges();renderVideos();return loadSalesSettings();})
+    .then(()=>renderSalesSections());
+}
+/* ================= FLASH SALE + BEST SELLERS ================= */
+var FLASH={enabled:true,durationHours:24};
+var BEST={enabled:true,limit:8};
+var BEST_AUTO=[];        // product uuids, ranked by real orders (cancelled ones do not count)
+var flashTick=null;
+
+function flashBase(p){return p.list_price!=null?+p.list_price:+p.price;}
+function flashOn(p){
+  if(!p||p.flash_price==null||!p.flash_ends_at)return false;
+  const end=Date.parse(p.flash_ends_at);if(!(end>Date.now()))return false;
+  if(p.flash_starts_at){const st=Date.parse(p.flash_starts_at);if(st&&Date.now()<st)return false;}
+  const base=flashBase(p);
+  return +p.flash_price>0&&+p.flash_price<base;
+}
+/* while a window is open, the sale price is the price the whole store charges */
+function applyFlashPrices(){
+  let live=0;
+  P.forEach(p=>{
+    if(flashOn(p)){
+      if(p.list_price==null)p.list_price=+p.price;
+      p.price=+p.flash_price;p.flash=true;live++;
+    }else if(p.flash){
+      if(p.list_price!=null)p.price=p.list_price;
+      p.flash=false;p.list_price=null;
+    }
+  });
+  return live;
+}
+function flashDeadline(){
+  const ends=P.filter(flashOn).map(p=>Date.parse(p.flash_ends_at)).filter(x=>x>Date.now());
+  return ends.length?Math.min.apply(null,ends):0;
+}
+function flashCard(p){
+  const d=document.createElement("div");d.className="pcard flash-card";
+  const nm=L(p,"name");
+  const off=p.list_price?Math.round((1-(+p.price/+p.list_price))*100):0;
+  d.innerHTML=`<div class="p-img"><img src="${p.img}" alt="${nm}" loading="lazy">
+      ${off>0?`<span class="off-chip">-${off}%</span>`:""}</div>
+    <div class="p-info"><div class="p-cat">${catName(p.cat)}</div><div class="p-name">${nm}</div>
+      <div class="p-price">${fmt(p.price)}${p.list_price?` <s class="price-was">${fmt(p.list_price)}</s>`:""}</div></div>`;
+  d.onclick=()=>openQV(p);
+  return d;
+}
+function renderFlash(){
+  const sec=$("flash");if(!sec||!FLASH)return;
+  const rail=$("flashRail");
+  applyFlashPrices();
+  const items=P.filter(flashOn);
+  if(!FLASH.enabled||!items.length){
+    sec.hidden=true;rail.innerHTML="";
+    if(flashTick){clearInterval(flashTick);flashTick=null;}
+    return;
+  }
+  sec.hidden=false;rail.innerHTML="";
+  items.slice(0,12).forEach(p=>rail.appendChild(flashCard(p)));
+  tickFlash();
+  if(!flashTick)flashTick=setInterval(tickFlash,1000);
+}
+function tickFlash(){
+  const el=$("flashTimer");if(!el)return;
+  const end=flashDeadline();
+  if(!end){renderFlash();return;}
+  const left=Math.max(0,Math.floor((end-Date.now())/1000));
+  const dd=Math.floor(left/86400),hh=Math.floor((left%86400)/3600),mm=Math.floor((left%3600)/60),ss=left%60;
+  const p2=n=>String(n).padStart(2,"0");
+  el.innerHTML=`<span class="ft-cell"><b>${p2(dd)}</b><i>${t("fl_days")}</i></span><span class="ft-cell"><b>${p2(hh)}</b><i>${t("fl_hours")}</i></span><span class="ft-cell"><b>${p2(mm)}</b><i>${t("fl_mins")}</i></span><span class="ft-cell"><b>${p2(ss)}</b><i>${t("fl_secs")}</i></span>`;
+  if(Date.now()>=end)renderFlash();
+}
+function renderBest(){
+  const sec=$("best");if(!sec||!BEST)return;
+  const g=$("bestGrid");
+  const manual=P.filter(p=>p.best_seller_rank!=null).sort((a,b)=>(+a.best_seller_rank)-(+b.best_seller_rank));
+  const auto=BEST_AUTO.map(id=>P.find(p=>p.uuid===id)).filter(Boolean).filter(p=>manual.indexOf(p)<0);
+  const list=manual.concat(auto).slice(0,Math.max(1,BEST.limit||8));
+  if(!BEST.enabled||!list.length){sec.hidden=true;g.innerHTML="";return;}
+  sec.hidden=false;g.innerHTML="";
+  list.forEach(p=>{
+    const nm=L(p,"name");
+    const d=document.createElement("div");d.className="pcard";
+    d.innerHTML=`<div class="p-img"><img src="${p.img}" alt="${nm}" loading="eager">
+        <button class="p-icon p-heart ${wish.some(w=>w.id===p.id)?"active":""}" data-id="${p.id}" aria-label="Wishlist">${heartSvg()}</button></div>
+      <div class="p-info"><div class="p-cat">${catName(p.cat)}</div><div class="p-name">${nm}</div><div class="p-price">${fmt(p.price)}</div></div>`;
+    d.querySelector(".p-heart").onclick=e=>{e.stopPropagation();toggleWish(p);};
+    d.onclick=()=>openQV(p);
+    g.appendChild(d);
+  });
+}
+function renderSalesSections(){renderFlash();renderBest();}
+/* section switches and the flash length live in site_settings, set from the admin */
+function loadSalesSettings(){
+  if(!REMOTE)return Promise.resolve();
+  const h={apikey:CFG.anonKey,Authorization:"Bearer "+CFG.anonKey};
+  const one=k=>fetch(CFG.url+"/rest/v1/site_settings?select=value&key=eq."+k,{headers:h})
+    .then(r=>r.ok?r.json():[]).then(rows=>rows&&rows[0]?rows[0].value:null).catch(()=>null);
+  const rpc=fetch(CFG.url+"/rest/v1/rpc/best_sellers",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},h),body:JSON.stringify({p_limit:50})})
+    .then(r=>r.ok?r.json():[]).catch(()=>[]);
+  return Promise.all([one("flash_sale"),one("best_sellers"),rpc]).then(([f,b,rows])=>{
+    if(f&&typeof f==="object"){
+      if(typeof f.enabled==="boolean")FLASH.enabled=f.enabled;
+      if(f.duration_hours!=null)FLASH.durationHours=+f.duration_hours||24;
+    }
+    if(b&&typeof b==="object"){
+      if(typeof b.enabled==="boolean")BEST.enabled=b.enabled;
+      if(b.limit!=null)BEST.limit=+b.limit||8;
+    }
+    BEST_AUTO=(Array.isArray(rows)?rows:[]).map(r=>r&&r.product_id).filter(Boolean);
+  }).catch(()=>{});
 }
 /* ================= INIT ================= */
-function boot(){renderGrid();renderWish();renderBag();syncBadges();renderVideos();}
+function boot(){renderGrid();renderWish();renderBag();syncBadges();renderVideos();renderSalesSections();}
 boot();hydrate();
 document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
