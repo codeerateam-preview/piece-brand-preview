@@ -239,9 +239,9 @@ function catName(c){return lang==="ar"?(CATS_AR[c]||c):c;}
 const MATS_AR={"Yarn":"الخيط","Hook":"الإبرة","Motif":"الموتيف","Trim":"الحافة","Edge":"الحافة","Pockets":"الجيوب","Brim":"الحافة","Stuffing":"الحشو","Ring":"الحلقة","Set":"المجموعة","Shell":"الخامة","Cut":"القصّة","Care":"العناية","Lining":"البطانة","Fit":"القصّة","Strap":"السير","Sole":"النعل","Size":"المقاس"};
 function matLabel(m){return lang==="ar"?(MATS_AR[m]||m):m;}
 const T={
-en:{title:"Piece — More than just a piece",nav_shop:"Shop",nav_videos:"Shoppable video",search_ph:"Search pieces, materials, moods…",
+en:{title:"Piece — More than just a piece",search_ph:"Search pieces, materials, moods…",
 hero_eyeb:"More than just a piece",hero_h1:"Get dressed,<br><em>not distracted.</em>",hero_lede:"Piece is a Cairo brand of clothes and things for the home, worked by hand in small edits. <b>Shop a whole look straight off the picture</b>, <b>see the pieces in short films</b>, and <b>keep the look together in one bag</b> — before you spend a pound.",
-cta_shop:"Shop the drop",stat1:"pieces in the first edit",stat2:"ways to shop",stat3:"city",statv1:""+P.length,statv2:"2",statv3:"1",
+cta_videos:"Watch the films",hero_tag:"Pieces worked by hand in Cairo, one at a time.",cta_shop:"Shop the drop",stat1:"pieces in the first edit",stat2:"ways to shop",stat3:"city",statv1:""+P.length,statv2:"2",statv3:"1",
 chip1b:"Sea Dress",chip1s:"EGP 2,600 · S–L",chip2b:"Drop 01 — Cairo Edit",chip2s:P.length+" pieces, first edit",aitag:"More than just a piece",
 
 tools_eyeb:"Why Piece",tools_h2:"Three things we hold to, on every piece",
@@ -278,9 +278,9 @@ t_sizedef:"Sized pieces added in a default size — tap any to adjust",t_enterhw
 t_onmann:"— in the fitting room",t_notry:"This piece doesn't go in the fitting room — clothing only",
 t_copied:"Look link copied — send it to a friend",t_lookload:"A shared look was loaded for you",
 size_pre:"Size"},
-ar:{title:"Piece. أكتر من مجرد قطعة",nav_shop:"تسوقي",nav_videos:"مقاطع",search_ph:"دوّري على قطعة، خامة، أو مزاج…",
+ar:{title:"Piece. أكتر من مجرد قطعة",search_ph:"دوّري على قطعة، خامة، أو مزاج…",
 hero_eyeb:"أكتر من مجرد قطعة",hero_h1:"اتلبسي،<br><em>ومتحتاريش.</em>",hero_lede:"قطع بتتعمل بالإيد في القاهرة، واحدة واحدة. شنط وهدوم وحاجات للبيت تفضل معاك سنين.",
-cta_shop:"تسوقي القطع",stat1:"قطعة في أول دفعة",stat2:"طرق للتسوق",stat3:"مدينة",statv1:""+P.length,statv2:"2",statv3:"1",
+cta_videos:"شوفي المقاطع",hero_tag:"قطع بتتعمل بالإيد في القاهرة، واحدة واحدة.",cta_shop:"تسوقي القطع",stat1:"قطعة في أول دفعة",stat2:"طرق للتسوق",stat3:"مدينة",statv1:""+P.length,statv2:"2",statv3:"1",
 chip1b:"فستان البحر",chip1s:"ج.م 2,600 · S–L",chip2b:"الدفعة الأولى: القاهرة",chip2s:P.length+" قطعة، أول دفعة",aitag:"أكتر من مجرد قطعة",
 
 tools_eyeb:"ليه Piece",tools_h2:"تلات حاجات بنلتزم بيها في كل قطعة",
@@ -321,8 +321,8 @@ size_pre:"مقاس"}
 function t(k){return (T[lang]&&T[lang][k])||T.en[k]||k;}
 /* ================= I18N apply ================= */
 const SEL=[
-["nav.main a:nth-child(1)","nav_shop"],["nav.main a:nth-child(2)","nav_videos"],
-[".hero .eyebrow","hero_eyeb"],[".hero h1","hero_h1"],[".hero .lede","hero_lede"],
+[".hero .eyebrow","hero_eyeb"],[".hero h1","hero_h1"],[".hero .tagline","hero_tag"],
+[".hero .cta-row .btn-line","cta_videos"],[".hero-intro .lede","hero_lede"],
 [".cta-row .btn-blue","cta_shop"],[".hstat:nth-child(1) span","stat1"],[".hstat:nth-child(2) span","stat2"],[".hstat:nth-child(3) span","stat3"],[".hstat:nth-child(1) b","statv1"],[".hstat:nth-child(2) b","statv2"],[".hstat:nth-child(3) b","statv3"],
 [".hv-chip.c1 b","chip1b"],[".hv-chip.c1 span","chip1s"],[".hv-chip.c2 b","chip2b"],[".hv-chip.c2 span","chip2s"],[".hv-tag","aitag"],
 [".tools .eyebrow","tools_eyeb"],[".tools h2.sec","tools_h2"],
@@ -651,14 +651,31 @@ document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
     if(mq.addEventListener)mq.addEventListener("change",apply);
     else if(mq.addListener)mq.addListener(apply);
     v.addEventListener("loadeddata",function(){var p=v.play();if(p&&p.catch)p.catch(function(){});});
+  }})();
+
+/* header search: the row itself turns into the field, height never changes */
+(function(){
+  var hd=document.querySelector('.hd');
+  if(!hd)return;
+  var t=document.getElementById('searchToggle');
+  var i=document.getElementById('searchInput')||document.getElementById('pageSearch');
+  var x=document.getElementById('searchClose');
+  if(!t||!i)return;
+  function open(){
+    hd.classList.add('searching');
+    t.setAttribute('aria-expanded','true');
+    setTimeout(function(){try{i.focus();}catch(e){}},60);
   }
-  var t=document.getElementById("searchToggle"),hd=document.querySelector(".hd");
-  if(t&&hd){
-    t.addEventListener("click",function(e){
-      e.preventDefault();
-      var open=hd.classList.toggle("open-search");
-      t.setAttribute("aria-expanded",open?"true":"false");
-      if(open){var i=document.getElementById("searchInput");if(i)setTimeout(function(){i.focus();},30);}
-    });
+  function close(){
+    if(!hd.classList.contains('searching'))return;
+    hd.classList.remove('searching');
+    t.setAttribute('aria-expanded','false');
+    try{t.focus();}catch(e){}
   }
+  t.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();
+    hd.classList.contains('searching')?close():open();});
+  if(x)x.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Esc')close();});
+  document.addEventListener('click',function(e){
+    if(hd.classList.contains('searching')&&!hd.contains(e.target))close();});
 })();
