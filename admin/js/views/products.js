@@ -1,8 +1,8 @@
-import { select, selectOne, insert, update, remove, uploadMedia, cfg, slugify } from '../api.js?v=31';
+import { select, selectOne, insert, update, remove, uploadMedia, cfg, slugify } from '../api.js?v=32';
 import {
   h, t, LANG, money, num, dataTable, badge, pageHead, pager, form, modal, confirmDialog,
   toast, errText, clear, dateStr, STATUS_TONE, mediaUrl, comboBox, searchField, icon,
-} from '../ui.js?v=31';
+} from '../ui.js?v=32';
 
 const STATUS_LABEL = { draft: ['مسودة', 'Draft'], published: ['منشور', 'Published'], hidden: ['مخفي', 'Hidden'] };
 const STATUS_BADGE = { draft: 'amber', published: 'green', hidden: 'gray' };
@@ -24,8 +24,7 @@ async function list(el, ctx) {
   };
   const box = h('div');
   el.append(pageHead(t('المنتجات', 'Products'), t('كل قطعة في المتجر، حالتها ومخزونها', 'Every piece in the store, its status and stock'),
-    [h('a', { class: 'btn btn-primary', href: '#/products/new' }, icon('plus', 'ico'), t('منتج جديد', 'New product'))],
-    t('المتجر', 'Store')), box);
+    [h('a', { class: 'btn btn-primary', href: '#/products/new' }, icon('plus', 'ico'), t('منتج جديد', 'New product'))]), box);
 
   const countChip = h('span', { class: 'count' });
   const toolbar = h('div', { class: 'toolbar' },
@@ -126,21 +125,24 @@ async function editor(el, id, ctx) {
     : await selectOne('products', id);
   if (!p) { el.append(h('div', { class: 'empty' }, t('المنتج مش موجود', 'Product not found'))); return; }
 
-  const head = h('div', { class: 'card-h', style: { marginBottom: '18px' } });
+  const head = h('div');
   const tabsEl = h('div', { class: 'tabs' });
   const bodyEl = h('div');
   el.append(head, tabsEl, bodyEl);
 
   function paintHead() {
     clear(head).append(
-      h('div', null,
-        h('a', { class: 'btn btn-ghost btn-sm', href: '#/products' }, t('→ كل المنتجات', '→ All products')),
-        h('h3', { style: { fontSize: '19px', marginTop: '8px' } }, (LANG === 'ar' ? p.name_ar : p.name_en) || t('منتج جديد', 'New product')),
-        h('div', { class: 'muted', style: { fontSize: '12.5px' } },
-          isNew ? t('لسه متحفظش', 'Not saved yet') : `${t('اتعمل', 'Created')} ${dateStr(p.created_at)}`)),
-      h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center' } },
-        badge(stLabel(p.status), STATUS_BADGE[p.status]),
-        h('a', { class: 'btn btn-outline btn-sm', href: '../index.html', target: '_blank', rel: 'noopener' }, t('المتجر ↗', 'Store ↗'))),
+      pageHead(
+        (LANG === 'ar' ? p.name_ar : p.name_en) || t('منتج جديد', 'New product'),
+        isNew
+          ? t('لسه متحفظش — املأ الأساسيات واحفظ', 'Not saved yet — fill in the basics and save')
+          : `${t('اتعمل', 'Created')} ${dateStr(p.created_at)}${p.updated_at ? ` · ${t('آخر تعديل', 'Updated')} ${dateStr(p.updated_at)}` : ''}`,
+        [
+          badge(stLabel(p.status), STATUS_BADGE[p.status]),
+          h('a', { class: 'btn btn-outline', href: '#/products' }, t('كل المنتجات', 'All products')),
+          h('a', { class: 'btn btn-outline', href: '../index.html', target: '_blank', rel: 'noopener' }, icon('store', 'ico'), t('المتجر', 'Store')),
+        ],
+        t('المنتجات', 'Products')),
     );
   }
 
