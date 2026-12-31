@@ -1,8 +1,8 @@
-import { select, update, insert, remove, sb } from '../api.js?v=43';
+import { select, update, insert, remove, sb } from '../api.js?v=44';
 import {
   h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, money, confirmDialog,
   icon, num, thumb,
-} from '../ui.js?v=43';
+} from '../ui.js?v=44';
 
 /* ---------------------------------------------------------------- shape
    Shipping lives in its own table (owned by the schema, written here):

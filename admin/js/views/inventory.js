@@ -1,8 +1,8 @@
-import { select, update, insert } from '../api.js?v=43';
+import { select, update, insert } from '../api.js?v=44';
 import {
   h, t, LANG, num, dataTable, badge, pageHead, toast, errText, clear, dateStr,
   searchField, icon, modal, form,
-} from '../ui.js?v=43';
+} from '../ui.js?v=44';
 
 export async function render(el, params, ctx) {
   const state = { q: '' };
@@ -75,6 +75,7 @@ export async function render(el, params, ctx) {
     /* a product with no tracked number is not "low" — it is simply untracked */
     const tracked = (p) => p.stock_mode !== 'made_to_order' && p.stock_qty !== null && p.stock_qty !== undefined;
     const lowCount = rows.filter((p) => tracked(p) && p.stock_qty <= (p.low_stock_at ?? 2)).length;
+    const anyTracked = rows.some(tracked);
     countChip.textContent = lowCount
       ? t(`${num(rows.length)} منتج · ${num(lowCount)} قرب يخلص`, `${num(rows.length)} products · ${num(lowCount)} running low`)
       : t(`${num(rows.length)} منتج`, `${num(rows.length)} products`);
@@ -104,6 +105,15 @@ export async function render(el, params, ctx) {
             }, icon('pencil', 'ico'))) },
       ],
     }));
+
+    /* 22 rows of the same grey badge is not an answer — say the one thing that matters */
+    if (rows.length && !anyTracked) {
+      prodBox.insertBefore(h('div', { class: 'note' },
+        icon('inventory', 'ico'),
+        h('span', null, t('المخزون مش متتبَّع لأي قطعة لسه. اضغط ✏️ على أي منتج وسجّل الكمية، والتنبيه هيشتغل لوحده بعد كده.',
+          'Stock is not tracked for any piece yet. Use ✏️ on a product to record its quantity and the low-stock alert starts working.'))),
+      prodBox.firstChild);
+    }
 
     clear(moveBox).append(
       h('div', { class: 'section-title' }, t('آخر الحركات', 'Latest movements')),
