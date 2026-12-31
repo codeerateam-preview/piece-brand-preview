@@ -240,9 +240,7 @@ const MATS_AR={"Yarn":"الخيط","Hook":"الإبرة","Motif":"الموتيف
 function matLabel(m){return lang==="ar"?(MATS_AR[m]||m):m;}
 const T={
 en:{title:"Piece — More than just a piece",search_ph:"Search pieces, materials, moods…",
-hero_eyeb:"More than just a piece",hero_h1:"Get dressed,<br><em>not distracted.</em>",hero_lede:"Piece is a Cairo brand of clothes and things for the home, worked by hand in small edits. <b>Shop a whole look straight off the picture</b>, <b>see the pieces in short films</b>, and <b>keep the look together in one bag</b> — before you spend a pound.",
-cta_videos:"Watch the films",hero_tag:"Pieces worked by hand in Cairo, one at a time.",cta_shop:"Shop the drop",stat1:"pieces in the first edit",stat2:"ways to shop",stat3:"city",statv1:""+P.length,statv2:"2",statv3:"1",
-chip1b:"Sea Dress",chip1s:"EGP 2,600 · S–L",chip2b:"Drop 01 — Cairo Edit",chip2s:P.length+" pieces, first edit",aitag:"More than just a piece",
+cta_videos:"Watch the films",cta_shop:"Shop the drop",chip1b:"Sea Dress",chip1s:"EGP 2,600 · S–L",chip2b:"Drop 01 — Cairo Edit",chip2s:P.length+" pieces, first edit",aitag:"More than just a piece",
 
 tools_eyeb:"Why Piece",tools_h2:"Three things we hold to, on every piece",
 flash_eyeb:"Ends soon",flash_h2:"Flash <em>sale.</em>",fl_ends:"Ends in",fl_days:"days",fl_hours:"hrs",fl_mins:"min",fl_secs:"sec",best_eyeb:"Best sellers",best_h2:"The ones <em>that keep going.</em>",tool2t:"Shoppable video",tool2p:"Short films of the edit with sound, pause and fullscreen. The piece on screen stays one tap from your bag.",tool2g:"Watch the drop →",
@@ -279,9 +277,7 @@ t_onmann:"— in the fitting room",t_notry:"This piece doesn't go in the fitting
 t_copied:"Look link copied — send it to a friend",t_lookload:"A shared look was loaded for you",
 size_pre:"Size"},
 ar:{title:"Piece. أكتر من مجرد قطعة",search_ph:"دوّري على قطعة، خامة، أو مزاج…",
-hero_eyeb:"أكتر من مجرد قطعة",hero_h1:"اتلبسي،<br><em>ومتحتاريش.</em>",hero_lede:"قطع بتتعمل بالإيد في القاهرة، واحدة واحدة. شنط وهدوم وحاجات للبيت تفضل معاك سنين.",
-cta_videos:"شوفي المقاطع",hero_tag:"قطع بتتعمل بالإيد في القاهرة، واحدة واحدة.",cta_shop:"تسوقي القطع",stat1:"قطعة في أول دفعة",stat2:"طرق للتسوق",stat3:"مدينة",statv1:""+P.length,statv2:"2",statv3:"1",
-chip1b:"فستان البحر",chip1s:"ج.م 2,600 · S–L",chip2b:"الدفعة الأولى: القاهرة",chip2s:P.length+" قطعة، أول دفعة",aitag:"أكتر من مجرد قطعة",
+cta_videos:"شوفي المقاطع",cta_shop:"تسوقي القطع",chip1b:"فستان البحر",chip1s:"ج.م 2,600 · S–L",chip2b:"الدفعة الأولى: القاهرة",chip2s:P.length+" قطعة، أول دفعة",aitag:"أكتر من مجرد قطعة",
 
 tools_eyeb:"ليه Piece",tools_h2:"تلات حاجات بنلتزم بيها في كل قطعة",
 flash_eyeb:"لفترة محدودة",flash_h2:"فلاش <em>سيل.</em>",fl_ends:"باقي",fl_days:"يوم",fl_hours:"ساعة",fl_mins:"دقيقة",fl_secs:"ثانية",best_eyeb:"الأكثر مبيعاً",best_h2:"اللي <em>بيتكرر.</em>",tool2t:"مقاطع قصيرة",tool2p:"شوفي القطعة وهي بتتلبس، ووزن الخيط ووقعته على الجسم.",tool2g:"اتفرجي على المقاطع ←",
@@ -321,9 +317,8 @@ size_pre:"مقاس"}
 function t(k){return (T[lang]&&T[lang][k])||T.en[k]||k;}
 /* ================= I18N apply ================= */
 const SEL=[
-[".hero .eyebrow","hero_eyeb"],[".hero h1","hero_h1"],[".hero .tagline","hero_tag"],
-[".hero .cta-row .btn-line","cta_videos"],[".hero-intro .lede","hero_lede"],
-[".cta-row .btn-blue","cta_shop"],[".hstat:nth-child(1) span","stat1"],[".hstat:nth-child(2) span","stat2"],[".hstat:nth-child(3) span","stat3"],[".hstat:nth-child(1) b","statv1"],[".hstat:nth-child(2) b","statv2"],[".hstat:nth-child(3) b","statv3"],
+[".hero .cta-row .btn-line","cta_videos"],
+[".cta-row .btn-blue","cta_shop"],
 [".hv-chip.c1 b","chip1b"],[".hv-chip.c1 span","chip1s"],[".hv-chip.c2 b","chip2b"],[".hv-chip.c2 span","chip2s"],[".hv-tag","aitag"],
 [".tools .eyebrow","tools_eyeb"],[".tools h2.sec","tools_h2"],
 [".tool-grid .tool:nth-child(1) h3","tool2t"],[".tool-grid .tool:nth-child(1) p","tool2p"],[".tool-grid .tool:nth-child(1) .t-go","tool2g"],
