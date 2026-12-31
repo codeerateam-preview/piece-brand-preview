@@ -1,5 +1,8 @@
-import { select, update, insert, remove, sb } from '../api.js?v=36';
-import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, dateStr, money, confirmDialog } from '../ui.js?v=36';
+import { select, update, insert, remove, sb } from '../api.js?v=37';
+import {
+  h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, money, confirmDialog,
+  icon, num, thumb,
+} from '../ui.js?v=37';
 
 /* ---------------------------------------------------------------- shape
    Shipping lives in its own table (owned by the schema, written here):
@@ -8,17 +11,15 @@ import { h, t, LANG, badge, pageHead, form, modal, toast, errText, clear, dateSt
                    is_active bool, sort_order int )
 
    Everything else a customer reads is a site_settings row, one key per value,
-   stored as a JSON string:
-     payment_vodafone_number, payment_instapay_number, payment_instapay_address,
-     payment_instapay_link, contact_link_hub
+   stored as a JSON string.
 ------------------------------------------------------------------------- */
 
 const SETTING_FIELDS = [
-  { key: 'payment_vodafone_number', label: ['رقم فودافون كاش', 'Vodafone Cash number'], ltr: true },
-  { key: 'payment_instapay_number', label: ['رقم إنستاباي', 'InstaPay number'], ltr: true },
-  { key: 'payment_instapay_address', label: ['عنوان إنستاباي', 'InstaPay address'], ltr: true },
-  { key: 'payment_instapay_link', label: ['رابط دفع إنستاباي', 'InstaPay payment link'], ltr: true },
-  { key: 'contact_link_hub', label: ['رابط التواصل (لينك هَب)', 'Contact link hub'], ltr: true },
+  { key: 'payment_vodafone_number', label: ['رقم فودافون كاش', 'Vodafone Cash number'], ltr: true, icon: 'money' },
+  { key: 'payment_instapay_number', label: ['رقم إنستاباي', 'InstaPay number'], ltr: true, icon: 'money' },
+  { key: 'payment_instapay_address', label: ['عنوان إنستاباي', 'InstaPay address'], ltr: true, icon: 'mail' },
+  { key: 'payment_instapay_link', label: ['رابط دفع إنستاباي', 'InstaPay payment link'], ltr: true, icon: 'external' },
+  { key: 'contact_link_hub', label: ['رابط التواصل (لينك هَب)', 'Contact link hub'], ltr: true, icon: 'external' },
 ];
 const KNOWN = SETTING_FIELDS.map((f) => f.key);
 
@@ -36,10 +37,14 @@ async function writeSetting(key, value) {
 
 export async function render(el, params, ctx) {
   const box = h('div');
-  el.append(pageHead(t('إعدادات الموقع', 'Site settings'),
+  el.append(pageHead(
+    t('إعدادات الموقع', 'Site settings'),
     t('الشحن والمحافظ وبيانات التواصل — المتجر بيقراها من هنا مباشرة، مش مكتوبة في الكود',
-      'Shipping, wallets and contact details — the store reads them here, never hardcoded')), box);
-  clear(box).append(h('div', { class: 'loading' }, '…'));
+      'Shipping, wallets and contact details — the store reads them here, never hardcoded')),
+    box);
+  clear(box).append(h('div', { class: 'loading' },
+    h('div', { class: 'sk', style: { width: '100%' } }),
+    h('div', { class: 'sk', style: { width: '72%' } })));
 
   let zones = [];
   let zonesError = null;
@@ -48,217 +53,156 @@ export async function render(el, params, ctx) {
     zones = data;
   } catch (e) { zonesError = e; }
 
-  const { map, rows } = await readSettings();
-  const rest = rows.filter((r) => !KNOWN.includes(r.key));
+  const { map, rows: settingRows } = await readSettings();
+  const rest = settingRows.filter((r) => !KNOWN.includes(r.key));
 
-  /* ---------------- shipping zones ---------------- */
-  const shipCard = h('div', { class: 'card' });
-
-  async function saveZone(z, patch) {
-    try {
-      await update('shipping_zones', z.id, patch);
-      Object.assign(z, patch);
-      toast(t('اتحفظ', 'Saved'), 'ok');
-    } catch (e) { toast(errText(e), 'bad'); paintShipping(); }
-  }
-
-  function govEditor(z) {
-    const wrap = h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' } });
-    const addInput = h('input', { type: 'text', placeholder: t('أضف محافظة', 'add governorate'),
-      style: { width: '130px', padding: '4px 8px', fontSize: '12.5px' } });
-    const add = async () => {
-      const v = addInput.value.trim();
-      if (!v) return;
-      const next = [...(z.governorates || []), v];
-      addInput.value = '';
-      await saveZone(z, { governorates: next });
-      paintShipping();
-    };
-    addInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
-    (z.governorates || []).forEach((g, i) => wrap.append(h('span', {
-      class: 'badge gray', style: { gap: '6px', padding: '4px 8px' },
-    }, g, h('button', {
-      class: 'icon-btn', style: { fontSize: '13px', padding: '0 2px', lineHeight: '1' }, title: t('شيل', 'Remove'),
-      onClick: async () => {
-        const next = z.governorates.filter((_, j) => j !== i);
-        await saveZone(z, { governorates: next });
-        paintShipping();
-      },
-    }, '×'))));
-    wrap.append(h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '2px', whiteSpace: 'nowrap' } },
-      addInput, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onClick: add }, '+')));
-    return wrap;
-  }
-
-  function paintShipping() {
-    if (zonesError) {
-      clear(shipCard).append(
-        h('div', { class: 'card-h' }, h('h3', null, t('الشحن', 'Shipping'))),
-        h('p', { class: 'muted' }, t('جدول مناطق الشحن لسه مش موجود في قاعدة البيانات. محتاج يتعمل الأول (shipping_zones).',
-          'The shipping zones table does not exist in the database yet. It needs creating first (shipping_zones).')),
-        h('pre', { style: { background: 'var(--cream)', border: '1px solid var(--line)', borderRadius: '10px', padding: '12px', fontSize: '11.5px', overflow: 'auto', direction: 'ltr', textAlign: 'left' } },
-          `create table shipping_zones (\n  id uuid primary key default gen_random_uuid(),\n  name_ar text not null,\n  name_en text not null,\n  cost_egp numeric(10,2) not null,\n  governorates text[] not null,\n  is_active boolean not null default true,\n  sort_order int not null default 0\n);`));
-      return;
-    }
-
-    const rows = zones.map((z, idx) => {
-      const nameAr = h('input', { type: 'text', value: z.name_ar || '', style: { minWidth: '165px' } });
-      const nameEn = h('input', { type: 'text', value: z.name_en || '', style: { minWidth: '165px' } });
-      const cost = h('input', { type: 'number', min: '0', step: 'any', value: z.cost_egp ?? '', style: { width: '90px' } });
-      nameAr.addEventListener('blur', () => { if (nameAr.value !== z.name_ar) saveZone(z, { name_ar: nameAr.value.trim() }); });
-      nameEn.addEventListener('blur', () => { if (nameEn.value !== z.name_en) saveZone(z, { name_en: nameEn.value.trim() }); });
-      cost.addEventListener('blur', () => { if (Number(cost.value) !== Number(z.cost_egp)) saveZone(z, { cost_egp: Number(cost.value || 0) }); });
-      const active = h('input', { type: 'checkbox' });
-      active.checked = z.is_active !== false;
-      active.addEventListener('change', () => saveZone(z, { is_active: active.checked }));
-      return h('tr', null,
-        h('td', null, nameAr),
-        h('td', null, nameEn),
-        h('td', { class: 'num' }, cost),
-        h('td', null, govEditor(z)),
-        h('td', null, h('label', { class: 'check' }, active, h('span', null, z.is_active !== false ? t('مفعّل', 'active') : t('موقوف', 'off')))),
-        h('td', null, h('div', { style: { display: 'flex', gap: '2px' } },
-          h('button', { class: 'btn btn-ghost btn-icon', title: t('فوق', 'Move up'), disabled: idx === 0,
-            onClick: async () => { await swap(idx, idx - 1); } }, '↑'),
-          h('button', { class: 'btn btn-ghost btn-icon', title: t('تحت', 'Move down'), disabled: idx === zones.length - 1,
-            onClick: async () => { await swap(idx, idx + 1); } }, '↓'),
-          h('button', { class: 'btn btn-ghost btn-icon', title: t('امسح', 'Delete'), onClick: async () => {
-            if (!(await confirmDialog(t(`تحذف منطقة "${z.name_ar}"؟`, `Delete the zone "${z.name_en}"?`), { danger: true, label: t('امسح', 'Delete') }))) return;
-            try { await remove('shipping_zones', z.id); zones = zones.filter((x) => x.id !== z.id); toast(t('اتحذفت', 'Deleted')); paintShipping(); }
-            catch (e) { toast(errText(e), 'bad'); }
-          } }, '🗑'))),
-      );
+  /* ---------------- payment + contact ---------------- */
+  function paymentCard() {
+    const fields = SETTING_FIELDS.map((f) => {
+      const input = h('input', { type: 'text', dir: f.ltr ? 'ltr' : 'rtl', value: map[f.key] ?? '' });
+      const saved = h('span', { class: 'cell-sub', style: { opacity: 0, transition: 'opacity .15s' } }, t('اتحفظ', 'saved'));
+      input.addEventListener('blur', async () => {
+        const v = input.value.trim();
+        if (v === String(map[f.key] ?? '')) return;
+        try {
+          await writeSetting(f.key, v);
+          map[f.key] = v;
+          saved.style.opacity = 1;
+          setTimeout(() => { saved.style.opacity = 0; }, 1600);
+        } catch (e) { toast(errText(e), 'bad'); }
+      });
+      return h('label', { class: 'field' },
+        h('span', null, icon(f.icon, 'ico'), t(f.label[0], f.label[1])),
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: 'var(--s2)' } }, input, saved));
     });
-
-    async function swap(i, j) {
-      const a = zones[i], b = zones[j];
-      try {
-        await update('shipping_zones', a.id, { sort_order: b.sort_order ?? j });
-        await update('shipping_zones', b.id, { sort_order: a.sort_order ?? i });
-        const { data } = await select('shipping_zones', { order: 'sort_order', asc: true });
-        zones = data; paintShipping();
-      } catch (e) { toast(errText(e), 'bad'); }
-    }
-
-    clear(shipCard).append(
+    return h('div', { class: 'card' },
       h('div', { class: 'card-h' },
         h('div', null,
-          h('h3', null, t('مناطق الشحن', 'Shipping zones')),
-          h('div', { class: 'muted', style: { fontSize: '12.5px' } },
-            t('التكلفة بتتحدد من محافظة العميل. أي تعديل بيتحفظ على طول.', 'The cost comes from the customer governorate. Every edit saves immediately.'))),
-        h('button', { class: 'btn btn-primary btn-sm', onClick: () => editZone(null) }, t('+ منطقة', '+ Zone'))),
-      zones.length
-        ? h('div', { class: 'table-wrap' }, h('table', null,
-            h('thead', null, h('tr', null,
-              h('th', null, t('الاسم عربي', 'Name (AR)')),
-              h('th', null, t('الاسم إنجليزي', 'Name (EN)')),
-              h('th', { class: 'num' }, t('التكلفة (ج.م)', 'Cost (EGP)')),
-              h('th', null, t('المحافظات', 'Governorates')),
-              h('th', null, t('الحالة', 'Active')),
-              h('th', null, ''))),
-            h('tbody', null, ...rows)))
-        : h('p', { class: 'muted' }, t('مفيش مناطق شحن. ضيف أول منطقة.', 'No shipping zones yet. Add the first one.')),
-    );
+          h('h3', null, t('الدفع والتواصل', 'Payment and contact')),
+          h('div', { class: 'sub' }, t('المتجر بيعرض الأرقام دي للعميل في الشيك أوت.', 'The store shows these to the customer at checkout.')))),
+      h('div', { class: 'form-grid' }, ...fields),
+      h('p', { class: 'muted', style: { fontSize: 'var(--fs-12)', margin: 'var(--s3) 0 0' } },
+        t('الحفظ تلقائي أول ما تسيبي الخانة.', 'Saves by itself as soon as you leave the field.')));
   }
 
-  function editZone(z) {
-    const govText = h('textarea', { rows: 4, placeholder: t('كل محافظة في سطر', 'one governorate per line') });
-    govText.value = (z?.governorates || []).join('\n');
-    const f = form([
-      { key: 'name_ar', label: t('الاسم عربي', 'Name (Arabic)') },
-      { key: 'name_en', label: t('الاسم إنجليزي', 'Name (English)') },
-      { key: 'cost_egp', label: t('التكلفة بالجنيه', 'Cost (EGP)'), type: 'number', min: 0 },
-      { key: 'sort_order', label: t('الترتيب', 'Sort order'), type: 'number' },
-    ], z || { cost_egp: 0, sort_order: zones.length });
-    const body = h('div', null, f.node,
-      h('label', { class: 'field full', style: { marginTop: '12px' } },
-        h('span', null, t('المحافظات اللي بتغطيها', 'Governorates it covers')), govText));
-    modal({
-      title: z ? t('تعديل منطقة', 'Edit zone') : t('منطقة جديدة', 'New zone'), wide: true, body,
-      actions: [
-        { label: t('بلاش', 'Cancel') },
-        { label: t('احفظ', 'Save'), class: 'btn-primary', onClick: async () => {
-          const v = f.read();
-          v.governorates = govText.value.split('\n').map((s) => s.trim()).filter(Boolean);
-          if (!v.name_ar || !v.name_en) throw new Error(t('الاسم مطلوب', 'Both names are required'));
-          if (z) await update('shipping_zones', z.id, v);
-          else await insert('shipping_zones', v);
-          const { data } = await select('shipping_zones', { order: 'sort_order', asc: true });
-          zones = data; toast(t('اتحفظ', 'Saved')); paintShipping();
-        } },
-      ],
-    });
-  }
-
-  /* ---------------- payments + contact ---------------- */
-  const payCard = h('div', { class: 'card' });
-  const payInputs = {};
-  const fields = SETTING_FIELDS.map((f) => {
-    const input = h('input', { type: 'text', dir: f.ltr ? 'ltr' : 'auto' });
-    input.value = map[f.key] ?? '';
-    payInputs[f.key] = input;
-    return h('label', { class: 'field' }, h('span', null, t(f.label[0], f.label[1])), input);
-  });
-  const savePay = h('button', { class: 'btn btn-primary' }, t('احفظ البيانات', 'Save details'));
-  savePay.addEventListener('click', async () => {
-    savePay.disabled = true;
-    try {
-      for (const f of SETTING_FIELDS) await writeSetting(f.key, payInputs[f.key].value.trim());
-      toast(t('اتحفظت', 'Saved'));
-    } catch (e) { toast(errText(e), 'bad'); } finally { savePay.disabled = false; }
-  });
-  payCard.append(
-    h('div', { class: 'card-h' },
+  /* ---------------- shipping ---------------- */
+  function shippingCard() {
+    const card = h('div', { class: 'card flush' });
+    const head = h('div', { class: 'card-h' },
       h('div', null,
-        h('h3', null, t('بيانات الدفع والتواصل', 'Payment and contact details')),
-        h('div', { class: 'muted', style: { fontSize: '12.5px' } },
-          t('المتجر بيقرا القيم دي من هنا. لو غيّرتي رقم، بيتغير في كل الصفحات.',
-            'The store reads these values from here. Change a number once and it changes everywhere.')))),
-    h('div', { class: 'form-grid' }, ...fields),
-    h('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: '16px' } }, savePay),
-  );
+        h('h3', null, t('مناطق الشحن', 'Shipping zones')),
+        h('div', { class: 'sub' }, t('كل منطقة بتحمل سعرها وقايمة المحافظات اللي بتغطيها.', 'Each zone carries its own price and the governorates it covers.'))),
+      h('button', { class: 'btn btn-outline btn-sm', onClick: () => editZone(null) }, icon('plus', 'ico'), t('منطقة', 'Zone')));
 
-  /* ---------------- any other settings ---------------- */
-  const otherCard = h('div', { class: 'card' });
-  function paintOthers() {
-    clear(otherCard).append(
+    function paint() {
+      clear(card);
+      card.append(head);
+      if (zonesError) {
+        card.append(h('div', { class: 'empty' },
+          h('div', { class: 'cell-main' }, t('جدول مناطق الشحن مش موجود في قاعدة البيانات.', 'The shipping_zones table is missing.')),
+          h('p', null, t('لازم يتعمل الأول قبل ما الشحن يشتغل.', 'It has to exist before shipping works.'))));
+        return;
+      }
+      if (!zones.length) {
+        card.append(h('div', { class: 'empty' },
+          h('div', { class: 'cell-main' }, t('مفيش مناطق شحن', 'No shipping zones')),
+          h('p', null, t('من غير منطقة واحدة، الشيك أوت مش هيحسب شحن.', 'Without a zone, checkout cannot price delivery.')),
+          h('button', { class: 'btn btn-primary', onClick: () => editZone(null) }, icon('plus', 'ico'), t('أول منطقة', 'First zone'))));
+        return;
+      }
+      card.append(h('div', { class: 'table-wrap', style: { border: 0, borderRadius: 0 } }, h('table', null,
+        h('thead', null, h('tr', null,
+          h('th', null, t('المنطقة', 'Zone')),
+          h('th', { class: 'num' }, t('السعر', 'Cost')),
+          h('th', null, t('المحافظات', 'Governorates')),
+          h('th', null, t('الحالة', 'Status')),
+          h('th', null, ''))),
+        h('tbody', null, ...zones.map((z) => h('tr', null,
+          h('td', { class: 'cell-ident' }, h('div', { class: 'ident' },
+            h('div', { class: 'thumb' }, icon('inventory', 'ico')),
+            h('div', { style: { minWidth: 0 } },
+              h('div', { class: 't' }, LANG === 'ar' ? z.name_ar : z.name_en),
+              h('div', { class: 's' }, LANG === 'ar' ? z.name_en : z.name_ar)))),
+          h('td', { class: 'num' }, money(z.cost_egp)),
+          h('td', null, h('div', { class: 'chip-row' },
+            ...(z.governorates || []).slice(0, 4).map((g) => h('span', { class: 'chip' }, g)),
+            (z.governorates || []).length > 4 ? h('span', { class: 'chip more' }, `+${num(z.governorates.length - 4)}`) : null)),
+          h('td', null, badge(z.is_active !== false ? t('مفعّلة', 'active') : t('موقوفة', 'off'),
+            z.is_active !== false ? 'green' : 'gray')),
+          h('td', { class: 'cell-actions' }, h('div', { class: 'row-actions' },
+            h('button', { class: 'icon-btn', title: t('تعديل', 'Edit'), onClick: () => editZone(z) }, icon('pencil', 'ico')),
+            h('button', { class: 'icon-btn', title: t('امسح', 'Delete'), onClick: async () => {
+              if (!(await confirmDialog(t(`تحذف منطقة ${z.name_ar}؟`, `Delete zone ${z.name_en}?`),
+                { danger: true, label: t('امسح', 'Delete') }))) return;
+              try { await remove('shipping_zones', z.id); zones = zones.filter((x) => x.id !== z.id); toast(t('اتحذفت', 'Deleted')); paint(); }
+              catch (e) { toast(errText(e), 'bad'); }
+            } }, icon('trash', 'ico'))))))))));
+    }
+
+    function editZone(z) {
+      const f = form([
+        { key: 'name_ar', label: t('الاسم بالعربي', 'Name (Arabic)') },
+        { key: 'name_en', label: t('الاسم بالإنجليزي', 'Name (English)') },
+        { key: 'cost_egp', label: t('سعر الشحن (جنيه)', 'Shipping cost (EGP)'), type: 'number', min: 0 },
+        { key: 'sort_order', label: t('الترتيب', 'Sort'), type: 'number' },
+        { key: 'governorates', label: t('المحافظات', 'Governorates'), type: 'textarea', rows: 6, full: true,
+          hint: t('محافظة في كل سطر، أو بينهم فاصلة', 'one per line, or comma separated') },
+        { key: 'is_active', label: t('مفعّلة', 'Active'), type: 'checkbox', full: true },
+      ], {
+        ...(z || { is_active: true, cost_egp: 0, sort_order: zones.length * 10 }),
+        governorates: (z?.governorates || []).join('\n'),
+      });
+      modal({
+        title: z ? t(`تعديل منطقة ${z.name_ar}`, `Edit zone ${z.name_en}`) : t('منطقة شحن جديدة', 'New shipping zone'),
+        body: f.node,
+        actions: [
+          { label: t('بلاش', 'Cancel') },
+          { label: t('احفظ', 'Save'), class: 'btn-primary', onClick: async () => {
+            const v = f.read();
+            v.governorates = String(v.governorates || '')
+              .split(/[\n,،]+/).map((x) => x.trim()).filter(Boolean);
+            if (!v.name_ar || !v.name_en) throw new Error(t('الاسم مطلوب', 'A name is required'));
+            if (z) {
+              const saved = await update('shipping_zones', z.id, v);
+              zones = zones.map((x) => (x.id === z.id ? saved : x));
+            } else {
+              const saved = await insert('shipping_zones', v);
+              zones = [...zones, saved];
+            }
+            toast(t('اتحفظ', 'Saved'));
+            paint();
+          } },
+        ],
+      });
+    }
+
+    paint();
+    return card;
+  }
+
+  /* ---------------- other keys ---------------- */
+  function otherCard() {
+    if (!rest.length) return null;
+    return h('div', { class: 'card' },
       h('div', { class: 'card-h' },
-        h('h3', null, t('إعدادات أخرى', 'Other settings')),
-        h('button', { class: 'btn btn-outline btn-sm', onClick: () => editOther(null) }, t('+ إعداد', '+ Setting'))),
-      rest.length
-        ? h('div', { class: 'grid', style: { gap: '12px' } }, ...rest.map((s) => h('div', null,
-            h('div', { class: 'card-h', style: { marginBottom: '6px' } },
-              h('div', null, h('strong', null, s.key), h('span', { class: 'cell-sub' }, ' · ' + dateStr(s.updated_at))),
-              h('button', { class: 'btn btn-ghost btn-sm', onClick: () => editOther(s) }, t('تعديل', 'Edit'))),
-            h('pre', { style: { margin: '0', background: 'var(--cream)', border: '1px solid var(--line)', borderRadius: '10px', padding: '10px', fontSize: '11.5px', overflow: 'auto', maxHeight: '110px', direction: 'ltr', textAlign: 'left' } },
-              JSON.stringify(s.value, null, 2)))))
-        : h('p', { class: 'muted' }, t('مفيش إعدادات تانية', 'No other settings')),
-    );
-  }
-  function editOther(s) {
-    const f = form([
-      { key: 'key', label: t('المفتاح', 'Key'), full: true, disabled: !!s },
-      { key: 'value', label: t('القيمة JSON', 'Value (JSON)'), type: 'json', full: true, rows: 10 },
-    ], s || { value: '' });
-    modal({
-      title: s ? t(`تعديل ${s.key}`, `Edit ${s.key}`) : t('إعداد جديد', 'New setting'), wide: true, body: f.node,
-      actions: [
-        { label: t('بلاش', 'Cancel') },
-        { label: t('احفظ', 'Save'), class: 'btn-primary', onClick: async () => {
-          let v;
-          try { v = f.read(); } catch (e) { throw new Error(t('JSON غير صحيح', 'Invalid JSON')); }
-          if (!v.key && s) v.key = s.key;   // the key field is disabled when editing, so read() drops it
-          if (!v.key) throw new Error(t('لازم المفتاح', 'Key is required'));
-          await writeSetting(v.key, v.value);
-          const fresh = await readSettings();
-          rest.length = 0; rest.push(...fresh.rows.filter((r) => !KNOWN.includes(r.key)));
-          toast(t('اتحفظ', 'Saved')); paintOthers();
-        } },
-      ],
-    });
+        h('div', null,
+          h('h3', null, t('مفاتيح تانية', 'Other settings')),
+          h('div', { class: 'sub' }, t('أي مفتاح في site_settings المتجر بيقراه.', 'Any other site_settings key the store reads.')))),
+      h('div', null, ...rest.map((r) => {
+        const input = h('input', { type: 'text', value: r.value ?? '', dir: 'ltr' });
+        input.addEventListener('blur', async () => {
+          if (input.value === String(r.value ?? '')) return;
+          try { await writeSetting(r.key, input.value); r.value = input.value; toast(t('اتحفظ', 'Saved')); }
+          catch (e) { toast(errText(e), 'bad'); }
+        });
+        return h('label', { class: 'field', style: { marginBottom: 'var(--s3)' } },
+          h('span', { style: { fontFamily: 'var(--mono)' } }, r.key), input);
+      })));
   }
 
-  paintShipping();
-  paintOthers();
-  clear(box).append(h('div', { class: 'grid', style: { gap: '16px' } }, shipCard, payCard, otherCard));
+  clear(box).append(
+    h('div', { class: 'grid', style: { gap: 'var(--s5)' } },
+      paymentCard(),
+      shippingCard(),
+      otherCard()));
 }

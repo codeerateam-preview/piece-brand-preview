@@ -1,8 +1,8 @@
-import { select, insert, update, remove } from '../api.js?v=36';
+import { select, insert, update, remove } from '../api.js?v=37';
 import {
   h, t, LANG, money, num, dataTable, badge, pageHead, form, modal, confirmDialog, toast,
   errText, clear, dateStr, searchField, icon, emptyState,
-} from '../ui.js?v=36';
+} from '../ui.js?v=37';
 
 export async function render(el, params, ctx) {
   const state = { q: '' };
@@ -76,7 +76,6 @@ export async function render(el, params, ctx) {
       iconName: 'discounts',
       title: t('مفيش كوبونات لسه', 'No discount codes yet'),
       text: t('أول كود تعمليه هيظهر هنا مع استخدامه وصلاحيته.', 'Your first code shows up here with its usage and window.'),
-      action: h('button', { class: 'btn btn-primary', onClick: () => edit(null) }, icon('plus', 'ico'), t('كوبون جديد', 'New code')),
     }));
   }
 
