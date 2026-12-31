@@ -21,10 +21,6 @@
     if (!el) return;
     if (asHtml) el.innerHTML = text; else el.textContent = text;
   }
-  // the tools section carries three cards now: keep the CMS line, fix its count
-  function threeOf(t) {
-    return String(t || '').replace(/^Four\b/, 'Three').replace(/^أربع/, 'تلات');
-  }
   function get(path) {
     return fetch(CFG.url + '/rest/v1/' + path, { headers: H, cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
@@ -35,16 +31,10 @@
   function applySections() {
     var hero = SECTIONS.hero;
     if (hero) {
-      put('.hero .eyebrow', pick(hero, 'subtitle'));
-      put('.hero h1', pick(hero, 'title'), true);
-      put('.hero-intro .lede', pick(hero, 'body'), true);
       var cta = document.querySelector('.cta-row .btn-blue');
       var label = pick(hero, 'cta_label');
       if (cta && label) { cta.textContent = label; if (hero.cta_url) cta.setAttribute('href', hero.cta_url); }
       var st = hero.settings || {};
-      var tag = st['tagline_' + lang()] || hero['tagline_' + lang()] ||
-        (lang() === 'ar' ? 'قطع بتتعمل بالإيد في القاهرة، واحدة واحدة.' : 'Pieces worked by hand in Cairo, one at a time.');
-      put('.hero .tagline', tag);
       var cta2 = document.querySelector('.hero .cta-row .btn-line');
       if (cta2) {
         var l2 = st['cta2_label_' + lang()] ||
@@ -52,20 +42,7 @@
         if (l2) cta2.textContent = l2;
         cta2.setAttribute('href', st.cta2_url || '#videos');
       }
-      var stats = st['stats_' + lang()];
-      if (stats && stats.length) {
-        var box = document.querySelector('.hero-intro .hero-stats');
-        if (box) {
-          box.innerHTML = stats.map(function (row) {
-            var b = row[0] == null ? '' : String(row[0]);
-            var t = row[1] == null ? '' : String(row[1]);
-            return '<div class="hstat"><b>' + b + '</b><span>' + t + '</span></div>';
-          }).join('');
-        }
-      }
     }
-    var why = SECTIONS.why;
-    if (why) { put('.tools .eyebrow', pick(why, 'subtitle')); put('.tools h2.sec', threeOf(pick(why, 'title')), true); }
     var shop = SECTIONS.shop;
     if (shop) {
       put('#shop .eyebrow', pick(shop, 'subtitle'));
