@@ -1,8 +1,8 @@
-import { select, update, insert } from '../api.js?v=34';
+import { select, update, insert } from '../api.js?v=35';
 import {
   h, t, LANG, num, dataTable, badge, pageHead, toast, errText, clear, dateStr,
   searchField, icon, modal, form,
-} from '../ui.js?v=34';
+} from '../ui.js?v=35';
 
 export async function render(el, params, ctx) {
   const state = { q: '' };
@@ -72,7 +72,9 @@ export async function render(el, params, ctx) {
 
   function paint() {
     const rows = products.filter((p) => !state.q || (p.name_en + ' ' + p.name_ar).toLowerCase().includes(state.q));
-    const lowCount = rows.filter((p) => p.stock_mode !== 'made_to_order' && (p.stock_qty ?? 0) <= (p.low_stock_at ?? 2)).length;
+    /* a product with no tracked number is not "low" — it is simply untracked */
+    const tracked = (p) => p.stock_mode !== 'made_to_order' && p.stock_qty !== null && p.stock_qty !== undefined;
+    const lowCount = rows.filter((p) => tracked(p) && p.stock_qty <= (p.low_stock_at ?? 2)).length;
     countChip.textContent = lowCount
       ? t(`${num(rows.length)} منتج · ${num(lowCount)} قرب يخلص`, `${num(rows.length)} products · ${num(lowCount)} running low`)
       : t(`${num(rows.length)} منتج`, `${num(rows.length)} products`);
@@ -89,9 +91,11 @@ export async function render(el, params, ctx) {
               h('div', { class: 's' }, p.stock_mode === 'made_to_order'
                 ? t('يصنع عند الطلب', 'made to order')
                 : t('من المخزون', 'from stock')))) },
-        { label: t('المتاح', 'Available'), num: true, render: (p) => p.stock_mode === 'made_to_order'
-            ? badge(t('عند الطلب', 'on order'), 'blue')
-            : badge(num(p.stock_qty ?? 0), (p.stock_qty ?? 0) <= (p.low_stock_at ?? 2) ? 'red' : 'gray') },
+        { label: t('المتاح', 'Available'), num: true, render: (p) => {
+            if (p.stock_mode === 'made_to_order') return badge(t('عند الطلب', 'on order'), 'blue');
+            if (p.stock_qty === null || p.stock_qty === undefined) return badge(t('غير متتبع', 'not tracked'), 'gray');
+            return badge(num(p.stock_qty), p.stock_qty <= (p.low_stock_at ?? 2) ? 'red' : 'gray');
+          } },
         { label: t('تنبيه عند', 'Low at'), num: true, render: (p) => h('span', { class: 'cell-sub' }, num(p.low_stock_at ?? 2)) },
         { label: '', actions: true, render: (p) => h('div', { class: 'row-actions' },
             h('button', {
