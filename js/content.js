@@ -40,10 +40,18 @@
     if (any) document.dispatchEvent(new CustomEvent('piece:herovideo'));
   }
 
+  /* more than one hero item: the page swaps in a slider; one item stays a still film */
+  function applyHeroItems(st) {
+    var arr = st && st.hero_items;
+    if (!Array.isArray(arr) || !arr.length) return false;
+    document.dispatchEvent(new CustomEvent('piece:heroitems', { detail: { items: arr } }));
+    return true;
+  }
+
   function applySections() {
     var hero = SECTIONS.hero;
     if (hero) {
-      applyHeroVideo(hero.settings || {});
+      if (!applyHeroItems(hero.settings || {})) applyHeroVideo(hero.settings || {});
       var cta = document.querySelector('.cta-row .btn-blue');
       var label = pick(hero, 'cta_label');
       if (cta && label) { cta.textContent = label; if (hero.cta_url) cta.setAttribute('href', hero.cta_url); }
