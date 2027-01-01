@@ -10,6 +10,23 @@
   try { lang = localStorage.getItem('piece_lang') || 'en'; } catch (e) {}
 
   var PAGE = null, ZONES = [], SET = {};
+  /* About page: a source-grounded line; the remaining space waits for Hanaa's words and photos. */
+  var DRAFT = {
+    about: {
+      title_en: 'More than just a piece.',
+      title_ar: 'أكثر من مجرد قطعة.',
+      body_en: [
+        'An Egyptian brand for crochet and yarn pieces made by hand.',
+        'TODO: Add your story and details about your work here.',
+        '[[photos]]'
+      ].join('\n\n'),
+      body_ar: [
+        'براند مصري لقطع كروشيه وخيوط مصنوعة بالإيد.',
+        'TODO: أضيفي حكايتك وكلامك عن شغلك هنا.',
+        '[[photos]]'
+      ].join('\n\n')
+    }
+  };
   var btn = document.getElementById('langBtn');
   // chrome words that are not in the HTML: the search field and the header buttons
   var PH = { en: 'Search pieces, materials, moods…', ar: 'دوّري على قطعة، خامة، أو مزاج…' };
@@ -100,6 +117,14 @@
       }
       return false;
     }
+    var IMG = /^!\[([^\]]*)\]\(([^)\s]+)\)$/;
+    var CTA = /^>>\s*(.+?)\s*\|\s*(\S+)$/;
+    function photos() {
+      var n = 3, tiles = [];
+      var word = lang === 'ar' ? 'صورة شغل — تتبعت من لوحة التحكم' : 'Work photo — upload it in the admin';
+      for (var i = 0; i < n; i++) tiles.push('<div class="pg-photo">' + esc(word) + '</div>');
+      out.push('<div class="pg-photos">' + tiles.join('') + '</div>');
+    }
     blocks(body).forEach(function (b) {
       var lines = b.split('\n');
       var head = lines[0].indexOf('## ') === 0 ? lines.shift().slice(3) : '';
@@ -112,7 +137,13 @@
       };
       lines.forEach(function (ln) {
         var tok = ln.trim();
+        var im = tok.match(IMG);
+        var ct = tok.match(CTA);
         if (tok === '[[zones]]' || tok === '[[hub]]' || tok === '[[wallets]]') { flush(); tokenBlock(tok); }
+        else if (tok === '[[photos]]') { flush(); photos(); }
+        else if (im) { flush(); out.push('<figure class="pg-fig"><img src="' + esc(im[2]) + '" alt="' + esc(im[1]) + '" loading="lazy">' + (im[1] ? '<figcaption>' + esc(im[1]) + '</figcaption>' : '') + '</figure>'); }
+        else if (ct) { flush(); out.push('<p class="pg-cta"><a class="btn btn-blue" href="' + esc(ct[2]) + '">' + esc(ct[1]) + '</a></p>'); }
+        else if (tok.indexOf('TODO:') === 0) { flush(); out.push('<div class="draft-note"><b>' + (lang === 'ar' ? 'مكان محتاج كلامك' : 'A spot waiting for your words') + '</b><br>' + esc(tok.slice(5).trim()) + '</div>'); }
         else buf.push(ln);
       });
       flush();
@@ -153,6 +184,22 @@
     PAGE = (res[0] || [])[0] || null;
     ZONES = res[1] || [];
     (res[2] || []).forEach(function (row) { SET[row.key] = row.value; });
+    var draft = DRAFT[slug];
+    if (draft) {
+      PAGE = PAGE || {};
+      var key = lang === 'ar' ? 'title_ar' : 'title_en';
+      if (!PAGE[key]) PAGE[key] = draft[key];
+      var bkey = lang === 'ar' ? 'body_ar' : 'body_en';
+      var okey = lang === 'ar' ? 'body_en' : 'body_ar';
+      [bkey, okey].forEach(function (k) {
+        var own = String(PAGE[k] || '').trim();
+        /* Replace the old unstructured stub with the safe draft. A page with
+           owner-authored sections keeps its own text. */
+        if (!own || own.indexOf('## ') < 0) PAGE[k] = draft[k];
+      });
+      var tkey = lang === 'ar' ? 'title_en' : 'title_ar';
+      if (!PAGE[tkey]) PAGE[tkey] = draft[tkey];
+    }
     if (!PAGE) { bodyEl.innerHTML = '<p class="pg-p">' + (lang === 'ar' ? 'لا يوجد محتوى لهذه الصفحة بعد.' : 'This page has no content yet.') + '</p>'; return; }
     render();
   }).catch(function (e) {
