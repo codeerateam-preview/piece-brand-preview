@@ -52,6 +52,59 @@ export async function render(el, params, ctx) {
     ))));
   }
 
+  /* hero video: four separate uploads that merge into the row's settings */
+  function heroVideoBlock(st, sync) {
+    const rows = [
+      { k: 'video_mobile', label: t('فيديو الموبايل (طولي)', 'Mobile video (portrait)'), accept: 'video/*' },
+      { k: 'poster_mobile', label: t('صورة غلاف الموبايل', 'Mobile poster'), accept: 'image/*' },
+      { k: 'video_desktop', label: t('فيديو الديسكتوب (عرضي)', 'Desktop video (landscape)'), accept: 'video/*' },
+      { k: 'poster_desktop', label: t('صورة غلاف الديسكتوب', 'Desktop poster'), accept: 'image/*' },
+    ];
+    const wrap = h('div', { style: { marginTop: '16px', paddingTop: '14px', borderTop: '1px solid var(--line, #e6e2d6)' } },
+      h('div', { style: { fontWeight: 600, marginBottom: '4px' } }, t('فيديو الواجهة', 'Hero video')),
+      h('div', { class: 'muted', style: { fontSize: 'var(--fs-13)', marginBottom: '8px', lineHeight: 1.7 } },
+        t('لو رفعتي فيديو واحد بس، التاني بيفضل زي ما هو. ولو مرفعتيش حاجة، الفيديو الحالي بيفضل شغال.',
+          'Upload only one and the other stays as it is. Upload nothing and the current video stays.')));
+
+    rows.forEach((r) => {
+      const state = h('div', { class: 'muted', style: { fontSize: 'var(--fs-13)', flex: '1 1 150px', minWidth: 0, wordBreak: 'break-all' } });
+      const paint = () => {
+        clear(state);
+        const v = st[r.k];
+        if (!v) state.append(t('بيستخدم الحالي', 'Using current'));
+        else state.append(h('a', { href: v, target: '_blank', rel: 'noopener', style: { textDecoration: 'underline' } }, (v.split('/').pop() || v)));
+      };
+      paint();
+      const input = h('input', { type: 'file', accept: r.accept, style: { display: 'none' } });
+      const up = h('button', { class: 'btn btn-outline btn-sm', type: 'button' }, t('ارفع', 'Upload'));
+      const rm = h('button', { class: 'btn btn-outline btn-sm', type: 'button' }, t('شيل', 'Remove'));
+      up.addEventListener('click', () => input.click());
+      input.addEventListener('change', async () => {
+        const file = input.files[0]; if (!file) return;
+        if (file.size > 50 * 1024 * 1024) {
+          toast(t('الملف أكبر من 50 ميجا — صغريه الأول', 'File is over 50 MB — compress it first'), 'bad');
+          input.value = ''; return;
+        }
+        up.disabled = true; const lbl = up.textContent; up.textContent = t('بيرفع…', 'Uploading…');
+        try {
+          const url = await uploadMedia(file, 'hero');
+          st[r.k] = url; sync(); paint();
+          toast(t('اترفع — اضغطي احفظ عشان يظهر على الموقع', 'Uploaded — press Save to put it on the site'));
+        } catch (e) { toast(errText(e), 'bad'); }
+        finally { up.disabled = false; up.textContent = lbl; input.value = ''; }
+      });
+      rm.addEventListener('click', () => {
+        if (!st[r.k]) return;
+        delete st[r.k]; sync(); paint();
+        toast(t('اتشال — اضغطي احفظ', 'Removed — press Save'));
+      });
+      wrap.append(h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', padding: '6px 0' } },
+        h('div', { style: { flex: '0 0 168px', fontSize: 'var(--fs-13)', fontWeight: 500 } }, r.label),
+        state, up, rm, input));
+    });
+    return wrap;
+  }
+
   function create() {
     const f = form([
       { key: 'key', label: t('المفتاح', 'Key'), hint: 'hero, featured, why, shop, looks, video', full: true },
@@ -107,6 +160,15 @@ export async function render(el, params, ctx) {
       finally { uploadBtn.disabled = false; uploadBtn.textContent = t('ارفع صورة من الجهاز', 'Upload an image'); }
     });
     body.append(h('div', { style: { marginTop: '10px' } }, uploadBtn, fileInput));
+
+    if (s.key === 'hero') {
+      let st;
+      try { st = (s.settings && typeof s.settings === 'object') ? Object.assign({}, s.settings) : JSON.parse(f.inputs.settings.value || '{}'); }
+      catch (e) { st = {}; }
+      if (!st || typeof st !== 'object' || Array.isArray(st)) st = {};
+      const sync = () => { try { f.inputs.settings.value = JSON.stringify(st, null, 2); } catch (e) { /* keep the object */ } };
+      body.append(heroVideoBlock(st, sync));
+    }
 
     modal({
       title: t(`تعديل قسم: ${s.key}`, `Edit section: ${s.key}`), wide: true, body,
