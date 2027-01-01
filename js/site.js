@@ -635,6 +635,7 @@ document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
     if(mq.addEventListener)mq.addEventListener("change",apply);
     else if(mq.addListener)mq.addListener(apply);
     v.addEventListener("loadeddata",function(){var p=v.play();if(p&&p.catch)p.catch(function(){});});
+    document.addEventListener("piece:herovideo",apply);
   }})();
 
 /* header search: the row itself turns into the field, height never changes */
