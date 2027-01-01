@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css?v=20270101-0460">
-<link rel="stylesheet" href="../css/shop.css?v=20270101-0460">
+<link rel="stylesheet" href="../css/site.css?v=20270101-0470">
+<link rel="stylesheet" href="../css/shop.css?v=20270101-0470">
 </head>
 <body class="shop">
 <div id="siteHeader"></div>
@@ -105,10 +105,10 @@
 </main>
 <div id="siteFooter"></div>
 
-<script src="../js/config.js?v=20270101-0460"></script>
-<script src="../js/shop/sb.js?v=20270101-0460"></script>
-<script src="../js/shop/cart.js?v=20270101-0460"></script>
-<script src="../js/shop/ui.js?v=20270101-0460"></script>
+<script src="../js/config.js?v=20270101-0470"></script>
+<script src="../js/shop/sb.js?v=20270101-0470"></script>
+<script src="../js/shop/cart.js?v=20270101-0470"></script>
+<script src="../js/shop/ui.js?v=20270101-0470"></script>
 <script>
 (function () {
   const C = window.PieceCart, DB = window.PieceDB, U = window.PieceUI, t = U.t;
@@ -139,7 +139,7 @@
   let addresses = [];
   let chosenAddressId = null;
   let profileName = '';
-  let payMethod = 'instapay';
+  let payMethod = 'vodafone_cash';
   let shippingFee = null;
   let placing = false;
 
@@ -342,22 +342,28 @@
     const ar = U.lang() === 'ar';
     const d = payDetails();
     const cod = String(settings.cod_enabled || '').toLowerCase() === 'true';
+    /* Vodafone Cash is the first and default way to pay. The customer can send
+       from any Egyptian e-wallet; the order stays unpaid until we confirm it. */
     const opts = [
       {
-        id: 'instapay', b: ar ? 'InstaPay' : 'InstaPay',
-        s: ar ? 'تحويل InstaPay. الطلب بيفضل مش مدفوع لحد ما نأكده بنفسنا.' : 'An InstaPay transfer. The order stays unpaid until we confirm it ourselves.',
-        rows: [
-          d.instapay ? [ar ? 'رقم InstaPay' : 'InstaPay number', d.instapay] : null,
-          d.instapayAddress ? [ar ? 'عنوان InstaPay' : 'InstaPay address', d.instapayAddress] : null,
-          d.instapayLink ? [ar ? 'رابط الدفع' : 'Payment link', d.instapayLink, true] : null
-        ].filter(Boolean)
-      },
-      {
-        id: 'vodafone_cash', b: ar ? 'Vodafone Cash' : 'Vodafone Cash',
-        s: ar ? 'تحويل على محفظة Vodafone Cash. الطلب بيفضل مش مدفوع لحد ما نأكده بنفسنا.' : 'A transfer to our Vodafone Cash wallet. The order stays unpaid until we confirm it ourselves.',
+        id: 'vodafone_cash', b: ar ? 'فودافون كاش' : 'Vodafone Cash',
+        s: ar ? 'حوّلي على محفظتنا من أي محفظة إلكترونية: فودافون كاش، اتصالات كاش، WE Pay، أو أورنج كاش. الطلب بيفضل مش مدفوع لحد ما نأكده بنفسنا.'
+               : 'Send to our wallet from any e-wallet: Vodafone Cash, Etisalat Cash, WE Pay or Orange Cash. The order stays unpaid until we confirm it ourselves.',
         rows: [d.vodafone ? [ar ? 'رقم المحفظة' : 'Wallet number', d.vodafone] : null].filter(Boolean)
       }
     ];
+    /* InstaPay is only listed as its own receiving account when it is actually set up */
+    if (d.instapay || d.instapayAddress || d.instapayLink) {
+      opts.push({
+        id: 'instapay', b: ar ? 'إنستاباي' : 'InstaPay',
+        s: ar ? 'تحويل إنستاباي. الطلب بيفضل مش مدفوع لحد ما نأكده بنفسنا.' : 'An InstaPay transfer. The order stays unpaid until we confirm it ourselves.',
+        rows: [
+          d.instapay ? [ar ? 'رقم إنستاباي' : 'InstaPay number', d.instapay] : null,
+          d.instapayAddress ? [ar ? 'عنوان إنستاباي' : 'InstaPay address', d.instapayAddress] : null,
+          d.instapayLink ? [ar ? 'رابط الدفع' : 'Payment link', d.instapayLink, true] : null
+        ].filter(Boolean)
+      });
+    }
     if (cod) opts.push({ id: 'cash_on_delivery', b: t('pay_cod'), s: t('pay_cod_sub'), rows: [] });
     if (!opts.find(o => o.id === payMethod)) payMethod = opts[0].id;
 
