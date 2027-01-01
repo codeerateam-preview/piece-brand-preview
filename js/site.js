@@ -343,7 +343,7 @@ checkout_note:"<b>Nothing is charged here.</b> The bag keeps your pieces while y
 wish_empty:"Nothing saved yet.<br>Tap the heart on any piece.",bag_empty:"Your bag is empty.<br>The edit is waiting.",
 cmp_t:"Side by side",cmp_tray:"Compare",cmp_piece:"Piece",cmp_price:"Price",cmp_cat:"Category",cmp_fit:"Fit",cmp_mat:"Material",cmp_sizes:"Sizes",
 qv_add:"Add to bag",qv_wish:"♡ Wishlist",qv_wished:"♥ Saved",qv_try:"Try it on",qv_size_link:"Not sure? Find my size ↓",qv_comp:"Completes the look",drop01:"Drop 01",
-f_p:"A Cairo brand of clothes and things for the home, worked by hand in small edits. Fewer pieces, made to stay.",f_store:"The brand",f_hon:"The details",
+f_p:"A Cairo brand of clothes and things for the home, worked by hand in small batches. Fewer pieces, made to stay.",f_store:"The brand",f_hon:"The details",
 f_h1:"Worked by hand in Cairo",f_h2:"Prices in Egyptian pounds",f_h3:"Cotton, wool and thread",f_h4:"Looks are built from real pieces",
 f_bottom:"<b>Piece — More than just a piece.</b> Cairo. © 2026 Piece, Cairo.",f_about:"About PIECE",f_faq:"Questions",f_ship:"Shipping",f_ret:"Returns",f_contact:"Contact",view_bag:"View the full bag",cmp_open:"Open",
 t_wishadd:"saved to wishlist",t_wishrm:"removed from wishlist",t_cmpfull:"Compare holds 3 pieces — remove one first",t_picksize:"Pick a size first",
