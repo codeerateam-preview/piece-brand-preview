@@ -240,9 +240,9 @@ const MATS_AR={"Yarn":"الخيط","Hook":"الإبرة","Motif":"الموتيف
 function matLabel(m){return lang==="ar"?(MATS_AR[m]||m):m;}
 const T={
 en:{title:"Piece — More than just a piece",search_ph:"Search pieces, materials, moods…",
-cta_videos:"Watch the films",cta_shop:"Shop the drop",chip1b:"Sea Dress",chip1s:"EGP 2,600 · S–L",chip2b:"Drop 01 — Cairo Edit",chip2s:P.length+" pieces, first edit",aitag:"More than just a piece",manifesto_t:"More Than Just a Piece",
+cta_videos:"The PIECE story",cta_shop:"Shop now",chip1b:"Sea Dress",chip1s:"EGP 2,600 · S–L",chip2b:"Drop 01 — Cairo Edit",chip2s:P.length+" pieces, first edit",aitag:"More than just a piece",manifesto_t:"More Than Just a Piece",
 
-shop_eyeb:"Drop 01 — The Cairo Edit",shop_h2:"Shop all <em>"+P.length+" pieces.</em>",shop_sub:"Every piece shows its yarn, its size and who it is for. Filter, search, compare — the grid works for you.",
+shop_eyeb:"Drop 01 — The Cairo Edit",shop_h2:"Shop all <em>"+P.length+" pieces.</em>",shop_sub:"Browse by category, or start with what just landed.",
 maxprice:"MAX PRICE",sort_featured:"Featured",sort_low:"Price: low to high",sort_high:"Price: high to low",sort_name:"Name A–Z",
 count:"Showing {a} of {b} pieces",empty_msg:"<b>Nothing matches.</b>Loosen a filter or clear the search — the edit is small on purpose.",
 b_eyeb:"Tool 01",b_h2:"The Outfit <em>Builder.</em>",b_sub:"Pick one piece per slot. The look and its total update as you go — then the whole outfit lands in your bag in one tap.",
@@ -273,9 +273,9 @@ t_onmann:"— in the fitting room",t_notry:"This piece doesn't go in the fitting
 t_copied:"Look link copied — send it to a friend",t_lookload:"A shared look was loaded for you",
 size_pre:"Size"},
 ar:{title:"Piece. أكتر من مجرد قطعة",search_ph:"دوّري على قطعة، خامة، أو مزاج…",
-cta_videos:"شوفي المقاطع",cta_shop:"تسوقي القطع",chip1b:"فستان البحر",chip1s:"ج.م 2,600 · S–L",chip2b:"الدفعة الأولى: القاهرة",chip2s:P.length+" قطعة، أول دفعة",aitag:"أكتر من مجرد قطعة",manifesto_t:"أكثر من مجرد قطعة",
+cta_videos:"حكاية PIECE",cta_shop:"تسوقي الآن",chip1b:"فستان البحر",chip1s:"ج.م 2,600 · S–L",chip2b:"الدفعة الأولى: القاهرة",chip2s:P.length+" قطعة، أول دفعة",aitag:"أكتر من مجرد قطعة",manifesto_t:"أكثر من مجرد قطعة",
 
-shop_eyeb:"الدفعة الأولى: القاهرة",shop_h2:"تسوقي <em>الـ"+P.length+" قطعة.</em>",shop_sub:"كل قطعة بخيطها ومقاسها وسعرها. صفّي زي ما تحبي وقارني.",
+shop_eyeb:"الدفعة الأولى: القاهرة",shop_h2:"تسوقي <em>الـ"+P.length+" قطعة.</em>",shop_sub:"اتفرجي حسب القسم، أو ابدئي باللي وصل آخر حاجة.",
 maxprice:"أقصى سعر",sort_featured:"مميز",sort_low:"السعر: من الأقل",sort_high:"السعر: من الأعلى",sort_name:"الاسم أ–ي",
 count:"بيعرض {a} من {b} قطعة",empty_msg:"<b>مفيش نتايج.</b>وسّعي البحث أو امسحيه. الدفعة صغيرة بقصد.",
 b_eyeb:"أداة 01",b_h2:"باني <em>الطقم.</em>",b_sub:"اختاري قطعة لكل خانة، وشوفي الطقم كامل وإجماليه قدامك.",
