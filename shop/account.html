@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css?v=20270101-0472">
-<link rel="stylesheet" href="../css/shop.css?v=20270101-0472">
+<link rel="stylesheet" href="../css/site.css?v=20270101-0473">
+<link rel="stylesheet" href="../css/shop.css?v=20270101-0473">
 </head>
 <body class="shop">
 <div id="siteHeader"></div>
@@ -39,9 +39,8 @@
         <label class="field"><span id="lPass">Password</span><input id="inPass" type="password" autocomplete="current-password" required minlength="6"></label>
         <button class="btn btn-blue" type="submit" id="authSubmit" style="width:100%;justify-content:center">Sign in</button>
       </form>
-      <div style="margin-top:12px;text-align:center">
-        <button class="link-btn" type="button" id="forgotBtn">Forgot your password?</button>
-      </div>
+      <!-- password recovery stays off the page until email sending (SMTP) is set up:
+           no button, no link, no way in for the customer. The form below is kept but never shown. -->
       <form id="forgotForm" hidden novalidate style="margin-top:12px">
         <label class="field"><span id="lForgotEmail">Email</span><input id="forgotEmail" type="email" autocomplete="email" required></label>
         <button class="btn btn-line" type="submit" id="forgotSubmit" style="width:100%;justify-content:center">Email me a reset link</button>
@@ -92,10 +91,10 @@
 </main>
 <div id="siteFooter"></div>
 
-<script src="../js/config.js?v=20270101-0472"></script>
-<script src="../js/shop/sb.js?v=20270101-0472"></script>
-<script src="../js/shop/cart.js?v=20270101-0472"></script>
-<script src="../js/shop/ui.js?v=20270101-0472"></script>
+<script src="../js/config.js?v=20270101-0473"></script>
+<script src="../js/shop/sb.js?v=20270101-0473"></script>
+<script src="../js/shop/cart.js?v=20270101-0473"></script>
+<script src="../js/shop/ui.js?v=20270101-0473"></script>
 <script>
 (function () {
   const DB = window.PieceDB, U = window.PieceUI, t = U.t, $ = id => document.getElementById(id);
@@ -119,7 +118,6 @@
     set('lCity', t('city')); set('lStreet', t('street')); set('lBld', t('building')); set('lLand', t('landmark'));
     set('saveAddr', ar ? 'حفظ' : 'Save');
     set('cancelAddr', ar ? 'إلغاء' : 'Cancel');
-    set('forgotBtn', ar ? 'نسيتي كلمة السر؟' : 'Forgot your password?');
     set('lForgotEmail', t('email'));
     set('forgotSubmit', ar ? 'ابعتلي لينك تغيير كلمة السر' : 'Email me a reset link');
     set('resetTitle', ar ? 'حددي كلمة سر جديدة' : 'Set a new password');
@@ -229,11 +227,10 @@
 
   /* ---------- password recovery ---------- */
   const arTxt = (ar, en) => (U.lang() === 'ar' ? ar : en);
-  $('forgotBtn').onclick = () => {
-    $('forgotForm').hidden = !$('forgotForm').hidden;
-    if (!$('forgotForm').hidden) { $('forgotEmail').value = $('inEmail').value.trim(); $('forgotEmail').focus(); }
-  };
-  $('forgotForm').onsubmit = async e => {
+  /* no entry point on the page: the recovery form is never opened from here */
+  const forgotForm = $('forgotForm');
+  if (forgotForm) forgotForm.hidden = true;
+  if (forgotForm) forgotForm.onsubmit = async e => {
     e.preventDefault();
     const email = $('forgotEmail').value.trim();
     if (!email) return;
