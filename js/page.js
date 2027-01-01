@@ -121,7 +121,22 @@
   }
 
   var bodyEl = document.getElementById('pgBody');
-  if (!CFG.url || !CFG.anonKey) { bodyEl.innerHTML = '<p class="pg-p">The store database is not connected.</p>'; return; }
+  /* hold the space while the words travel: the page is never blank */
+  var holdTimer = null, settled = false;
+  function stopHold() { settled = true; if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } }
+  if (!CFG.url || !CFG.anonKey) {
+    bodyEl.innerHTML = '<p class="pg-p">' + (lang === 'ar' ? 'المتجر مش متوصل بقاعدة البيانات.' : 'The store database is not connected.') + '</p>';
+    stopHold();
+    return;
+  }
+  bodyEl.innerHTML = '<div class="pg-loading" aria-hidden="true"><span></span><span></span><span></span></div>';
+  holdTimer = setTimeout(function () {
+    if (settled) return;
+    bodyEl.innerHTML = '<p class="pg-p">' + (lang === 'ar' ? 'الصفحة بتاخد وقت أطول من العادة.' : 'This page is taking longer than usual.') +
+      ' <a href="#" id="pgRetry" style="text-decoration:underline">' + (lang === 'ar' ? 'حدّثي الصفحة' : 'Reload the page') + '</a></p>';
+    var r = document.getElementById('pgRetry');
+    if (r) r.onclick = function (e) { e.preventDefault(); location.reload(); };
+  }, 12000);
   var H = { apikey: CFG.anonKey, Authorization: 'Bearer ' + CFG.anonKey };
   function get(path) {
     return fetch(CFG.url + '/rest/v1/' + path, { headers: H, cache: 'no-store' }).then(function (r) {
@@ -134,12 +149,14 @@
     get('shipping_zones?select=name_en,name_ar,cost_egp,is_active,sort_order&order=sort_order.asc').catch(function () { return []; }),
     get('site_settings?select=key,value').catch(function () { return []; })
   ]).then(function (res) {
+    stopHold();
     PAGE = (res[0] || [])[0] || null;
     ZONES = res[1] || [];
     (res[2] || []).forEach(function (row) { SET[row.key] = row.value; });
     if (!PAGE) { bodyEl.innerHTML = '<p class="pg-p">' + (lang === 'ar' ? 'لا يوجد محتوى لهذه الصفحة بعد.' : 'This page has no content yet.') + '</p>'; return; }
     render();
   }).catch(function (e) {
+    stopHold();
     bodyEl.innerHTML = '<p class="pg-p">' + (lang === 'ar' ? 'تعذّر تحميل الصفحة.' : 'This page could not load.') + '</p>';
   });
 })();
