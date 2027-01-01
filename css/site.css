@@ -600,7 +600,7 @@ body.home header.scrolled::before{opacity:0}
 }
 
 /* ===== manifesto: the line is written in as the page scrolls ===== */
-.manifesto{position:relative;background:#0B0A08;border:0;--mf-blue:#4A6BFF;
+.manifesto{position:relative;background:#0B0A08;border:0;--mf-blue:#4A6BFF;overflow:hidden;
   padding:clamp(40px,6.5vh,76px) 0;display:flex;justify-content:center}
 .manifesto .mf-wrap{display:flex;justify-content:center;width:100%}
 .manifesto .mf-box{position:relative;display:inline-block;max-width:100%;
