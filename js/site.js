@@ -192,7 +192,7 @@ $("wishBtn").onclick=()=>{closeDrawers();renderWish();$("wishDrawer").classList.
 $("bagBtn").onclick=()=>{closeDrawers();renderBag();$("bagDrawer").classList.add("open");$("bagOverlay").classList.add("open");};
 $("wishClose").onclick=closeDrawers;$("bagClose").onclick=closeDrawers;
 $("wishOverlay").onclick=closeDrawers;$("bagOverlay").onclick=closeDrawers;
-function syncBadges(){$("bagCount").textContent=bag.reduce((a,it)=>a+(it.qty||1),0);$("wishCount").textContent=wish.length;}
+function syncBadges(){const b=$("bagCount"),w=$("wishCount");if(b)b.textContent=bag.reduce((a,it)=>a+(it.qty||1),0);if(w){w.textContent=wish.length;w.hidden=wish.length===0;}}
 /* ================= SHOPPABLE VIDEO ================= */
 const VIDEOS=P.filter(p=>p.video).map(p=>({pid:p.id,src:p.video,poster:p.img}));
 let vdIdx=0;
