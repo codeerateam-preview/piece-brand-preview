@@ -34,6 +34,28 @@
       sections_ar: [SAFE_AR].concat(STORY_AR, ['[[photos]]', CTA_AR]).join('\n\n')
     }
   };
+  /* the page as it should read right now: her row from the database first, then the
+     draft pieces for the current language. Composed fresh on every paint, so switching
+     language can never leave one language's draft sitting in the other one. */
+  var RAW = null;
+  function applyDraft() {
+    var draft = DRAFT[slug];
+    if (!draft) { PAGE = RAW; return; }
+    var view = {};
+    if (RAW) for (var k0 in RAW) view[k0] = RAW[k0];
+    var ar = lang === 'ar';
+    var bkey = ar ? 'body_ar' : 'body_en';
+    var skey = ar ? 'sections_ar' : 'sections_en';
+    var own = String(view[bkey] || '').trim();
+    if (!own) view[bkey] = draft[bkey];
+    /* her own words stay first; the sections and the photo spots go under them,
+       and they step aside the moment the page has its own headings */
+    else if (own.indexOf('## ') < 0) view[bkey] = own.split(/\n+/).filter(Boolean).join('\n\n') + '\n\n' + draft[skey];
+    var tkey = ar ? 'title_ar' : 'title_en';
+    if (!view[tkey]) view[tkey] = draft[tkey];
+    PAGE = view;
+  }
+
   var btn = document.getElementById('langBtn');
   // chrome words that are not in the HTML: the search field and the header buttons
   var PH = { en: 'Search pieces, materials, moods…', ar: 'دوّري على قطعة، خامة، أو مزاج…' };
@@ -85,6 +107,7 @@
   }
 
   function render() {
+    applyDraft();
     if (!PAGE) return;
     document.getElementById('pgTitle').textContent = lang === 'ar' ? (PAGE.title_ar || '') : (PAGE.title_en || '');
     document.getElementById('pgIntro').textContent = '';
@@ -188,27 +211,10 @@
     get('site_settings?select=key,value').catch(function () { return []; })
   ]).then(function (res) {
     stopHold();
-    PAGE = (res[0] || [])[0] || null;
+    RAW = (res[0] || [])[0] || null;
     ZONES = res[1] || [];
     (res[2] || []).forEach(function (row) { SET[row.key] = row.value; });
-    var draft = DRAFT[slug];
-    if (draft) {
-      PAGE = PAGE || {};
-      var key = lang === 'ar' ? 'title_ar' : 'title_en';
-      if (!PAGE[key]) PAGE[key] = draft[key];
-      var bkey = lang === 'ar' ? 'body_ar' : 'body_en';
-      var okey = lang === 'ar' ? 'body_en' : 'body_ar';
-      var skey = lang === 'ar' ? 'sections_ar' : 'sections_en';
-      [bkey, okey].forEach(function (k) {
-        var own = String(PAGE[k] || '').trim();
-        if (!own) PAGE[k] = draft[k];
-        /* her own words stay first; the sections and the photo spots go under them,
-           and they step aside the moment the page has its own headings */
-        else if (own.indexOf('## ') < 0) PAGE[k] = own.split(/\n+/).filter(Boolean).join('\n\n') + '\n\n' + draft[skey];
-      });
-      var tkey = lang === 'ar' ? 'title_en' : 'title_ar';
-      if (!PAGE[tkey]) PAGE[tkey] = draft[tkey];
-    }
+    applyDraft();
     if (!PAGE) { bodyEl.innerHTML = '<p class="pg-p">' + (lang === 'ar' ? 'لا يوجد محتوى لهذه الصفحة بعد.' : 'This page has no content yet.') + '</p>'; return; }
     render();
   }).catch(function (e) {
