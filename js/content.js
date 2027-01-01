@@ -28,9 +28,22 @@
     });
   }
 
+  /* hero film: the owner can change the mobile and desktop video from the admin */
+  function applyHeroVideo(st) {
+    var v = document.querySelector('.hero-video');
+    if (!v || !st) return;
+    var any = false;
+    if (st.video_mobile) { v.setAttribute('data-mobile-src', st.video_mobile); any = true; }
+    if (st.poster_mobile) { v.setAttribute('data-mobile-poster', st.poster_mobile); any = true; }
+    if (st.video_desktop) { v.setAttribute('data-desktop-src', st.video_desktop); any = true; }
+    if (st.poster_desktop) { v.setAttribute('data-desktop-poster', st.poster_desktop); any = true; }
+    if (any) document.dispatchEvent(new CustomEvent('piece:herovideo'));
+  }
+
   function applySections() {
     var hero = SECTIONS.hero;
     if (hero) {
+      applyHeroVideo(hero.settings || {});
       var cta = document.querySelector('.cta-row .btn-blue');
       var label = pick(hero, 'cta_label');
       if (cta && label) { cta.textContent = label; if (hero.cta_url) cta.setAttribute('href', hero.cta_url); }
@@ -38,7 +51,7 @@
       var cta2 = document.querySelector('.hero .cta-row .btn-line');
       if (cta2) {
         var l2 = st['cta2_label_' + lang()] ||
-          (lang() === 'en' ? 'See the PIECE story' : '');
+          (lang() === 'en' ? 'The PIECE story' : '');
         if (l2) cta2.textContent = l2;
         cta2.setAttribute('href', st.cta2_url || '#videos');
       }
