@@ -51,7 +51,10 @@ let bag=[],wish=[],cmp=[];
 try{bag=JSON.parse(localStorage.getItem("piece_bag")||"[]");wish=JSON.parse(localStorage.getItem("piece_wish")||"[]");}catch(e){}
 function save(){try{localStorage.setItem("piece_bag",JSON.stringify(bag));localStorage.setItem("piece_wish",JSON.stringify(wish));}catch(e){}}
 
-let fCat="All",fMax=Math.max(4300,Math.ceil(Math.max(...P.map(p=>p.price))/100)*100),fSort="featured",fQuery="";
+const P_MIN=Math.floor(Math.min(...P.map(p=>p.price))/10)*10;
+const P_MAX=Math.ceil(Math.max(...P.map(p=>p.price))/100)*100;
+const P_STEP=10;
+let fCat="All",fMin=P_MIN,fMax=P_MAX,fSort="featured",fQuery="";
 let toastT;
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2400);}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.1});
@@ -60,7 +63,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 function heartSvg(){return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17160F" stroke-width="2"><path d="M12 21C7 16.5 3 13 3 8.8 3 6 5 4 7.5 4c1.8 0 3.4 1 4.5 2.6C13.1 5 14.7 4 16.5 4 19 4 21 6 21 8.8c0 4.2-4 7.7-9 12.2z"/></svg>';}
 function cmpSvg(){return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#17160F" stroke-width="2"><path d="M8 7h13l-3.5-3.5M16 17H3l3.5 3.5"/></svg>';}
 function visible(){
-  let list=P.filter(p=>(fCat==="All"||p.cat===fCat)&&p.price<=fMax);
+  let list=P.filter(p=>(fCat==="All"||p.cat===fCat)&&p.price>=fMin&&p.price<=fMax);
   if(fQuery){const q=fQuery.toLowerCase();list=list.filter(p=>(p.name+" "+p.cat+" "+p.kw+" "+p.story+" "+p.mats.flat().join(" ")+" "+(p.mats_ar?p.mats_ar.flat().join(" "):"")).toLowerCase().includes(q));}
   if(fSort==="low")list=[...list].sort((a,b)=>a.price-b.price);
   if(fSort==="high")list=[...list].sort((a,b)=>b.price-a.price);
@@ -91,7 +94,54 @@ CATS.forEach(c=>{
   b.onclick=()=>{fCat=c;document.querySelectorAll("#catChips .chip").forEach(x=>x.classList.toggle("on",x===b));renderGrid();};
   $("catChips").appendChild(b);
 });
-$("priceRange").oninput=e=>{fMax=+e.target.value;$("priceLabel").textContent=fmt(fMax);renderGrid();};
+/* price range: two thumbs on one line, bounds read from the catalogue */
+(function(){
+  const dual=document.querySelector(".fp-dual");
+  if(!dual)return;
+  const a=$("priceMin"),b=$("priceMax"),fill=$("priceFill");
+  if(!a||!b||!fill)return;
+  let drag=null,pending=false;
+  const pos=v=>(v-P_MIN)/(P_MAX-P_MIN);
+  const cur=()=>(lang==="ar"?"\u062c.\u0645 ":"EGP ");
+  function draw(){
+    a.min=b.min=P_MIN;a.max=b.max=P_MAX;a.step=b.step=P_STEP;
+    a.value=fMin;b.value=fMax;
+    const w=dual.clientWidth||0,t=16;
+    const x1=8+pos(fMin)*(w-t),x2=8+pos(fMax)*(w-t);
+    fill.style.left=x1+"px";fill.style.width=Math.max(0,x2-x1)+"px";
+    $("priceLabel").textContent=cur()+fMin.toLocaleString()+" \u2013 "+fMax.toLocaleString();
+    a.setAttribute("aria-label",lang==="ar"?"\u0623\u0642\u0644 \u0633\u0639\u0631":"Minimum price");
+    b.setAttribute("aria-label",lang==="ar"?"\u0623\u0639\u0644\u0649 \u0633\u0639\u0631":"Maximum price");
+  }
+  function repaint(){
+    if(pending)return;pending=true;
+    requestAnimationFrame(()=>{pending=false;renderGrid();});
+  }
+  function setVal(p,which){
+    p=Math.min(1,Math.max(0,p));
+    const v=Math.round((P_MIN+p*(P_MAX-P_MIN))/P_STEP)*P_STEP;
+    if(which==="min")fMin=Math.min(Math.max(v,P_MIN),fMax-P_STEP);
+    else fMax=Math.max(Math.min(v,P_MAX),fMin+P_STEP);
+    draw();repaint();
+  }
+  const at=e=>{const r=dual.getBoundingClientRect();return (e.clientX-r.left-8)/Math.max(1,r.width-16);};
+  dual.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    const p=Math.min(1,Math.max(0,at(e)));
+    drag=Math.abs(p-pos(fMin))<=Math.abs(p-pos(fMax))?"min":"max";
+    try{dual.setPointerCapture(e.pointerId);}catch(err){}
+    setVal(p,drag);
+  });
+  dual.addEventListener("pointermove",e=>{if(drag)setVal(at(e),drag);});
+  const stop=()=>{drag=null;};
+  dual.addEventListener("pointerup",stop);
+  dual.addEventListener("pointercancel",stop);
+  a.addEventListener("input",()=>{fMin=Math.min(+a.value,fMax-P_STEP);draw();repaint();});
+  b.addEventListener("input",()=>{fMax=Math.max(+b.value,fMin+P_STEP);draw();repaint();});
+  window.addEventListener("resize",draw,{passive:true});
+  window.updatePrice=draw;
+  draw();
+})();
 $("sortSel").onchange=e=>{fSort=e.target.value;renderGrid();};
 let searchT;
 $("searchInput").oninput=e=>{clearTimeout(searchT);searchT=setTimeout(()=>{fQuery=e.target.value.trim();renderGrid();},180);};
@@ -243,7 +293,7 @@ en:{title:"Piece — More than just a piece",search_ph:"Search pieces, materials
 cta_videos:"The PIECE story",cta_shop:"Shop now",chip1b:"Sea Dress",chip1s:"EGP 2,600 · S–L",chip2b:"Drop 01 — Cairo Edit",chip2s:P.length+" pieces, first edit",aitag:"More than just a piece",manifesto_t:"More Than Just a Piece",
 
 shop_eyeb:"Drop 01 — The Cairo Edit",shop_h2:"Shop all <em>"+P.length+" pieces.</em>",shop_sub:"Browse by category, or start with what just landed.",
-maxprice:"MAX PRICE",sort_featured:"Featured",sort_low:"Price: low to high",sort_high:"Price: high to low",sort_name:"Name A–Z",
+maxprice:"MAX PRICE",price_lbl:"Price",sort_featured:"Featured",sort_low:"Price: low to high",sort_high:"Price: high to low",sort_name:"Name A–Z",
 count:"Showing {a} of {b} pieces",empty_msg:"<b>Nothing matches.</b>Loosen a filter or clear the search — the edit is small on purpose.",
 b_eyeb:"Tool 01",b_h2:"The Outfit <em>Builder.</em>",b_sub:"Pick one piece per slot. The look and its total update as you go — then the whole outfit lands in your bag in one tap.",
 b_look:"Your look",b_total:"Look total",slot_top:"Top",slot_bottom:"Bottom",slot_layer:"Layer",slot_acc:"Accessory",b_add:"Add look to bag",b_share:"Share this look",
@@ -276,7 +326,7 @@ ar:{title:"Piece. أكتر من مجرد قطعة",search_ph:"دوّري على 
 cta_videos:"حكاية PIECE",cta_shop:"تسوقي الآن",chip1b:"فستان البحر",chip1s:"ج.م 2,600 · S–L",chip2b:"الدفعة الأولى: القاهرة",chip2s:P.length+" قطعة، أول دفعة",aitag:"أكتر من مجرد قطعة",manifesto_t:"أكثر من مجرد قطعة",
 
 shop_eyeb:"الدفعة الأولى: القاهرة",shop_h2:"تسوقي <em>الـ"+P.length+" قطعة.</em>",shop_sub:"اتفرجي حسب القسم، أو ابدئي باللي وصل آخر حاجة.",
-maxprice:"أقصى سعر",sort_featured:"مميز",sort_low:"السعر: من الأقل",sort_high:"السعر: من الأعلى",sort_name:"الاسم أ–ي",
+maxprice:"أقصى سعر",price_lbl:"السعر",sort_featured:"مميز",sort_low:"السعر: من الأقل",sort_high:"السعر: من الأعلى",sort_name:"الاسم أ–ي",
 count:"بيعرض {a} من {b} قطعة",empty_msg:"<b>مفيش نتايج.</b>وسّعي البحث أو امسحيه. الدفعة صغيرة بقصد.",
 b_eyeb:"أداة 01",b_h2:"باني <em>الطقم.</em>",b_sub:"اختاري قطعة لكل خانة، وشوفي الطقم كامل وإجماليه قدامك.",
 b_look:"الطقم بتاعك",b_total:"إجمالي الطقم",slot_top:"علوي",slot_bottom:"سفلي",slot_layer:"طبقة",slot_acc:"إضافة",b_add:"ضيفي الطقم للشنطة",b_share:"شاركي الطقم ده",
@@ -335,7 +385,7 @@ function applyLang(){
   $("searchInput").placeholder=t("search_ph");
   const sortMap={featured:"sort_featured",low:"sort_low",high:"sort_high",name:"sort_name"};
   document.querySelectorAll("#sortSel option").forEach(o=>{o.textContent=t(sortMap[o.value]||o.value);});
-  const fp=document.querySelector(".f-price");if(fp)fp.childNodes[0].textContent=t("maxprice")+" ";$("priceLabel").textContent=fmt(fMax);
+  if(window.updatePrice)window.updatePrice();
   $("langBtn").textContent=lang==="ar"?"EN":"ع";
   renderChips();renderGrid();renderWish();renderBag();renderVideos();renderSalesSections();
   $("cmpCount").textContent=t("cmp_tray")+" ("+cmp.length+")";
@@ -354,7 +404,7 @@ function scoreItem(p,q){
   return 0;
 }
 function visible(){
-  let list=P.filter(p=>(fCat==="All"||p.cat===fCat)&&p.price<=fMax);
+  let list=P.filter(p=>(fCat==="All"||p.cat===fCat)&&p.price>=fMin&&p.price<=fMax);
   if(fQuery){
     const q=fQuery.toLowerCase();
     list=list.map(p=>[scoreItem(p,q),p]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
@@ -682,8 +732,40 @@ document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
   var line=document.getElementById('mfLine');
   if(!line)return;
   var box=m.querySelector('.mf-box')||m;
+  var wrapEl=m.querySelector('.mf-wrap')||m;
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var units=[],raf=0;
+  var units=[],raf=0,linesEl=[];
+
+  function mk(cls,txt){var s=document.createElement('span');s.className=cls;s.textContent=txt;return s;}
+  function makeWord(wd,isAr){
+    var w=document.createElement('span');w.className='mf-w';
+    if(isAr){w.appendChild(mk('mf-c',wd));}
+    else{for(var k=0;k<wd.length;k++)w.appendChild(mk('mf-c',wd[k]));}
+    return w;
+  }
+  function render(groups,isAr){
+    linesEl=[];
+    var wr=line.querySelector('.mf-words');
+    if(!wr)return;
+    wr.innerHTML='';
+    groups.forEach(function(g){
+      var d=document.createElement('span');d.className='mf-l';
+      g.forEach(function(wd,i){
+        if(i)d.appendChild(document.createTextNode(' '));
+        d.appendChild(makeWord(wd,isAr));
+      });
+      wr.appendChild(d);linesEl.push(d);
+    });
+    units=[].slice.call(line.querySelectorAll('.mf-c'));
+  }
+  function natWidths(){
+    line.style.fontSize='100px';
+    var i,w=[];
+    for(i=0;i<linesEl.length;i++)linesEl[i].style.maxWidth='none';
+    for(i=0;i<linesEl.length;i++)w.push(linesEl[i].getBoundingClientRect().width||1);
+    for(i=0;i<linesEl.length;i++)linesEl[i].style.maxWidth='';
+    return w;
+  }
 
   function build(){
     var sr0=line.querySelector('.mf-sr');
@@ -691,22 +773,35 @@ document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
     if(!txt)return;
     var isAr=document.documentElement.lang==='ar';
     var words=txt.split(' ');
-    var sr=document.createElement('span');sr.className='mf-sr';sr.textContent=txt;
-    var wr=document.createElement('span');wr.setAttribute('aria-hidden','true');
-    words.forEach(function(wd,wi){
-      var w=document.createElement('span');w.className='mf-w';
-      if(isAr){
-        var u=document.createElement('span');u.className='mf-c';u.textContent=wd;w.appendChild(u);
-      }else{
-        for(var k=0;k<wd.length;k++){
-          var v=document.createElement('span');v.className='mf-c';v.textContent=wd[k];w.appendChild(v);
-        }
+    line.innerHTML='';
+    line.appendChild(mk('mf-sr',txt));
+    var wr=document.createElement('span');wr.className='mf-words';wr.setAttribute('aria-hidden','true');
+    line.appendChild(wr);
+
+    var vw=window.innerWidth||document.documentElement.clientWidth;
+    var mobile=vw<=700;
+    var wcs=getComputedStyle(wrapEl);
+    var avail=(wrapEl.clientWidth||vw)-(parseFloat(wcs.paddingLeft)||0)-(parseFloat(wcs.paddingRight)||0);
+    var target=avail*(mobile?0.97:0.95);
+    var maxPx=mobile?Math.min(120,vw*0.28):Math.min(200,vw*0.14);
+    var minPx=mobile?22:44;
+
+    render([words],isAr);
+    var oneSize=100*target/natWidths()[0];
+    var groups=[words];
+    if(oneSize<=(mobile?42:72)&&words.length>2){
+      var best=1,bestW=1e9,k;
+      for(k=1;k<words.length;k++){
+        render([words.slice(0,k),words.slice(k)],isAr);
+        var w2=natWidths(),mx=Math.max(w2[0],w2[1]);
+        if(mx<bestW){bestW=mx;best=k;}
       }
-      wr.appendChild(w);
-      if(wi<words.length-1)wr.appendChild(document.createTextNode(' '));
-    });
-    line.innerHTML='';line.appendChild(sr);line.appendChild(wr);
-    units=[].slice.call(line.querySelectorAll('.mf-c'));
+      groups=[words.slice(0,best),words.slice(best)];
+      render(groups,isAr);
+    }
+    var nat=Math.max.apply(null,natWidths());
+    var size=Math.min(maxPx,Math.max(minPx,100*target/nat));
+    line.style.fontSize=size.toFixed(2)+'px';
     paint();
   }
 
@@ -733,8 +828,9 @@ document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
     raf=requestAnimationFrame(function(){raf=0;paint();});
   }
   window.addEventListener('scroll',onScroll,{passive:true});
-  window.addEventListener('resize',onScroll,{passive:true});
+  window.addEventListener('resize',function(){build();onScroll();},{passive:true});
   window.mfRender=build;
   build();
   onScroll();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){build();onScroll();});
 })();
