@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css?v=20270101-0476">
-<link rel="stylesheet" href="../css/shop.css?v=20270101-0476">
+<link rel="stylesheet" href="../css/site.css?v=20270101-0478">
+<link rel="stylesheet" href="../css/shop.css?v=20270101-0478">
 </head>
 <body class="shop">
 <div id="siteHeader"></div>
@@ -31,10 +31,10 @@
 </main>
 <div id="siteFooter"></div>
 
-<script src="../js/config.js?v=20270101-0476"></script>
-<script src="../js/shop/sb.js?v=20270101-0476"></script>
-<script src="../js/shop/cart.js?v=20270101-0476"></script>
-<script src="../js/shop/ui.js?v=20270101-0476"></script>
+<script src="../js/config.js?v=20270101-0478"></script>
+<script src="../js/shop/sb.js?v=20270101-0478"></script>
+<script src="../js/shop/cart.js?v=20270101-0478"></script>
+<script src="../js/shop/ui.js?v=20270101-0478"></script>
 <script>
 (function () {
   const DB = window.PieceDB, U = window.PieceUI, t = U.t, $ = id => document.getElementById(id);
@@ -117,7 +117,7 @@
     try { settings = await DB.settings(); } catch (e) { settings = {}; }
     let o = null;
     try { o = id ? await DB.order(id) : await DB.orderByNumber(no); }
-    catch (e) { alertBox('bad', e.message); return; }
+    catch (e) { alertBox('bad', U.errText(e.message)); return; }
     if (!o) {
       $('body').innerHTML = '<div class="empty"><h2>' + (U.lang() === 'ar' ? 'مش لاقيين الطلب ده' : 'Order not found') + '</h2><p>' +
         (U.lang() === 'ar' ? 'الطلب ده مش على حسابك أو الرابط مش صح.' : 'This order is not on your account, or the link is wrong.') + '</p>' +
@@ -169,7 +169,7 @@
       if (!confirm(t('cancel_confirm'))) return;
       cb.disabled = true;
       try { await DB.cancelOrder(o.id); location.reload(); }
-      catch (e) { alertBox('bad', e.message); cb.disabled = false; }
+      catch (e) { alertBox('bad', U.errText(e.message)); cb.disabled = false; }
     };
   }
   boot();
