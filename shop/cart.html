@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css?v=20270101-0476">
-<link rel="stylesheet" href="../css/shop.css?v=20270101-0476">
+<link rel="stylesheet" href="../css/site.css?v=20270101-0478">
+<link rel="stylesheet" href="../css/shop.css?v=20270101-0478">
 </head>
 <body class="shop">
 <div id="siteHeader"></div>
@@ -72,10 +72,10 @@
 </main>
 <div id="siteFooter"></div>
 
-<script src="../js/config.js?v=20270101-0476"></script>
-<script src="../js/shop/sb.js?v=20270101-0476"></script>
-<script src="../js/shop/cart.js?v=20270101-0476"></script>
-<script src="../js/shop/ui.js?v=20270101-0476"></script>
+<script src="../js/config.js?v=20270101-0478"></script>
+<script src="../js/shop/sb.js?v=20270101-0478"></script>
+<script src="../js/shop/cart.js?v=20270101-0478"></script>
+<script src="../js/shop/ui.js?v=20270101-0478"></script>
 <script>
 (function () {
   const C = window.PieceCart, DB = window.PieceDB, U = window.PieceUI, t = U.t;
@@ -226,7 +226,7 @@
       render();
     } catch (e) {
       document.getElementById('connNotice').innerHTML =
-        '<div class="notice bad">' + (U.lang() === 'ar' ? 'مش قادرين نقرأ المنتجات من قاعدة البيانات دلوقتي. ' : 'Could not read the products from the database right now. ') + U.esc(e.message) + '</div>';
+        '<div class="notice bad">' + (U.lang() === 'ar' ? 'مش قادرين نقرأ المنتجات من قاعدة البيانات دلوقتي. ' : 'Could not read the products from the database right now. ') + U.esc(U.errText(e.message)) + '</div>';
     }
   }
 
@@ -256,7 +256,7 @@
     } catch (e) {
       discount = null; C.setCoupon(null);
       msg.className = 'coupon-msg bad';
-      msg.textContent = e.message || t('err_generic');
+      msg.textContent = U.errText(e.message);
     }
     paintTotals();
   };
