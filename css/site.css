@@ -41,6 +41,8 @@ nav.main a:hover{color:var(--ink);border-color:var(--blue)}
 .hd-btn{position:relative;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;transition:.25s;flex:none}
 .hd-btn:hover{border-color:var(--blue);background:var(--blue-soft)}
 .hd-btn .badge{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;border-radius:10px;background:var(--blue);color:#fff;font-family:var(--mono);font-size:10px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+/* wishlist counter: hidden while empty. The badge is absolutely positioned, so hiding it moves nothing */
+.hd-btn .badge[hidden]{display:none}
 @media(max-width:900px){.hd{flex-wrap:wrap;gap:10px 14px}nav.main{order:4;width:100%;overflow-x:auto;gap:14px;font-size:13.5px;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}nav.main::-webkit-scrollbar{display:none}nav.main a{white-space:nowrap}.hd-search{max-width:none}}
 @media(max-width:370px){nav.main{gap:12px;font-size:13px}}
 
