@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/site.css?v=20270101-0420">
+  <link rel="stylesheet" href="css/site.css?v=20270101-0430">
 </head>
 <body class="home">
 <header>
@@ -56,12 +56,12 @@
 <section class="hero hero--film">
   <div class="hero-film" aria-hidden="true">
     <video class="hero-video" autoplay muted loop playsinline preload="metadata"
-           poster="assets/hero-poster.jpg?v=20270101-0420"
-           data-desktop-src="assets/hero-loop.mp4?v=20270101-0420"
-           data-mobile-src="assets/hero-loop-mobile.mp4?v=20270101-0420"
-           data-desktop-poster="assets/hero-poster.jpg?v=20270101-0420"
-           data-mobile-poster="assets/hero-poster-mobile.jpg?v=20270101-0420">
-      <source src="assets/hero-loop.mp4?v=20270101-0420" type="video/mp4">
+           poster="assets/hero-poster.jpg?v=20270101-0430"
+           data-desktop-src="assets/hero-loop.mp4?v=20270101-0430"
+           data-mobile-src="assets/hero-loop-mobile.mp4?v=20270101-0430"
+           data-desktop-poster="assets/hero-poster.jpg?v=20270101-0430"
+           data-mobile-poster="assets/hero-poster-mobile.jpg?v=20270101-0430">
+      <source src="assets/hero-loop.mp4?v=20270101-0430" type="video/mp4">
     </video>
   </div>
   <div class="hero-scrim" aria-hidden="true"></div>
@@ -79,9 +79,6 @@
 <section class="manifesto" aria-labelledby="mfLine">
   <div class="wrap mf-wrap">
     <div class="mf-box">
-      <span class="mf-band mf-band-top" aria-hidden="true"></span>
-      <span class="mf-band mf-band-bot" aria-hidden="true"></span>
-      <i class="mf-corner c1" aria-hidden="true"></i><i class="mf-corner c2" aria-hidden="true"></i><i class="mf-corner c3" aria-hidden="true"></i><i class="mf-corner c4" aria-hidden="true"></i>
       <p class="mf-line" id="mfLine" data-i18n="manifesto_t">More Than Just a Piece</p>
     </div>
   </div>
@@ -111,7 +108,15 @@
     <p class="sec-sub">Browse by category, or start with what just landed.</p>
     <div class="filters" id="catChips"></div>
     <div class="filters" style="margin-top:-6px">
-      <div class="f-price">MAX PRICE <input type="range" id="priceRange" min="150" max="4300" step="50" value="4300" aria-label="Maximum price"> <b id="priceLabel" class="mono">EGP 4,300</b></div>
+      <div class="f-price">
+        <span class="fp-lbl" data-i18n="price_lbl">Price</span>
+        <span class="fp-dual">
+          <i class="fp-track" aria-hidden="true"></i><i class="fp-fill" id="priceFill" aria-hidden="true"></i>
+          <input type="range" id="priceMin" min="180" max="4200" step="10" value="180" aria-label="Minimum price">
+          <input type="range" id="priceMax" min="180" max="4200" step="10" value="4200" aria-label="Maximum price">
+        </span>
+        <b id="priceLabel" class="mono">EGP 150 – 4,300</b>
+      </div>
       <div class="f-select">
         <select id="sortSel" aria-label="Sort products">
           <option value="featured">Featured</option>
@@ -233,8 +238,8 @@
 </dialog>
 
 <div id="toast" role="status"></div>
-<script src="js/config.js?v=20270101-0420"></script>
-<script src="js/site.js?v=20270101-0420"></script>
-<script src="js/content.js?v=20270101-0420"></script>
+<script src="js/config.js?v=20270101-0430"></script>
+<script src="js/site.js?v=20270101-0430"></script>
+<script src="js/content.js?v=20270101-0430"></script>
 </body>
 </html>
