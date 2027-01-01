@@ -243,3 +243,20 @@
   document.addEventListener('click',function(e){
     if(hd.classList.contains('searching')&&!hd.contains(e.target))close();});
 })();
+
+/* the footer's film link only exists when there are films to see:
+   no films in the data, no link — a link to a section that is not there is a dead link */
+(function () {
+  var CFG = window.PIECE_CFG || {};
+  if (!CFG.url || !CFG.anonKey) return;
+  function drop() {
+    document.querySelectorAll('a[href$="#videos"]').forEach(function (a) {
+      if (a.parentNode) a.parentNode.removeChild(a);
+    });
+  }
+  fetch(CFG.url + '/rest/v1/product_media?select=url&kind=eq.video&limit=1',
+    { headers: { apikey: CFG.anonKey, Authorization: 'Bearer ' + CFG.anonKey }, cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (rows) { if (!Array.isArray(rows) || !rows.length) drop(); })
+    .catch(drop);
+})();
