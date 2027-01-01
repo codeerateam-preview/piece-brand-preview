@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<script>(function(){try{var s=localStorage.getItem('piece_build');fetch('../build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(b){if(!b||!b.build)return;if(!s){localStorage.setItem('piece_build',b.build);return}if(s!==b.build){localStorage.setItem('piece_build',b.build);var u=new URL(location.href);if(u.searchParams.get('b')!==b.build){u.searchParams.set('b',b.build);location.replace(u.toString())}}}).catch(function(){})}catch(e){}})();</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout — PIECE</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="../assets/brand/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css?v=20270101-0479">
+<link rel="stylesheet" href="../css/shop.css?v=20270101-0479">
+</head>
+<body class="shop">
+<div id="siteHeader"></div>
+
+<main class="shop-wrap">
+  <div class="shop-top">
+    <div class="crumb"><a href="../index.html">PIECE</a><span>/</span><a href="cart.html" id="crumbBag">Bag</a><span>/</span><span id="crumbNow">Checkout</span></div>
+    <h1 id="pageTitle">Check<em>out</em></h1>
+  </div>
+
+  <div class="shop-body">
+    <div class="steps" id="steps"></div>
+    <div id="alert"></div>
+
+    <div class="cart-grid">
+      <div>
+        <!-- 1. account -->
+        <section class="card" id="authCard" hidden>
+          <div class="card-h"><h2 id="authTitle">Sign in to continue</h2></div>
+          <div class="notice" id="authNotice"></div>
+          <div class="auth-tabs">
+            <button type="button" id="tabIn" class="on">Sign in</button>
+            <button type="button" id="tabUp">Create account</button>
+          </div>
+          <form id="authForm" autocomplete="on" novalidate>
+            <label class="field" id="fName" hidden><span id="lName">Full name</span><input id="inName" type="text" autocomplete="name"></label>
+            <label class="field"><span id="lEmail">Email</span><input id="inEmail" type="email" autocomplete="email" required></label>
+            <label class="field"><span id="lPass">Password</span><input id="inPass" type="password" autocomplete="current-password" required minlength="6"></label>
+            <button class="btn btn-blue" type="submit" id="authSubmit" style="width:100%;justify-content:center">Sign in</button>
+          </form>
+        </section>
+
+        <!-- 2. delivery -->
+        <section class="card" id="addrCard" hidden>
+          <div class="card-h"><h2 id="addrTitle">Where should it go?</h2><span class="mono" id="signedAs"></span></div>
+          <div id="savedAddrs"></div>
+          <form id="addrForm" novalidate>
+            <div class="grid2">
+              <label class="field"><span id="lFull">Full name</span><input id="aName" type="text" autocomplete="name" required></label>
+              <label class="field"><span id="lPhone">Phone number</span><input id="aPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required></label>
+            </div>
+            <div class="grid2">
+              <label class="field"><span id="lGov">Governorate</span>
+                <select id="aGov" required></select>
+              </label>
+              <label class="field"><span id="lCity">City / area</span><input id="aCity" type="text" required></label>
+            </div>
+            <label class="field"><span id="lStreet">Street</span><input id="aStreet" type="text" autocomplete="address-line1" required></label>
+            <div class="grid2">
+              <label class="field"><span id="lBld">Building, floor, apartment</span><input id="aBld" type="text" autocomplete="address-line2"></label>
+              <label class="field"><span id="lLand">Landmark (optional)</span><input id="aLand" type="text"></label>
+            </div>
+            <label class="field" style="display:flex;gap:10px;align-items:center;margin-bottom:0">
+              <input id="aSave" type="checkbox" checked style="width:18px;height:18px;accent-color:#17160F">
+              <span style="margin:0;font-family:var(--sans);font-size:14px;letter-spacing:0;text-transform:none;color:var(--ink)" id="lSave">Save this address for next time</span>
+            </label>
+          </form>
+        </section>
+
+        <!-- 3. payment -->
+        <section class="card" id="payCard" hidden>
+          <div class="card-h"><h2 id="payTitle">How will you pay?</h2></div>
+          <div class="pay-opts" id="payOpts"></div>
+          <label class="field" style="margin-top:16px;margin-bottom:0"><span id="lNote">Order note (optional)</span><textarea id="orderNote" rows="3" maxlength="600"></textarea></label>
+        </section>
+
+        <!-- 4. review -->
+        <section class="card" id="reviewCard" hidden>
+          <div class="card-h"><h2 id="reviewTitle">Review</h2><a class="link-btn" href="cart.html" id="editCart">Back to bag</a></div>
+          <div class="order-items" id="reviewItems"></div>
+          <hr class="sep">
+          <div id="reviewAddr" style="font-size:14px;line-height:1.6;color:var(--muted)"></div>
+        </section>
+      </div>
+
+      <aside>
+        <div id="shipHint" class="notice bad" hidden style="margin-bottom:12px"></div>
+        <div class="summary">
+          <h2 id="sumTitle">Summary</h2>
+          <div class="sum-row"><span id="sumSubL">Subtotal</span><b id="sumSub">EGP 0</b></div>
+          <div class="sum-row disc" id="discRow" hidden><span id="sumDiscL">Discount</span><b id="sumDisc">EGP 0</b></div>
+          <div class="sum-row"><span id="sumShipL">Shipping</span><b id="sumShip">—</b></div>
+          <div class="sum-total"><span id="sumTotL">Total</span><b id="sumTot">EGP 0</b></div>
+          <button class="btn btn-blue" id="placeOrder" type="button" disabled>Place order</button>
+          <div class="fine" id="orderNoteTxt">By placing the order you confirm the delivery details above are correct.</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+<div id="siteFooter"></div>
+
+<script src="../js/config.js?v=20270101-0479"></script>
+<script src="../js/shop/sb.js?v=20270101-0479"></script>
+<script src="../js/shop/cart.js?v=20270101-0479"></script>
+<script src="../js/shop/ui.js?v=20270101-0479"></script>
+<script>
+(function () {
+  const C = window.PieceCart, DB = window.PieceDB, U = window.PieceUI, t = U.t;
+  const $ = id => document.getElementById(id);
+  U.applyDir(); U.mountHeader('cart'); U.mountFooter();
+
+  // value is the Arabic governorate name: that is what shipping_zones.governorates stores,
+  // so a zone lookup is an exact match and the order keeps one canonical spelling.
+  const GOVS = [
+    ['القاهرة','Cairo'],['الجيزة','Giza'],['الإسكندرية','Alexandria'],['القليوبية','Qalyubia'],
+    ['بورسعيد','Port Said'],['السويس','Suez'],['الدقهلية','Dakahlia'],['الشرقية','Sharqia'],
+    ['الغربية','Gharbia'],['المنوفية','Monufia'],['البحيرة','Beheira'],['كفر الشيخ','Kafr El Sheikh'],
+    ['دمياط','Damietta'],['الإسماعيلية','Ismailia'],['الفيوم','Faiyum'],['بني سويف','Beni Suef'],
+    ['المنيا','Minya'],['أسيوط','Asyut'],['سوهاج','Sohag'],['قنا','Qena'],['الأقصر','Luxor'],
+    ['أسوان','Aswan'],['البحر الأحمر','Red Sea'],['الوادي الجديد','New Valley'],['مطروح','Matrouh'],
+    ['شمال سيناء','North Sinai'],['جنوب سيناء','South Sinai']
+  ];
+
+  let items = C.read();
+  let discount = C.coupon();
+  let user = DB.currentUser();
+  let settings = {};
+  let zones = [];
+  // Until the zones table is deployed (or if it has no active rows) one flat fee
+  // prices every order, read from site_settings.shipping_fee and 65 if unset.
+  const FLAT_SHIP_DEFAULT = 65;
+  let flatShip = FLAT_SHIP_DEFAULT;
+  let addresses = [];
+  let chosenAddressId = null;
+  let profileName = '';
+  let payMethod = 'vodafone_cash';
+  let shippingFee = null;
+  let placing = false;
+
+  function paintChrome() {
+    const ar = U.lang() === 'ar';
+    const set = (id, v) => { const el = $(id); if (el) el.innerHTML = v; };
+    set('crumbNow', ar ? 'الطلب' : 'Checkout');
+    set('crumbBag', t('cart'));
+    set('pageTitle', t('checkout_title'));
+    set('authTitle', t('login_title'));
+    set('authNotice', t('account_required'));
+    set('tabIn', t('signin'));
+    set('tabUp', t('signup'));
+    set('lName', t('fullname'));
+    set('lEmail', t('email'));
+    set('lPass', t('password'));
+    set('addrTitle', t('addr_title'));
+    set('lFull', t('fullname'));
+    set('lPhone', t('phone'));
+    set('lGov', t('governorate'));
+    set('lCity', t('city'));
+    set('lStreet', t('street'));
+    set('lBld', t('building'));
+    set('lLand', t('landmark'));
+    set('lSave', t('save_addr'));
+    set('payTitle', t('pay_title'));
+    set('lNote', t('notes'));
+    set('reviewTitle', t('review'));
+    set('editCart', t('back_to_cart'));
+    set('sumTitle', ar ? 'الملخص' : 'Summary');
+    set('sumSubL', t('subtotal'));
+    set('sumDiscL', t('discount'));
+    set('sumShipL', t('shipping'));
+    set('sumTotL', t('total'));
+    set('placeOrder', t('place_order'));
+    set('orderNoteTxt', t('order_note'));
+    $('aGov').innerHTML = '<option value="">—</option>' +
+      GOVS.map(g => '<option value="' + U.esc(g[0]) + '">' + U.esc(ar ? g[0] : g[1]) + '</option>').join('');
+  }
+
+  function steps() {
+    const signed = !!user;
+    const hasAddr = !!(chosenAddressId || ($('aName').value && $('aPhone').value && $('aGov').value && $('aCity').value && $('aStreet').value));
+    const hasPay = !!payMethod;
+    const cur = !signed ? 0 : (!hasAddr ? 1 : (!hasPay ? 2 : 3));
+    const labels = [t('step_account'), t('step_address'), t('step_pay'), t('step_review')];
+    $('steps').innerHTML = labels.map((l, i) =>
+      '<div class="step ' + (i === cur ? 'on' : (i < cur ? 'done' : '')) + '"><i>' + (i < cur ? '✓' : (i + 1)) + '</i>' + l + '</div>').join('');
+  }
+
+  function showSections() {
+    $('authCard').hidden = !!user;
+    $('addrCard').hidden = !user;
+    $('payCard').hidden = !user;
+    $('reviewCard').hidden = !user;
+    steps();
+  }
+
+  /* ---------- auth ---------- */
+  let authMode = 'in';
+  function paintAuthTabs() {
+    $('tabIn').classList.toggle('on', authMode === 'in');
+    $('tabUp').classList.toggle('on', authMode === 'up');
+    $('fName').hidden = authMode !== 'up';
+    $('authSubmit').textContent = authMode === 'in' ? t('signin') : t('signup');
+    $('inPass').autocomplete = authMode === 'in' ? 'current-password' : 'new-password';
+  }
+  $('tabIn').onclick = () => { authMode = 'in'; paintAuthTabs(); };
+  $('tabUp').onclick = () => { authMode = 'up'; paintAuthTabs(); };
+
+  $('authForm').onsubmit = async e => {
+    e.preventDefault();
+    const email = $('inEmail').value.trim();
+    const pass = $('inPass').value;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { alertBox('bad', t('err_email')); return; }
+    if (pass.length < 6) { alertBox('bad', t('err_required')); return; }
+    const btn = $('authSubmit'); btn.disabled = true; btn.textContent = t('loading');
+    try {
+      if (authMode === 'up') {
+        const r = await DB.signUp(email, pass, $('inName').value.trim());
+        if (!r.access_token) {
+          alertBox('ok', U.lang() === 'ar'
+            ? 'بعتنالك بريد تأكيد. افتحيه وبعدها سجّلي الدخول.'
+            : 'We sent you a confirmation email. Open it, then sign in.');
+          authMode = 'in'; paintAuthTabs(); btn.disabled = false; btn.textContent = t('signin');
+          return;
+        }
+      } else {
+        await DB.signIn(email, pass);
+      }
+      user = DB.currentUser();
+      alertBox('ok', U.lang() === 'ar' ? 'دخلتي بنجاح.' : 'Signed in.');
+      afterSignIn();
+    } catch (err) {
+      alertBox('bad', friendly(err.message));
+    } finally {
+      btn.disabled = false; btn.textContent = authMode === 'in' ? t('signin') : t('signup');
+    }
+  };
+
+  /* one shared map for every message the network can throw (js/shop/ui.js) */
+  function friendly(m) { return U.errText(m); }
+
+  async function afterSignIn() {
+    showSections();
+    $('signedAs').textContent = (user && user.email) ? user.email : '';
+    await loadAddresses();
+    renderPay();
+    renderReview();
+    steps();
+  }
+
+  function alertBox(kind, msg) {
+    $('alert').innerHTML = '<div class="notice ' + kind + '">' + U.esc(msg) + '</div>';
+    $('alert').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  /* ---------- addresses ---------- */
+  async function loadAddresses() {
+    if (!DB.configured || !user) return;
+    try {
+      addresses = await DB.addresses();
+      if (addresses.length && !chosenAddressId) chosenAddressId = addresses[0].id;
+    } catch (e) { addresses = []; }
+    renderAddresses();
+  }
+  function renderAddresses() {
+    const host = $('savedAddrs');
+    $('addrForm').hidden = !!chosenAddressId;
+    if (!addresses.length) { host.innerHTML = ''; return; }
+    host.innerHTML = '<div class="mono-sm" style="margin-bottom:10px">' + t('saved_addr') + '</div>' +
+      addresses.map(a =>
+        '<label class="addr ' + (chosenAddressId === a.id ? 'on' : '') + '" data-id="' + a.id + '">' +
+          '<input type="radio" name="addr" value="' + a.id + '"' + (chosenAddressId === a.id ? ' checked' : '') + '>' +
+          '<span class="t"><b>' + U.esc(profileName || '') + ' · ' + U.esc(a.phone || '') + '</b>' +
+          '<span dir="auto">' + U.esc((U.lang() === 'ar' ? [a.governorate, a.city, a.line1, a.line2] : [a.line1, a.line2, a.city, a.governorate]).filter(Boolean).join(', ')) + '</span></span>' +
+        '</label>').join('') +
+      '<div style="margin:6px 0 18px"><button type="button" class="link-btn" id="newAddrBtn">' + t('new_addr') + '</button></div>';
+    host.querySelectorAll('.addr').forEach(el => {
+      el.onclick = () => {
+        chosenAddressId = el.dataset.id;
+        host.querySelectorAll('.addr').forEach(x => x.classList.toggle('on', x.dataset.id === chosenAddressId));
+        el.querySelector('input').checked = true;
+        renderReview(); steps();
+      };
+    });
+    const nb = document.getElementById('newAddrBtn');
+    if (nb) nb.onclick = () => {
+      chosenAddressId = null;
+      host.querySelectorAll('.addr').forEach(x => x.classList.remove('on'));
+      $('addrForm').hidden = false;
+      $('addrForm').reset();
+      $('aSave').checked = true;
+      $('aName').focus();
+      renderReview(); steps();
+    };
+  }
+
+  ['aName','aPhone','aGov','aCity','aStreet','aBld','aLand'].forEach(id => {
+    const el = $(id); if (el) el.addEventListener('input', () => { renderReview(); steps(); });
+  });
+  $('aGov').addEventListener('change', () => { renderReview(); steps(); });
+
+  function addressFromForm() {
+    return {
+      full_name: $('aName').value.trim(),
+      phone: $('aPhone').value.trim(),
+      governorate: canonGov($('aGov').value),
+      city: $('aCity').value.trim(),
+      line1: $('aStreet').value.trim(),
+      line2: [$('aBld').value.trim(), $('aLand').value.trim()].filter(Boolean).join(' · ')
+    };
+  }
+  function addressOk(a) { return !!(a.full_name && a.phone && a.governorate && a.city && a.line1); }
+
+  /* ---------- payment ---------- */
+  function settingText(k) {
+    const v = settings[k];
+    if (v == null) return '';
+    if (typeof v === 'object') return String(v.value != null ? v.value : (v.text != null ? v.text : (v.url || '')));
+    return String(v);
+  }
+  function payDetails() {
+    return {
+      vodafone: settingText('payment_vodafone_number'),
+      instapay: settingText('payment_instapay_number'),
+      instapayAddress: settingText('payment_instapay_address'),
+      instapayLink: settingText('payment_instapay_link')
+    };
+  }
+
+  function renderPay() {
+    const ar = U.lang() === 'ar';
+    const d = payDetails();
+    const cod = String(settings.cod_enabled || '').toLowerCase() === 'true';
+    /* Vodafone Cash is the first and default way to pay. The customer can send
+       from any Egyptian e-wallet; the order stays unpaid until we confirm it. */
+    const opts = [
+      {
+        id: 'vodafone_cash', b: ar ? 'فودافون كاش' : 'Vodafone Cash',
+        s: ar ? 'حوّلي على محفظتنا من أي محفظة إلكترونية: فودافون كاش، اتصالات كاش، WE Pay، أو أورنج كاش. الطلب بيفضل مش مدفوع لحد ما نأكده بنفسنا.'
+               : 'Send to our wallet from any e-wallet: Vodafone Cash, Etisalat Cash, WE Pay or Orange Cash. The order stays unpaid until we confirm it ourselves.',
+        rows: [d.vodafone ? [ar ? 'رقم المحفظة' : 'Wallet number', d.vodafone] : null].filter(Boolean)
+      }
+    ];
+    /* InstaPay is only listed as its own receiving account when it is actually set up */
+    if (d.instapay || d.instapayAddress || d.instapayLink) {
+      opts.push({
+        id: 'instapay', b: ar ? 'إنستاباي' : 'InstaPay',
+        s: ar ? 'تحويل إنستاباي. الطلب بيفضل مش مدفوع لحد ما نأكده بنفسنا.' : 'An InstaPay transfer. The order stays unpaid until we confirm it ourselves.',
+        rows: [
+          d.instapay ? [ar ? 'رقم إنستاباي' : 'InstaPay number', d.instapay] : null,
+          d.instapayAddress ? [ar ? 'عنوان إنستاباي' : 'InstaPay address', d.instapayAddress] : null,
+          d.instapayLink ? [ar ? 'رابط الدفع' : 'Payment link', d.instapayLink, true] : null
+        ].filter(Boolean)
+      });
+    }
+    if (cod) opts.push({ id: 'cash_on_delivery', b: t('pay_cod'), s: t('pay_cod_sub'), rows: [] });
+    if (!opts.find(o => o.id === payMethod)) payMethod = opts[0].id;
+
+    $('payOpts').innerHTML = opts.map(o => {
+      const on = payMethod === o.id;
+      const rows = (on && o.rows.length) ? '<div class="pay-det">' + o.rows.map(r =>
+        '<div class="pay-row"><span>' + U.esc(r[0]) + '</span>' +
+        (r[2] ? '<a href="' + U.esc(r[1]) + '" target="_blank" rel="noopener">' + U.esc(r[1]) + '</a>' : '<b dir="ltr">' + U.esc(r[1]) + '</b>') +
+        '</div>').join('') + '</div>' : '';
+      const missing = on && !o.rows.length && o.id !== 'cash_on_delivery'
+        ? '<div class="pay-det"><div class="pay-row"><span>' + (ar ? 'بيانات التحويل' : 'Transfer details') + '</span><b>' + (ar ? 'هنبعتهالك لما نأكد الطلب' : 'Sent to you when the order is confirmed') + '</b></div></div>'
+        : '';
+      return '<label class="pay ' + (on ? 'on' : '') + '" data-id="' + o.id + '">' +
+        '<input type="radio" name="pay" value="' + o.id + '"' + (on ? ' checked' : '') + '>' +
+        '<span style="flex:1"><b>' + U.esc(o.b) + '</b><span>' + U.esc(o.s) + '</span>' + rows + missing + '</span>' +
+      '</label>';
+    }).join('');
+
+    $('payOpts').querySelectorAll('.pay').forEach(el => {
+      el.onclick = () => {
+        payMethod = el.dataset.id;
+        renderPay();
+        steps();
+      };
+    });
+  }
+
+  /* ---------- totals + review ---------- */
+  // An address saved by an earlier build can hold the English name ("Cairo"), and
+  // shipping_zones only knows the Arabic one. Resolve either spelling to the Arabic
+  // value before matching, so an old saved address still prices correctly.
+  function canonGov(gov) {
+    const g = String(gov || '').trim();
+    if (!g) return '';
+    const hit = GOVS.find(p => p[0] === g || p[1].toLowerCase() === g.toLowerCase());
+    return hit ? hit[0] : g;
+  }
+  function zoneFor(gov) {
+    const g = canonGov(gov);
+    if (!g) return null;
+    return zones.find(z => Array.isArray(z.governorates) && z.governorates.indexOf(g) !== -1) || null;
+  }
+  function chosenGov() {
+    if (chosenAddressId) {
+      const a = addresses.find(x => x.id === chosenAddressId);
+      if (a && a.governorate) return a.governorate;
+    }
+    return $('aGov').value || '';
+  }
+  function zonesLive() { return Array.isArray(zones) && zones.length > 0; }
+  function shipFee() {
+    if (!zonesLive()) return flatShip;
+    const z = zoneFor(chosenGov());
+    return z ? Number(z.cost_egp) || 0 : null;
+  }
+
+  function paintTotals() {
+    const ar = U.lang() === 'ar';
+    const sub = C.subtotal(items);
+    const disc = discount ? Number(discount.amount || 0) : 0;
+    const gov = chosenGov();
+    const zone = zoneFor(gov);
+    const fee = shipFee();
+    $('sumSub').textContent = U.money(sub);
+    if (disc > 0) { $('discRow').hidden = false; $('sumDisc').textContent = '− ' + U.money(disc); } else $('discRow').hidden = true;
+    const shipEl = $('sumShip');
+    if (!gov) shipEl.textContent = ar ? 'اختاري المحافظة' : 'Pick a governorate';
+    else if (zone) shipEl.innerHTML = U.money(fee) + '<div class="zone-name">' + U.esc(ar ? zone.name_ar : zone.name_en) + '</div>';
+    else if (!zonesLive()) shipEl.innerHTML = U.money(flatShip) + '<div class="zone-name">' + (ar ? 'شحن ثابت' : 'Flat shipping') + '</div>';
+    else shipEl.textContent = ar ? 'غير متاح هنا بعد' : 'Not available here yet';
+    const total = Math.max(0, sub - disc + (fee || 0));
+    $('sumTot').textContent = U.money(total);
+    return { sub, disc, fee, total, zone, gov };
+  }
+
+  function renderReview() {
+    if (!items.length) {
+      $('reviewItems').innerHTML = '<div class="notice">' + t('empty_bag') + '</div>';
+    } else {
+      const ar = U.lang() === 'ar';
+      $('reviewItems').innerHTML = items.map(it => {
+        const name = ar && it.name_ar ? it.name_ar : it.name;
+        const oneSize = /^one size$/i.test(it.size || '');
+        const qtyLine = ar ? ('الكمية ' + it.qty) : ('Qty ' + it.qty);
+        const sizeLine = it.size
+          ? (oneSize ? (ar ? 'مقاس واحد' : 'One size') : (ar ? ('المقاس ' + it.size) : ('Size ' + it.size)))
+          : '';
+        return '<div class="oi">' + (it.img ? '<img src="' + U.esc(U.img(it.img)) + '" alt="">' : '') +
+          '<div><div>' + U.esc(name) + '</div>' +
+          '<div class="q">' + U.esc(qtyLine) + '</div>' +
+          (sizeLine ? '<div class="q">' + U.esc(sizeLine) + '</div>' : '') +
+          '</div>' +
+          '<div class="p">' + U.money(it.price * it.qty) + '</div></div>';
+      }).join('');
+    }
+    const a = chosenAddressId ? addresses.find(x => x.id === chosenAddressId) : addressFromForm();
+    const ar = U.lang() === 'ar';
+    const addrParts = a ? (ar
+      ? [a.governorate, a.city, a.line1, a.line2]
+      : [a.line1, a.line2, a.city, a.governorate]).filter(Boolean) : [];
+    $('reviewAddr').setAttribute('dir', 'auto');
+    $('reviewAddr').innerHTML = addrParts.length ?
+      '<b style="color:var(--ink);font-weight:500">' + t('delivery_to') + '</b><br>' +
+      U.esc([a.full_name || profileName, a.phone].filter(Boolean).join(' · ')) +
+      '<br><span dir="auto">' + U.esc(addrParts.join(' · ')) + '</span>' : '';
+    const T2 = paintTotals();
+    const hasAddr = !!(chosenAddressId || addressOk(addressFromForm()));
+    const ready = !!user && !!items.length && hasAddr && T2.fee != null && !placing;
+    $('placeOrder').disabled = !ready;
+    const hint = $('shipHint');
+    if (hint) {
+      if (items.length && hasAddr && zonesLive() && !T2.zone) {
+        hint.hidden = false;
+        hint.className = 'notice bad';
+        hint.textContent = U.lang() === 'ar'
+          ? 'الشحن مش متاح في المحافظة دي لسه، فمش هينفع نأكد الطلب. جرّبي محافظة تانية أو كلّمينا.'
+          : 'Shipping is not available in this governorate yet, so the order cannot be placed. Try another governorate or contact us.';
+      } else hint.hidden = true;
+    }
+    return T2;
+  }
+
+  /* ---------- place order ---------- */
+  $('placeOrder').onclick = async () => {
+    if (placing) return;
+    if (!DB.configured) { alertBox('bad', friendly('not_configured')); return; }
+    if (!user) { alertBox('bad', t('not_signed')); return; }
+    if (!items.length) { alertBox('bad', t('empty_bag')); return; }
+
+    const addr = chosenAddressId ? addresses.find(a => a.id === chosenAddressId) : addressFromForm();
+    if (!addr || (!addr.line1 && !chosenAddressId)) { alertBox('bad', t('err_required')); return; }
+    if (!zoneFor(addr.governorate)) {
+      alertBox('bad', U.lang() === 'ar'
+        ? 'الشحن مش متاح في المحافظة دي لسه.'
+        : 'Shipping is not available in this governorate yet.');
+      return;
+    }
+
+    placing = true;
+    const btn = $('placeOrder'); btn.disabled = true; btn.textContent = t('placing');
+    try {
+      // save a new address first, if the customer typed one and asked to keep it
+      let addressId = chosenAddressId;
+      if (!addressId && $('aSave').checked) {
+        try {
+          const a = addressFromForm();
+          const rows = await DB.addAddress({
+            phone: a.phone, governorate: canonGov(a.governorate), city: a.city,
+            line1: a.line1, line2: a.line2 || null, label: 'home'
+          });
+          if (rows && rows[0]) addressId = rows[0].id;
+        } catch (e) { /* the address book never blocks the order */ }
+      }
+
+      const payload = {
+        p_items: items.map(it => ({ product_id: it.id, variant_id: it.variant_id || null, size: it.size || null, qty: it.qty })),
+        p_address: {
+          full_name: addr.full_name || profileName || '',
+          phone: addr.phone || '',
+          governorate: canonGov(addr.governorate),
+          city: addr.city || '',
+          line1: addr.line1 || '',
+          line2: addr.line2 || ''
+        },
+        p_address_id: addressId || null,
+        p_discount_code: discount ? discount.code : null,
+        p_payment_method: payMethod,
+        p_note: $('orderNote').value.trim() || null
+      };
+      const res = await DB.placeOrder(payload);
+      if (!res || !res.order_id) throw new Error(U.lang() === 'ar' ? 'الطلب ماتسجلش.' : 'The order was not created.');
+      C.clear(); C.setCoupon(null); C.setShipQuote(null);
+      location.href = 'order.html?id=' + encodeURIComponent(res.order_id) + '&new=1';
+    } catch (e) {
+      alertBox('bad', friendly(e.message));
+      placing = false;
+      btn.disabled = false; btn.textContent = t('place_order');
+    }
+  };
+
+  /* ---------- boot ---------- */
+  async function boot() {
+    paintChrome(); paintAuthTabs();
+    if (!DB.configured) {
+      alertBox('bad', U.lang() === 'ar'
+        ? 'الصفحة دي مش متوصلة بقاعدة بيانات المتجر لسه، فمش هينفع يتسجل طلب حقيقي من هنا دلوقتي.'
+        : 'This page is not connected to the store database yet, so a real order cannot be placed from here right now.');
+    }
+    if (!items.length) {
+      $('alert').innerHTML = '<div class="notice">' + t('empty_bag') + ' <a href="../index.html#shop" style="text-decoration:underline">' + t('keep_shopping') + '</a></div>';
+      $('placeOrder').disabled = true;
+    }
+    if (DB.configured) {
+      try { settings = await DB.settings(); } catch (e) { settings = {}; }
+      try { zones = await DB.shippingZones(); } catch (e) { zones = []; }
+      const flatSetting = DB.settingNum(settings, 'shipping_fee');
+      flatShip = (flatSetting != null && flatSetting >= 0) ? flatSetting : FLAT_SHIP_DEFAULT;
+      if (user) { const v = await DB.verify(); if (!v) user = null; }
+    }
+    showSections();
+    if (user) {
+      $('signedAs').textContent = user.email || '';
+      try {
+        const p = await DB.profile();
+        profileName = (p && p.full_name) || (user.user_metadata && user.user_metadata.full_name) || '';
+        if (!$('aName').value) $('aName').value = profileName;
+        if (!$('aPhone').value) $('aPhone').value = (p && p.phone) || (user.user_metadata && user.user_metadata.phone) || '';
+      } catch (e) { profileName = ''; }
+      await loadAddresses();
+    }
+    renderPay(); renderReview(); steps();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
