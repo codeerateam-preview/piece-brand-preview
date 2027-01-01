@@ -132,7 +132,7 @@
       '<footer style="border-top:1px solid var(--line);margin-top:clamp(40px,7vw,80px);padding:26px 0;background:var(--paper)">' +
         '<div class="shop-wrap" style="display:flex;gap:14px;justify-content:space-between;flex-wrap:wrap;align-items:center">' +
           '<div class="mono" style="font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)">Piece. ' + esc(t('slogan')) + '</div>' +
-          '<div class="mono" style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)">© ' + new Date().getFullYear() + ' PIECE · ' + esc(t('city_name')) + '</div>' +
+          '<div class="mono" style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)">© ' + 2026 + ' PIECE · ' + esc(t('city_name')) + '</div>' +
         '</div></footer>';
   }
 
