@@ -56,7 +56,17 @@ const P_MAX=Math.ceil(Math.max(...P.map(p=>p.price))/100)*100;
 const P_STEP=10;
 let fCat="All",fMin=P_MIN,fMax=P_MAX,fSort="featured",fQuery="";
 let toastT;
-function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2400);}
+/* the toast is built when there is something to say and taken out again after —
+   an empty pill never sits in the page */
+function toast(m){
+  let t=document.getElementById("toast");
+  if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");document.body.appendChild(t);}
+  t.textContent=m;t.classList.add("show");clearTimeout(toastT);
+  toastT=setTimeout(()=>{
+    t.classList.remove("show");
+    setTimeout(()=>{if(t.parentNode&&!t.classList.contains("show"))t.parentNode.removeChild(t);},500);
+  },2400);
+}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.1});
 
 /* ================= SHOP GRID ================= */
@@ -244,19 +254,31 @@ $("wishClose").onclick=closeDrawers;$("bagClose").onclick=closeDrawers;
 $("wishOverlay").onclick=closeDrawers;$("bagOverlay").onclick=closeDrawers;
 function syncBadges(){const b=$("bagCount"),w=$("wishCount");if(b)b.textContent=bag.reduce((a,it)=>a+(it.qty||1),0);if(w){w.textContent=wish.length;w.hidden=wish.length===0;}}
 /* ================= SHOPPABLE VIDEO ================= */
-const VIDEOS=P.filter(p=>p.video).map(p=>({pid:p.id,src:p.video,poster:p.img}));
+/* the films come from the data: a piece with a video is a film, nothing else is */
+function videoFilms(){return P.filter(p=>p.video).map(p=>({pid:p.id,src:p.video,poster:p.img}));}
+/* the owner can switch the whole section off from the admin (homepage_sections.is_visible) */
+function videoSectionOff(){return !!(window.__VIDEO_ROW&&window.__VIDEO_ROW.is_visible===false);}
 let vdIdx=0;
+/* the section starts hidden in the HTML; this copy lets it come back if a film arrives later */
+const VD_TMPL=(function(){const s=document.getElementById("videos");return s?s.cloneNode(true):null;})();
+function dropVideoSection(){
+  const s=document.getElementById("videos");
+  if(s&&s.parentNode)s.parentNode.removeChild(s);
+  /* a story button that pointed at the films now points at the brand page */
+  document.querySelectorAll('a[href="#videos"]').forEach(function(a){a.setAttribute("href","about.html");});
+}
+function ensureVideoSection(){
+  let s=document.getElementById("videos");
+  if(!s&&VD_TMPL){s=VD_TMPL.cloneNode(true);const f=document.querySelector("footer");
+    if(f&&f.parentNode)f.parentNode.insertBefore(s,f);else document.body.appendChild(s);}
+  return s;
+}
 function renderVideos(){
+  const VIDEOS=videoFilms();
+  /* no films in the data, or the section switched off: it leaves the page and the DOM, heading and copy with it */
+  if(!VIDEOS.length||videoSectionOff()){dropVideoSection();return;}
+  const sec=ensureVideoSection();
   const pl=$("vdPlayer"),rail=$("vdRail"),panel=$("vdPanel");if(!pl)return;
-  /* no films in the catalogue: the whole section leaves the page, not just its contents */
-  const sec=document.getElementById("videos");
-  if(!VIDEOS.length){
-    if(sec)sec.hidden=true;
-    /* a story button that pointed at the films now points at the brand page */
-    document.querySelectorAll('a[href="#videos"]').forEach(function(a){a.setAttribute("href","about.html");});
-    pl.innerHTML="";rail.innerHTML="";panel.innerHTML="";
-    return;
-  }
   if(sec)sec.hidden=false;
   if(vdIdx>=VIDEOS.length)vdIdx=0;
   const v=VIDEOS[vdIdx],pr=P.find(x=>x.id===v.pid);
@@ -281,6 +303,8 @@ function renderVideos(){
   });
   panel.innerHTML=`<div class="eyebrow" style="margin-bottom:8px">${t("vd_now")}</div><h3 class="lk-title">${L(pr,"name")}</h3><div class="lk-sub">${L(pr,"fit")}</div><div class="lk-total"><span>${t("cmp_price")}</span><b>${fmt(pr.price)}</b></div>`;
 }
+
+document.addEventListener("piece:videos",renderVideos);
 
 /* ================= I18N data ================= */
 const CATS_AR={"All":"الكل","Bags":"شنط","Tops":"قطع علوية","Dresses":"فساتين","Shoes":"أحذية","Blankets":"بطانيات","Home":"البيت","Accessories":"إضافات","Gifts":"هدايا"};
