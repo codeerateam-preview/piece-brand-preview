@@ -10,20 +10,54 @@
   try { lang = localStorage.getItem('piece_lang') || 'en'; } catch (e) {}
 
   var PAGE = null, ZONES = [], SET = {};
-  /* About page: a source-grounded line; the remaining space waits for Hanaa's words and photos. */
+  /* About page: a written draft from what is known about the brand. Every word
+     here can be replaced in the admin (pages.slug = about); nothing is invented. */
   var DRAFT = {
     about: {
       title_en: 'More than just a piece.',
       title_ar: 'أكثر من مجرد قطعة.',
       body_en: [
-        'An Egyptian brand for crochet and yarn pieces made by hand.',
-        'TODO: Add your story and details about your work here.',
-        '[[photos]]'
+        'PIECE is an Egyptian brand of clothes and things for the home, worked by hand in small drops. Fewer pieces, made to stay.',
+        '## The brand',
+        'Every drop starts with a small idea and ends with a short run of pieces, worked by hand in Cairo. Nothing is made in the thousands, and nothing is here to be thrown away next season.',
+        '## How a piece is made',
+        'Each piece is crocheted and knitted by hand, stitch by stitch, then finished and checked before it is packed.',
+        'TODO: the steps only you know — where the yarn comes from, how long one piece takes, who works on it with you, and what you check before it ships.',
+        '[[photos]]',
+        '## What we make',
+        'Bags, clothing, blankets and things for the home, plus small accessories and gifts. The categories grow with every drop.',
+        '>> Shop the drop | index.html#shop'
       ].join('\n\n'),
       body_ar: [
-        'براند مصري لقطع كروشيه وخيوط مصنوعة بالإيد.',
-        'TODO: أضيفي حكايتك وكلامك عن شغلك هنا.',
-        '[[photos]]'
+        'PIECE براند مصري بيعمل هدوم وحاجات للبيت بالإيد، على دفعات صغيرة. قطع أقل، معمولة تعيش.',
+        '## البراند',
+        'كل دفعة بتبدأ بفكرة صغيرة وبتخلص بعدد قليل من القطع، مشتغلة بالإيد في القاهرة. مفيش حاجة بتتعمل بالآلاف، ومفيش حاجة هنا معمولة تترمي بعد موسم.',
+        '## القطعة بتتعمل إزاي',
+        'كل قطعة بتتعمل كروشيه وتريكو بالإيد، غرزة غرزة، وبعدها بتتظبط وتتراجع قبل ما تتغلف.',
+        'TODO: الخطوات اللي انتي بس تعرفيها — الخيط بييجي منين، القطعة بتاخد وقت قد إيه، مين بيشتغل معاكي، وبتتأكدي من إيه قبل الشحن.',
+        '[[photos]]',
+        '## بنعمل إيه',
+        'شنط وهدوم وبطانيات وحاجات للبيت، وكمان إضافات وهدايا صغيرة. الأقسام بتكبر مع كل دفعة.',
+        '>> تسوقي الدفعة | index.html#shop'
+      ].join('\n\n'),
+      /* the part that is added under her own words when the page has no sections yet */
+      sections_en: [
+        '## How a piece is made',
+        'Each piece is crocheted and knitted by hand, stitch by stitch, then finished and checked before it is packed.',
+        'TODO: the steps only you know — where the yarn comes from, how long one piece takes, who works on it with you, and what you check before it ships.',
+        '[[photos]]',
+        '## What we make',
+        'Bags, clothing, blankets and things for the home, plus small accessories and gifts. The categories grow with every drop.',
+        '>> Shop the drop | index.html#shop'
+      ].join('\n\n'),
+      sections_ar: [
+        '## القطعة بتتعمل إزاي',
+        'كل قطعة بتتعمل كروشيه وتريكو بالإيد، غرزة غرزة، وبعدها بتتظبط وتتراجع قبل ما تتغلف.',
+        'TODO: الخطوات اللي انتي بس تعرفيها — الخيط بييجي منين، القطعة بتاخد وقت قد إيه، مين بيشتغل معاكي، وبتتأكدي من إيه قبل الشحن.',
+        '[[photos]]',
+        '## بنعمل إيه',
+        'شنط وهدوم وبطانيات وحاجات للبيت، وكمان إضافات وهدايا صغيرة. الأقسام بتكبر مع كل دفعة.',
+        '>> تسوقي الدفعة | index.html#shop'
       ].join('\n\n')
     }
   };
@@ -191,11 +225,13 @@
       if (!PAGE[key]) PAGE[key] = draft[key];
       var bkey = lang === 'ar' ? 'body_ar' : 'body_en';
       var okey = lang === 'ar' ? 'body_en' : 'body_ar';
+      var skey = lang === 'ar' ? 'sections_ar' : 'sections_en';
       [bkey, okey].forEach(function (k) {
         var own = String(PAGE[k] || '').trim();
-        /* Replace the old unstructured stub with the safe draft. A page with
-           owner-authored sections keeps its own text. */
-        if (!own || own.indexOf('## ') < 0) PAGE[k] = draft[k];
+        if (!own) PAGE[k] = draft[k];
+        /* her own words stay first; the sections and the photo spots go under them,
+           and they step aside the moment the page has its own headings */
+        else if (own.indexOf('## ') < 0) PAGE[k] = own.split(/\n+/).filter(Boolean).join('\n\n') + '\n\n' + draft[skey];
       });
       var tkey = lang === 'ar' ? 'title_en' : 'title_ar';
       if (!PAGE[tkey]) PAGE[tkey] = draft[tkey];
