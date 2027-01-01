@@ -12,53 +12,26 @@
   var PAGE = null, ZONES = [], SET = {};
   /* About page: a written draft from what is known about the brand. Every word
      here can be replaced in the admin (pages.slug = about); nothing is invented. */
+  /* About: her own words first (from the pages table). Under them only what is true
+     without inventing anything about how she works — one safe line, one place for the
+     story only she can tell, the empty photo spots, and the button. */
+  var SAFE_EN = 'PIECE is an Egyptian brand of crochet pieces, made by hand with yarn.';
+  var SAFE_AR = 'PIECE براند مصري لقطع كروشيه وخيوط مصنوعة بالإيد.';
+  var STORY_EN = ['## The story',
+    'TODO: the story only you can tell — how PIECE started, and what you want people to know about it.'];
+  var STORY_AR = ['## الحكاية',
+    'TODO: الحكاية اللي انتي بس تقدري تحكيها — إزاي PIECE بدأت، وإيه اللي عايزة الناس تعرفه عنها.'];
+  var CTA_EN = '>> Shop the drop | index.html#shop';
+  var CTA_AR = '>> تسوقي الدفعة | index.html#shop';
   var DRAFT = {
     about: {
       title_en: 'More than just a piece.',
       title_ar: 'أكثر من مجرد قطعة.',
-      body_en: [
-        'PIECE is an Egyptian brand of clothes and things for the home, worked by hand in small drops. Fewer pieces, made to stay.',
-        '## The brand',
-        'Every drop starts with a small idea and ends with a short run of pieces, worked by hand in Cairo. Nothing is made in the thousands, and nothing is here to be thrown away next season.',
-        '## How a piece is made',
-        'Each piece is crocheted and knitted by hand, stitch by stitch, then finished and checked before it is packed.',
-        'TODO: the steps only you know — where the yarn comes from, how long one piece takes, who works on it with you, and what you check before it ships.',
-        '[[photos]]',
-        '## What we make',
-        'Bags, clothing, blankets and things for the home, plus small accessories and gifts. The categories grow with every drop.',
-        '>> Shop the drop | index.html#shop'
-      ].join('\n\n'),
-      body_ar: [
-        'PIECE براند مصري بيعمل هدوم وحاجات للبيت بالإيد، على دفعات صغيرة. قطع أقل، معمولة تعيش.',
-        '## البراند',
-        'كل دفعة بتبدأ بفكرة صغيرة وبتخلص بعدد قليل من القطع، مشتغلة بالإيد في القاهرة. مفيش حاجة بتتعمل بالآلاف، ومفيش حاجة هنا معمولة تترمي بعد موسم.',
-        '## القطعة بتتعمل إزاي',
-        'كل قطعة بتتعمل كروشيه وتريكو بالإيد، غرزة غرزة، وبعدها بتتظبط وتتراجع قبل ما تتغلف.',
-        'TODO: الخطوات اللي انتي بس تعرفيها — الخيط بييجي منين، القطعة بتاخد وقت قد إيه، مين بيشتغل معاكي، وبتتأكدي من إيه قبل الشحن.',
-        '[[photos]]',
-        '## بنعمل إيه',
-        'شنط وهدوم وبطانيات وحاجات للبيت، وكمان إضافات وهدايا صغيرة. الأقسام بتكبر مع كل دفعة.',
-        '>> تسوقي الدفعة | index.html#shop'
-      ].join('\n\n'),
+      body_en: [SAFE_EN].concat(STORY_EN, ['[[photos]]', CTA_EN]).join('\n\n'),
+      body_ar: [SAFE_AR].concat(STORY_AR, ['[[photos]]', CTA_AR]).join('\n\n'),
       /* the part that is added under her own words when the page has no sections yet */
-      sections_en: [
-        '## How a piece is made',
-        'Each piece is crocheted and knitted by hand, stitch by stitch, then finished and checked before it is packed.',
-        'TODO: the steps only you know — where the yarn comes from, how long one piece takes, who works on it with you, and what you check before it ships.',
-        '[[photos]]',
-        '## What we make',
-        'Bags, clothing, blankets and things for the home, plus small accessories and gifts. The categories grow with every drop.',
-        '>> Shop the drop | index.html#shop'
-      ].join('\n\n'),
-      sections_ar: [
-        '## القطعة بتتعمل إزاي',
-        'كل قطعة بتتعمل كروشيه وتريكو بالإيد، غرزة غرزة، وبعدها بتتظبط وتتراجع قبل ما تتغلف.',
-        'TODO: الخطوات اللي انتي بس تعرفيها — الخيط بييجي منين، القطعة بتاخد وقت قد إيه، مين بيشتغل معاكي، وبتتأكدي من إيه قبل الشحن.',
-        '[[photos]]',
-        '## بنعمل إيه',
-        'شنط وهدوم وبطانيات وحاجات للبيت، وكمان إضافات وهدايا صغيرة. الأقسام بتكبر مع كل دفعة.',
-        '>> تسوقي الدفعة | index.html#shop'
-      ].join('\n\n')
+      sections_en: [SAFE_EN].concat(STORY_EN, ['[[photos]]', CTA_EN]).join('\n\n'),
+      sections_ar: [SAFE_AR].concat(STORY_AR, ['[[photos]]', CTA_AR]).join('\n\n')
     }
   };
   var btn = document.getElementById('langBtn');
