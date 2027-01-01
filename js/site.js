@@ -339,6 +339,7 @@ function applyLang(){
   $("langBtn").textContent=lang==="ar"?"EN":"ع";
   renderChips();renderGrid();renderWish();renderBag();renderVideos();renderSalesSections();
   $("cmpCount").textContent=t("cmp_tray")+" ("+cmp.length+")";
+  if(window.mfRender)window.mfRender();
 }
 $("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("piece_lang",lang);}catch(e){}applyLang();};
 /* ================= language-aware overrides (later declarations win) ================= */
@@ -673,20 +674,50 @@ document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
   sync();
 })();
 
-/* manifesto: the line rises into place when the section reaches the viewport */
+/* manifesto: the art and the frame settle first, then the line is written in */
 (function(){
   var m=document.querySelector('.manifesto');
-  if(!m||!('IntersectionObserver' in window))return;
-  var inner=m.querySelector('.mf-inner');
-  if(!inner)return;
-  m.classList.add('mf-armed');
-  var ob=new IntersectionObserver(function(es){
-    es.forEach(function(e){
-      if(e.isIntersecting){
-        setTimeout(function(){inner.classList.add('in');},120);
-        ob.disconnect();
+  if(!m)return;
+  var line=document.getElementById('mfLine');
+  if(!line)return;
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var started=false;
+
+  function build(){
+    var sr0=line.querySelector('.mf-sr');
+    var txt=(sr0?sr0.textContent:line.textContent||'').replace(/\s+/g,' ').trim();
+    if(!txt)return;
+    var isAr=document.documentElement.lang==='ar';
+    var words=txt.split(' '),step=isAr?125:46,lead=880,i=0;
+    var sr=document.createElement('span');sr.className='mf-sr';sr.textContent=txt;
+    var wr=document.createElement('span');wr.setAttribute('aria-hidden','true');
+    words.forEach(function(wd,wi){
+      var w=document.createElement('span');w.className='mf-w';
+      if(isAr){
+        var u=document.createElement('span');u.className='mf-c';
+        u.style.setProperty('--d',(lead+wi*step)+'ms');u.textContent=wd;w.appendChild(u);
+      }else{
+        for(var k=0;k<wd.length;k++){
+          var v=document.createElement('span');v.className='mf-c';
+          v.style.setProperty('--d',(lead+i*step)+'ms');v.textContent=wd[k];w.appendChild(v);i++;
+        }
+        i++;
       }
+      wr.appendChild(w);
+      if(wi<words.length-1)wr.appendChild(document.createTextNode(' '));
     });
-  },{threshold:.6});
-  ob.observe(m.querySelector('.mf-line')||inner);
+    line.innerHTML='';line.appendChild(sr);line.appendChild(wr);
+    if(started)line.classList.add('mf-done');
+  }
+
+  function go(){if(started)return;started=true;m.classList.add('mf-go');}
+
+  window.mfRender=build;
+  m.classList.add('mf-armed');
+  build();
+  if(reduce||!('IntersectionObserver' in window)){go();return;}
+  var ob=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){go();ob.disconnect();}});
+  },{threshold:.28});
+  ob.observe(m);
 })();
