@@ -72,23 +72,23 @@
       document.getElementById('pgBody').innerHTML = '<p class="pg-p">' + empty + '</p>';
       return;
     }
-    blocks(body).forEach(function (b) {
-      var lines = b.split('\n');
-      var head = lines[0].indexOf('## ') === 0 ? lines.shift().slice(3) : '';
-      var rest = lines.join('\n').trim();
-      if (head) out.push('<h2 class="pg-h2">' + esc(head) + '</h2>');
-      if (rest === '[[zones]]') {
+    function tokenBlock(tok) {
+      if (tok === '[[zones]]') {
         out.push('<div class="zone-table">' + ZONES.filter(function (z) { return z.is_active !== false; })
           .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })
           .map(function (z) {
             return '<div class="zone-row"><span>' + esc(lang === 'ar' ? z.name_ar : z.name_en) + '</span><b>' + money(z.cost_egp) + '</b></div>';
           }).join('') + '</div>');
-      } else if (rest === '[[hub]]') {
+        return true;
+      }
+      if (tok === '[[hub]]') {
         var hub = setting('contact_link_hub');
         if (hub) out.push('<p class="pg-p"><a class="btn btn-blue" href="' + esc(hub) + '" target="_blank" rel="noopener">' +
           (lang === 'ar' ? 'افتح روابطنا' : 'Open our links') + '</a></p>' +
           '<p class="pg-p"><a href="' + esc(hub) + '" target="_blank" rel="noopener" style="word-break:break-all">' + esc(hub) + '</a></p>');
-      } else if (rest === '[[wallets]]') {
+        return true;
+      }
+      if (tok === '[[wallets]]') {
         var vf = setting('payment_vodafone_number'), ip = setting('payment_instapay_number'), ia = setting('payment_instapay_address'), il = setting('payment_instapay_link');
         var rows = [];
         if (vf) rows.push('<div class="zone-row"><span>Vodafone Cash</span><b>' + esc(vf) + '</b></div>');
@@ -96,9 +96,26 @@
         if (ia) rows.push('<div class="zone-row"><span>InstaPay</span><b style="word-break:break-all">' + esc(ia) + '</b></div>');
         if (il) rows.push('<div class="zone-row"><span>InstaPay</span><b><a href="' + esc(il) + '" target="_blank" rel="noopener">' + (lang === 'ar' ? 'رابط الدفع' : 'Pay link') + '</a></b></div>');
         if (rows.length) out.push('<div class="zone-table">' + rows.join('') + '</div>');
-      } else if (rest) {
-        out.push('<p class="pg-p">' + esc(rest) + '</p>');
+        return true;
       }
+      return false;
+    }
+    blocks(body).forEach(function (b) {
+      var lines = b.split('\n');
+      var head = lines[0].indexOf('## ') === 0 ? lines.shift().slice(3) : '';
+      if (head) out.push('<h2 class="pg-h2">' + esc(head) + '</h2>');
+      var buf = [];
+      var flush = function () {
+        var txt = buf.join('\n').trim();
+        if (txt) out.push('<p class="pg-p">' + esc(txt) + '</p>');
+        buf = [];
+      };
+      lines.forEach(function (ln) {
+        var tok = ln.trim();
+        if (tok === '[[zones]]' || tok === '[[hub]]' || tok === '[[wallets]]') { flush(); tokenBlock(tok); }
+        else buf.push(ln);
+      });
+      flush();
     });
     document.getElementById('pgBody').innerHTML = out.join('');
   }
