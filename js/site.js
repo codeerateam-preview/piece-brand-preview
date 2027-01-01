@@ -109,7 +109,7 @@ CATS.forEach(c=>{
     const w=dual.clientWidth||0,t=16;
     const x1=8+pos(fMin)*(w-t),x2=8+pos(fMax)*(w-t);
     fill.style.left=x1+"px";fill.style.width=Math.max(0,x2-x1)+"px";
-    $("priceLabel").textContent=cur()+fMin.toLocaleString()+" \u2013 "+fMax.toLocaleString();
+    $("priceLabel").innerHTML=cur()+'<bdi dir="ltr">'+fMin.toLocaleString()+" \u2013 "+fMax.toLocaleString()+"</bdi>";
     a.setAttribute("aria-label",lang==="ar"?"\u0623\u0642\u0644 \u0633\u0639\u0631":"Minimum price");
     b.setAttribute("aria-label",lang==="ar"?"\u0623\u0639\u0644\u0649 \u0633\u0639\u0631":"Maximum price");
   }
@@ -208,7 +208,7 @@ function openQV(p){
   $("qvWish").textContent=wish.some(w=>w.id===p.id)?"♥ Saved":"♡ Wishlist";
   $("qv").showModal();
 }
-$("qvFront").onclick=()=>{if(!qvP)return;qvBack=false;$("qvImg").src=qvP.img;$("qvFront").className="on";$("qvBack").className="";$("qvBack").style.display=p.back?"":"none";$("qvBack").style.display=$("qvFront").style.display=p.back?"":"none";$("qvBack").style.display=$("qvFront").style.display=p.back?"":"none";};
+$("qvFront").onclick=()=>{if(!qvP)return;qvBack=false;$("qvImg").src=qvP.img;$("qvFront").className="on";$("qvBack").className="";$("qvBack").style.display=$("qvFront").style.display=qvP.back?"":"none";};
 $("qvBack").onclick=()=>{if(!qvP||!qvP.back)return;qvBack=true;$("qvImg").src=qvP.back;$("qvBack").className="on";$("qvFront").className="";};
 $("qvClose").onclick=()=>$("qv").close();
 $("qv").addEventListener("click",e=>{if(e.target.id==="qv")$("qv").close();});
@@ -291,6 +291,8 @@ function matLabel(m){return lang==="ar"?(MATS_AR[m]||m):m;}
 const T={
 en:{title:"Piece — More than just a piece",search_ph:"Search pieces, materials, moods…",
 cta_videos:"The PIECE story",cta_shop:"Shop now",chip1b:"Sea Dress",chip1s:"EGP 2,600 · S–L",chip2b:"Drop 01 — Cairo Edit",chip2s:P.length+" pieces, first edit",aitag:"More than just a piece",manifesto_t:"More Than Just a Piece",
+flash_eyeb:"Ends soon",flash_h2:"Flash <em>sale.</em>",fl_ends:"Ends in",fl_days:"days",fl_hours:"hrs",fl_mins:"min",fl_secs:"sec",
+best_eyeb:"Best sellers",best_h2:"The ones <em>that keep going.</em>",
 
 shop_eyeb:"Drop 01 — The Cairo Edit",shop_h2:"Shop all <em>"+P.length+" pieces.</em>",shop_sub:"Browse by category, or start with what just landed.",
 maxprice:"MAX PRICE",price_lbl:"Price",sort_featured:"Featured",sort_low:"Price: low to high",sort_high:"Price: high to low",sort_name:"Name A–Z",
@@ -324,6 +326,8 @@ t_copied:"Look link copied — send it to a friend",t_lookload:"A shared look wa
 size_pre:"Size"},
 ar:{title:"Piece. أكتر من مجرد قطعة",search_ph:"دوّري على قطعة، خامة، أو مزاج…",
 cta_videos:"حكاية PIECE",cta_shop:"تسوقي الآن",chip1b:"فستان البحر",chip1s:"ج.م 2,600 · S–L",chip2b:"الدفعة الأولى: القاهرة",chip2s:P.length+" قطعة، أول دفعة",aitag:"أكتر من مجرد قطعة",manifesto_t:"أكثر من مجرد قطعة",
+flash_eyeb:"لآخر وقت",flash_h2:"سيل <em>سريع.</em>",fl_ends:"باقي",fl_days:"يوم",fl_hours:"ساعة",fl_mins:"دقيقة",fl_secs:"ثانية",
+best_eyeb:"الأكثر مبيعًا",best_h2:"القطع <em>اللي بتفضل معاكي.</em>",
 
 shop_eyeb:"الدفعة الأولى: القاهرة",shop_h2:"تسوقي <em>الـ"+P.length+" قطعة.</em>",shop_sub:"اتفرجي حسب القسم، أو ابدئي باللي وصل آخر حاجة.",
 maxprice:"أقصى سعر",price_lbl:"السعر",sort_featured:"مميز",sort_low:"السعر: من الأقل",sort_high:"السعر: من الأعلى",sort_name:"الاسم أ–ي",
@@ -767,6 +771,23 @@ document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
     return w;
   }
 
+  /* the display face is optically sized, so glyph widths are not linear in
+     font-size: settle on the real rendered width instead of trusting 100px */
+  function settle(target,minPx,maxPx,startSize){
+    var size=startSize,it,ji,mx,next;
+    for(it=0;it<6;it++){
+      line.style.fontSize=size.toFixed(2)+'px';
+      mx=0;
+      for(ji=0;ji<linesEl.length;ji++){if(linesEl[ji].scrollWidth>mx)mx=linesEl[ji].scrollWidth;}
+      if(!mx)break;
+      next=Math.min(maxPx,Math.max(minPx,size*target/mx));
+      if(Math.abs(next-size)<0.4){size=next;break;}
+      size=next;
+    }
+    line.style.fontSize=size.toFixed(2)+'px';
+    return size;
+  }
+
   function build(){
     var sr0=line.querySelector('.mf-sr');
     var txt=(sr0?sr0.textContent:line.textContent||'').replace(/\s+/g,' ').trim();
@@ -785,23 +806,23 @@ document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
     var target=avail*(mobile?0.97:0.95);
     var maxPx=mobile?Math.min(120,vw*0.28):Math.min(200,vw*0.14);
     var minPx=mobile?22:44;
+    var floor=mobile?40:70;
 
     render([words],isAr);
-    var oneSize=100*target/natWidths()[0];
-    var groups=[words];
-    if(oneSize<=(mobile?42:72)&&words.length>2){
+    var nat1=Math.max.apply(null,natWidths());
+    var size1=settle(target,minPx,maxPx,100*target/nat1);
+    if(size1<floor&&words.length>2){
       var best=1,bestW=1e9,k;
       for(k=1;k<words.length;k++){
         render([words.slice(0,k),words.slice(k)],isAr);
         var w2=natWidths(),mx=Math.max(w2[0],w2[1]);
         if(mx<bestW){bestW=mx;best=k;}
       }
-      groups=[words.slice(0,best),words.slice(best)];
+      var groups=[words.slice(0,best),words.slice(best)];
       render(groups,isAr);
+      var nat2=Math.max.apply(null,natWidths());
+      settle(target,minPx,maxPx,100*target/nat2);
     }
-    var nat=Math.max.apply(null,natWidths());
-    var size=Math.min(maxPx,Math.max(minPx,100*target/nat));
-    line.style.fontSize=size.toFixed(2)+'px';
     paint();
   }
 
