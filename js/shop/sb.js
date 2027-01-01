@@ -96,6 +96,38 @@
       try { await fetch(URL + '/auth/v1/logout', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + s.access_token } }); } catch (e) {}
     }
   }
+  /* password recovery: Supabase emails a link that comes back with a recovery
+     session in the URL hash. No paid service, no extra provider. */
+  async function resetPassword(email) {
+    const r = await fetch(URL + '/auth/v1/recover', {
+      method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.msg || j.message || j.error_description || 'reset_failed');
+    return true;
+  }
+  async function setPassword(pw) {
+    const s = session();
+    if (!s || !s.access_token) throw new Error('not_signed_in');
+    const r = await fetch(URL + '/auth/v1/user', {
+      method: 'PUT', headers: { apikey: KEY, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.msg || j.message || j.error_description || 'update_failed');
+    return j;
+  }
+  function adoptRecoveryHash() {
+    const raw = String(location.hash || '').replace(/^#/, '');
+    if (!raw) return false;
+    const o = {};
+    raw.split('&').forEach(kv => { const i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+    if (!o.access_token) return false;
+    setSession({ access_token: o.access_token, refresh_token: o.refresh_token || '', expires_in: Number(o.expires_in || 3600), token_type: o.token_type || 'bearer', user: null });
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    return o.type === 'recovery';
+  }
   async function verify() {
     if (!isSignedIn()) return null;
     try { const u = await req('/auth/v1/user'); const s = session(); if (s) { s.user = u; setSession(s); } return u; }
@@ -179,7 +211,7 @@
   window.PieceDB = {
     configured, req, imgUrl,
     session, setSession, isSignedIn, currentUser, refresh, verify, profile,
-    signUp, signIn, signOut,
+    signUp, signIn, signOut, resetPassword, setPassword, adoptRecoveryHash,
     products, product, settings, settingNum, validateCoupon, firstImage, shippingZones,
     addresses, addAddress, updateAddress, deleteAddress,
     placeOrder, myOrders, order, orderByNumber, cancelOrder
