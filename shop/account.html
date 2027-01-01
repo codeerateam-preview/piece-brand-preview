@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css?v=20270101-0460">
-<link rel="stylesheet" href="../css/shop.css?v=20270101-0460">
+<link rel="stylesheet" href="../css/site.css?v=20270101-0470">
+<link rel="stylesheet" href="../css/shop.css?v=20270101-0470">
 </head>
 <body class="shop">
 <div id="siteHeader"></div>
@@ -38,6 +38,23 @@
         <label class="field"><span id="lEmail">Email</span><input id="inEmail" type="email" autocomplete="email" required></label>
         <label class="field"><span id="lPass">Password</span><input id="inPass" type="password" autocomplete="current-password" required minlength="6"></label>
         <button class="btn btn-blue" type="submit" id="authSubmit" style="width:100%;justify-content:center">Sign in</button>
+      </form>
+      <div style="margin-top:12px;text-align:center" hidden>
+      <button class="link-btn" type="button" id="forgotBtn" hidden>Forgot your password?</button>
+      </div>
+      <form id="forgotForm" hidden novalidate style="margin-top:12px">
+        <label class="field"><span id="lForgotEmail">Email</span><input id="forgotEmail" type="email" autocomplete="email" required></label>
+        <button class="btn btn-line" type="submit" id="forgotSubmit" style="width:100%;justify-content:center">Email me a reset link</button>
+        <div class="fine" id="forgotHint" style="margin-top:10px"></div>
+      </form>
+    </section>
+
+    <section class="card" id="resetCard" hidden>
+      <div class="card-h"><h2 id="resetTitle">Set a new password</h2></div>
+      <form id="resetForm" novalidate>
+        <label class="field"><span id="lNewPass">New password</span><input id="newPass" type="password" autocomplete="new-password" required minlength="6"></label>
+        <label class="field"><span id="lNewPass2">Repeat it</span><input id="newPass2" type="password" autocomplete="new-password" required minlength="6"></label>
+        <button class="btn btn-blue" type="submit" id="resetSubmit" style="width:100%;justify-content:center">Save the new password</button>
       </form>
     </section>
 
@@ -75,10 +92,10 @@
 </main>
 <div id="siteFooter"></div>
 
-<script src="../js/config.js?v=20270101-0460"></script>
-<script src="../js/shop/sb.js?v=20270101-0460"></script>
-<script src="../js/shop/cart.js?v=20270101-0460"></script>
-<script src="../js/shop/ui.js?v=20270101-0460"></script>
+<script src="../js/config.js?v=20270101-0470"></script>
+<script src="../js/shop/sb.js?v=20270101-0470"></script>
+<script src="../js/shop/cart.js?v=20270101-0470"></script>
+<script src="../js/shop/ui.js?v=20270101-0470"></script>
 <script>
 (function () {
   const DB = window.PieceDB, U = window.PieceUI, t = U.t, $ = id => document.getElementById(id);
@@ -102,6 +119,13 @@
     set('lCity', t('city')); set('lStreet', t('street')); set('lBld', t('building')); set('lLand', t('landmark'));
     set('saveAddr', ar ? 'حفظ' : 'Save');
     set('cancelAddr', ar ? 'إلغاء' : 'Cancel');
+    set('forgotBtn', ar ? 'نسيتي كلمة السر؟' : 'Forgot your password?');
+    set('lForgotEmail', t('email'));
+    set('forgotSubmit', ar ? 'ابعتلي لينك تغيير كلمة السر' : 'Email me a reset link');
+    set('resetTitle', ar ? 'حددي كلمة سر جديدة' : 'Set a new password');
+    set('lNewPass', ar ? 'كلمة السر الجديدة' : 'New password');
+    set('lNewPass2', ar ? 'تأكيدها' : 'Repeat it');
+    set('resetSubmit', ar ? 'احفظي كلمة السر' : 'Save the new password');
     $('whoami').textContent = user ? (user.email || '') : '';
   }
 
@@ -203,8 +227,53 @@
     } catch (err) { alertBox('bad', err.message); }
   };
 
+  /* ---------- password recovery ---------- */
+  const arTxt = (ar, en) => (U.lang() === 'ar' ? ar : en);
+  $('forgotBtn').onclick = () => {
+    $('forgotForm').hidden = !$('forgotForm').hidden;
+    if (!$('forgotForm').hidden) { $('forgotEmail').value = $('inEmail').value.trim(); $('forgotEmail').focus(); }
+  };
+  $('forgotForm').onsubmit = async e => {
+    e.preventDefault();
+    const email = $('forgotEmail').value.trim();
+    if (!email) return;
+    const btn = $('forgotSubmit'); btn.disabled = true;
+    try {
+      await DB.resetPassword(email);
+      $('forgotHint').textContent = arTxt('بعتنالك لينك على ' + email + ' — افتحيه وحددي كلمة سر جديدة.', 'Sent a link to ' + email + ' — open it and set a new password.');
+      alertBox('ok', arTxt('بصي على بريدك.', 'Check your inbox.'));
+    } catch (err) {
+      alertBox('bad', err.message || t('err_generic'));
+    } finally { btn.disabled = false; }
+  };
+  $('resetForm').onsubmit = async e => {
+    e.preventDefault();
+    const a = $('newPass').value, b = $('newPass2').value;
+    if (a.length < 6) { alertBox('bad', arTxt('كلمة السر ٦ حروف على الأقل.', 'At least 6 characters.')); return; }
+    if (a !== b) { alertBox('bad', arTxt('الكلمتين مش زي بعض.', 'The two passwords do not match.')); return; }
+    const btn = $('resetSubmit'); btn.disabled = true;
+    try {
+      await DB.setPassword(a);
+      alertBox('ok', arTxt('كلمة السر اتغيرت. سجلي دخول.', 'Password changed. Sign in.'));
+      await DB.signOut();
+      $('resetCard').hidden = true; $('authCard').hidden = false;
+    } catch (err) { alertBox('bad', err.message || t('err_generic')); }
+    finally { btn.disabled = false; }
+  };
+
   async function boot() {
     paint(); paintTabs();
+    const recovery = DB.adoptRecoveryHash();
+    if (recovery) {
+      $('resetCard').hidden = false;
+      $('authCard').hidden = true;
+      $('accountBody').hidden = true;
+      $('lNewPass').textContent = arTxt('كلمة السر الجديدة', 'New password');
+      $('lNewPass2').textContent = arTxt('تأكيدها', 'Repeat it');
+      $('resetTitle').textContent = arTxt('حددي كلمة سر جديدة', 'Set a new password');
+      $('resetSubmit').textContent = arTxt('احفظي كلمة السر', 'Save the new password');
+      return;
+    }
     $('authCard').hidden = !!user;
     $('accountBody').hidden = !user;
     if (!DB.configured) alertBox('bad', U.lang() === 'ar' ? 'المتجر مش متوصل بقاعدة البيانات.' : 'The store database is not connected.');
