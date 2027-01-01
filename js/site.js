@@ -240,7 +240,7 @@ const MATS_AR={"Yarn":"الخيط","Hook":"الإبرة","Motif":"الموتيف
 function matLabel(m){return lang==="ar"?(MATS_AR[m]||m):m;}
 const T={
 en:{title:"Piece — More than just a piece",search_ph:"Search pieces, materials, moods…",
-cta_videos:"Watch the films",cta_shop:"Shop the drop",chip1b:"Sea Dress",chip1s:"EGP 2,600 · S–L",chip2b:"Drop 01 — Cairo Edit",chip2s:P.length+" pieces, first edit",aitag:"More than just a piece",
+cta_videos:"Watch the films",cta_shop:"Shop the drop",chip1b:"Sea Dress",chip1s:"EGP 2,600 · S–L",chip2b:"Drop 01 — Cairo Edit",chip2s:P.length+" pieces, first edit",aitag:"More than just a piece",manifesto_t:"More Than Just a Piece",
 
 shop_eyeb:"Drop 01 — The Cairo Edit",shop_h2:"Shop all <em>"+P.length+" pieces.</em>",shop_sub:"Every piece shows its yarn, its size and who it is for. Filter, search, compare — the grid works for you.",
 maxprice:"MAX PRICE",sort_featured:"Featured",sort_low:"Price: low to high",sort_high:"Price: high to low",sort_name:"Name A–Z",
@@ -273,7 +273,7 @@ t_onmann:"— in the fitting room",t_notry:"This piece doesn't go in the fitting
 t_copied:"Look link copied — send it to a friend",t_lookload:"A shared look was loaded for you",
 size_pre:"Size"},
 ar:{title:"Piece. أكتر من مجرد قطعة",search_ph:"دوّري على قطعة، خامة، أو مزاج…",
-cta_videos:"شوفي المقاطع",cta_shop:"تسوقي القطع",chip1b:"فستان البحر",chip1s:"ج.م 2,600 · S–L",chip2b:"الدفعة الأولى: القاهرة",chip2s:P.length+" قطعة، أول دفعة",aitag:"أكتر من مجرد قطعة",
+cta_videos:"شوفي المقاطع",cta_shop:"تسوقي القطع",chip1b:"فستان البحر",chip1s:"ج.م 2,600 · S–L",chip2b:"الدفعة الأولى: القاهرة",chip2s:P.length+" قطعة، أول دفعة",aitag:"أكتر من مجرد قطعة",manifesto_t:"أكثر من مجرد قطعة",
 
 shop_eyeb:"الدفعة الأولى: القاهرة",shop_h2:"تسوقي <em>الـ"+P.length+" قطعة.</em>",shop_sub:"كل قطعة بخيطها ومقاسها وسعرها. صفّي زي ما تحبي وقارني.",
 maxprice:"أقصى سعر",sort_featured:"مميز",sort_low:"السعر: من الأقل",sort_high:"السعر: من الأعلى",sort_name:"الاسم أ–ي",
@@ -671,4 +671,22 @@ document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
   window.addEventListener('scroll',sync,{passive:true});
   new MutationObserver(sync).observe(hd,{attributes:true,attributeFilter:['class']});
   sync();
+})();
+
+/* manifesto: the line rises into place when the section reaches the viewport */
+(function(){
+  var m=document.querySelector('.manifesto');
+  if(!m||!('IntersectionObserver' in window))return;
+  var inner=m.querySelector('.mf-inner');
+  if(!inner)return;
+  m.classList.add('mf-armed');
+  var ob=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        setTimeout(function(){inner.classList.add('in');},120);
+        ob.disconnect();
+      }
+    });
+  },{threshold:.6});
+  ob.observe(m.querySelector('.mf-line')||inner);
 })();
