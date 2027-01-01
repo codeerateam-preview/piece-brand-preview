@@ -105,6 +105,112 @@ export async function render(el, params, ctx) {
     return wrap;
   }
 
+  /* hero items: more than one film or photo, each with a mobile and a desktop cut */
+  function heroItemsBlock(st, sync) {
+    const wrap = h('div', { style: { marginTop: '16px', paddingTop: '14px', borderTop: '1px solid var(--line, #e6e2d6)' } });
+    const list = h('div', { style: { display: 'grid', gap: '10px' } });
+    const items = () => { if (!Array.isArray(st.hero_items)) st.hero_items = []; return st.hero_items; };
+    const blank = () => ({ id: 'h' + Math.random().toString(36).slice(2, 9), type: 'video', enabled: true });
+
+    const head = h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginBottom: '4px' } },
+      h('div', { style: { fontWeight: 600 } }, t('عناصر الواجهة', 'Hero items')),
+      h('button', {
+        class: 'btn btn-outline btn-sm', type: 'button',
+        onClick: () => { items().push(blank()); sync(); paint(); }
+      }, icon('plus', 'ico'), t('إضافة عنصر', 'Add item')));
+
+    function slot(it, key, label, accept) {
+      const state = h('div', { class: 'muted', style: { fontSize: 'var(--fs-13)', flex: '1 1 130px', minWidth: 0, wordBreak: 'break-all' } });
+      const paintSlot = () => {
+        clear(state);
+        const v = it[key];
+        if (!v) state.append(t('فاضي', 'Empty'));
+        else state.append(h('a', { href: v, target: '_blank', rel: 'noopener', style: { textDecoration: 'underline' } }, (String(v).split('/').pop() || v)));
+      };
+      paintSlot();
+      const input = h('input', { type: 'file', accept: accept, style: { display: 'none' } });
+      const up = h('button', { class: 'btn btn-outline btn-sm', type: 'button' }, t('ارفع', 'Upload'));
+      const rm = h('button', { class: 'btn btn-outline btn-sm', type: 'button' }, t('شيل', 'Remove'));
+      up.addEventListener('click', () => input.click());
+      input.addEventListener('change', async () => {
+        const file = input.files[0]; if (!file) return;
+        if (file.size > 50 * 1024 * 1024) { toast(t('الملف أكبر من 50 ميجا — صغريه الأول', 'File is over 50 MB — compress it first'), 'bad'); input.value = ''; return; }
+        up.disabled = true; const lbl = up.textContent; up.textContent = t('بيرفع…', 'Uploading…');
+        try {
+          const url = await uploadMedia(file, 'hero');
+          it[key] = url; sync(); paintSlot();
+          toast(t('اترفع — اضغطي احفظ عشان يظهر', 'Uploaded — press Save to publish'));
+        } catch (e) { toast(errText(e), 'bad'); }
+        finally { up.disabled = false; up.textContent = lbl; input.value = ''; }
+      });
+      rm.addEventListener('click', () => { if (!it[key]) return; delete it[key]; sync(); paintSlot(); toast(t('اتشال — اضغطي احفظ', 'Removed — press Save')); });
+      return h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', padding: '4px 0' } },
+        h('div', { style: { flex: '0 0 150px', fontSize: 'var(--fs-13)', fontWeight: 500 } }, label),
+        state, up, rm, input);
+    }
+
+    function card(it, i, arr) {
+      const isVideo = it.type !== 'image';
+      const body = h('div', { style: { display: 'grid', gap: '2px', marginTop: '8px' } });
+      if (isVideo) {
+        body.append(
+          slot(it, 'video_mobile', t('فيديو الموبايل (طولي)', 'Mobile video (portrait)'), 'video/*'),
+          slot(it, 'poster_mobile', t('غلاف الموبايل', 'Mobile poster'), 'image/*'),
+          slot(it, 'video_desktop', t('فيديو الديسكتوب (عرضي)', 'Desktop video (landscape)'), 'video/*'),
+          slot(it, 'poster_desktop', t('غلاف الديسكتوب', 'Desktop poster'), 'image/*'));
+      } else {
+        body.append(
+          slot(it, 'image_mobile', t('صورة الموبايل (طولية)', 'Mobile image (portrait)'), 'image/*'),
+          slot(it, 'image_desktop', t('صورة الديسكتوب (عرضية)', 'Desktop image (landscape)'), 'image/*'));
+      }
+      const move = (dir) => {
+        const a = items(), j = i + dir;
+        if (j < 0 || j >= a.length) return;
+        const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        sync(); paint();
+      };
+      const toggle = h('input', { type: 'checkbox' });
+      toggle.checked = it.enabled !== false;
+      toggle.addEventListener('change', () => { it.enabled = toggle.checked; sync(); });
+      const type = h('select', { style: { fontSize: 'var(--fs-13)' } },
+        h('option', { value: 'video' }, t('فيديو', 'Video')),
+        h('option', { value: 'image' }, t('صورة', 'Image')));
+      type.value = isVideo ? 'video' : 'image';
+      type.addEventListener('change', () => { it.type = type.value; sync(); paint(); });
+      return h('div', { style: { border: '1px solid var(--line, #e6e2d6)', borderRadius: '10px', padding: '10px 12px' } },
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+          h('div', { style: { fontWeight: 600, fontSize: 'var(--fs-13)' } }, t('عنصر', 'Item') + ' ' + (i + 1)),
+          type,
+          h('label', { style: { display: 'flex', alignItems: 'center', gap: '6px', fontSize: 'var(--fs-13)' } }, toggle, t('مفعّل', 'Enabled')),
+          h('div', { style: { marginInlineStart: 'auto', display: 'flex', gap: '6px' } },
+            h('button', { class: 'icon-btn', type: 'button', title: t('فوق', 'Up'), onClick: () => move(-1) }, icon('chevron', 'ico')),
+            h('button', { class: 'icon-btn', type: 'button', title: t('تحت', 'Down'), onClick: () => move(1) }, icon('chevron', 'ico')),
+            h('button', {
+              class: 'icon-btn', type: 'button', title: t('حذف', 'Delete'),
+              onClick: () => { const a = items(); a.splice(i, 1); sync(); paint(); }
+            }, icon('trash', 'ico')))),
+        body);
+    }
+
+    function paint() {
+      clear(list);
+      const arr = items();
+      if (!arr.length) {
+        list.append(h('div', { class: 'muted', style: { fontSize: 'var(--fs-13)', lineHeight: 1.7 } },
+          t('مفيش عناصر — الفيلم الحالي تحت شغال زي ما هو.', 'No items — the single film below stays as it is.')));
+      }
+      arr.forEach((it, i) => list.append(card(it, i, arr)));
+    }
+
+    wrap.append(head,
+      h('div', { class: 'muted', style: { fontSize: 'var(--fs-13)', marginBottom: '10px', lineHeight: 1.7 } },
+        t('عنصر واحد = الواجهة ثابتة. عنصرين أو أكتر = بيتنقلوا بينهم كل ٦ ثواني.',
+          'One item stays still. Two or more rotate every 6 seconds.')),
+      list);
+    paint();
+    return wrap;
+  }
+
   function create() {
     const f = form([
       { key: 'key', label: t('المفتاح', 'Key'), hint: 'hero, featured, why, shop, looks, video', full: true },
@@ -167,6 +273,7 @@ export async function render(el, params, ctx) {
       catch (e) { st = {}; }
       if (!st || typeof st !== 'object' || Array.isArray(st)) st = {};
       const sync = () => { try { f.inputs.settings.value = JSON.stringify(st, null, 2); } catch (e) { /* keep the object */ } };
+      body.append(heroItemsBlock(st, sync));
       body.append(heroVideoBlock(st, sync));
     }
 
