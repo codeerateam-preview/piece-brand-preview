@@ -130,7 +130,7 @@
       }
       if (tok === '[[hub]]') {
         var hub = setting('contact_link_hub');
-        if (hub) out.push('<p class="pg-p"><a class="btn btn-blue" href="' + esc(hub) + '" target="_blank" rel="noopener">' +
+        if (hub) out.push('<p class="pg-p"><a class="btn btn-brand" href="' + esc(hub) + '" target="_blank" rel="noopener">' +
           (lang === 'ar' ? 'افتح روابطنا' : 'Open our links') + '</a></p>' +
           '<p class="pg-p"><a href="' + esc(hub) + '" target="_blank" rel="noopener" style="word-break:break-all">' + esc(hub) + '</a></p>');
         return true;
@@ -172,7 +172,7 @@
         if (tok === '[[zones]]' || tok === '[[hub]]' || tok === '[[wallets]]') { flush(); tokenBlock(tok); }
         else if (tok === '[[photos]]') { flush(); photos(); }
         else if (im) { flush(); out.push('<figure class="pg-fig"><img src="' + esc(im[2]) + '" alt="' + esc(im[1]) + '" loading="lazy">' + (im[1] ? '<figcaption>' + esc(im[1]) + '</figcaption>' : '') + '</figure>'); }
-        else if (ct) { flush(); out.push('<p class="pg-cta"><a class="btn btn-blue" href="' + esc(ct[2]) + '">' + esc(ct[1]) + '</a></p>'); }
+        else if (ct) { flush(); out.push('<p class="pg-cta"><a class="btn btn-brand" href="' + esc(ct[2]) + '">' + esc(ct[1]) + '</a></p>'); }
         else if (tok.indexOf('TODO:') === 0) { flush(); out.push('<div class="draft-note"><b>' + (lang === 'ar' ? 'مكان محتاج كلامك' : 'A spot waiting for your words') + '</b><br>' + esc(tok.slice(5).trim()) + '</div>'); }
         else buf.push(ln);
       });

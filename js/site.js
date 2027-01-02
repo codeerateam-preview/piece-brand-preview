@@ -70,8 +70,8 @@ function toast(m){
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.1});
 
 /* ================= SHOP GRID ================= */
-function heartSvg(){return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17160F" stroke-width="2"><path d="M12 21C7 16.5 3 13 3 8.8 3 6 5 4 7.5 4c1.8 0 3.4 1 4.5 2.6C13.1 5 14.7 4 16.5 4 19 4 21 6 21 8.8c0 4.2-4 7.7-9 12.2z"/></svg>';}
-function cmpSvg(){return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#17160F" stroke-width="2"><path d="M8 7h13l-3.5-3.5M16 17H3l3.5 3.5"/></svg>';}
+function heartSvg(){return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#171513" stroke-width="2"><path d="M12 21C7 16.5 3 13 3 8.8 3 6 5 4 7.5 4c1.8 0 3.4 1 4.5 2.6C13.1 5 14.7 4 16.5 4 19 4 21 6 21 8.8c0 4.2-4 7.7-9 12.2z"/></svg>';}
+function cmpSvg(){return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#171513" stroke-width="2"><path d="M8 7h13l-3.5-3.5M16 17H3l3.5 3.5"/></svg>';}
 function visible(){
   let list=P.filter(p=>(fCat==="All"||p.cat===fCat)&&p.price>=fMin&&p.price<=fMax);
   if(fQuery){const q=fQuery.toLowerCase();list=list.filter(p=>(p.name+" "+p.cat+" "+p.kw+" "+p.story+" "+p.mats.flat().join(" ")+" "+(p.mats_ar?p.mats_ar.flat().join(" "):"")).toLowerCase().includes(q));}
@@ -188,7 +188,7 @@ $("openCmp").onclick=()=>{
   const t=$("cmpTable");const items=cmp.map(id=>P.find(p=>p.id===id));
   const rows=[["",items.map(p=>`<img src="${p.img}" alt="${p.name}">`).join("</div><div>")],
     ["Piece",items.map(p=>`<span class="cmp-name">${p.name}</span>`).join("</div><div>")],
-    ["Price",items.map(p=>`<b class="mono" style="color:var(--blue)">${fmt(p.price)}</b>`).join("</div><div>")],
+    ["Price",items.map(p=>`<b class="mono" style="color:var(--brand)">${fmt(p.price)}</b>`).join("</div><div>")],
     ["Category",items.map(p=>p.cat).join("</div><div>")],
     ["Fit",items.map(p=>p.fit).join("</div><div>")],
     ["Material",items.map(p=>((lang==="ar"&&p.mats_ar)?p.mats_ar:p.mats)[0][1]).join("</div><div>")],
@@ -283,7 +283,7 @@ function renderVideos(){
   if(vdIdx>=VIDEOS.length)vdIdx=0;
   const v=VIDEOS[vdIdx],pr=P.find(x=>x.id===v.pid);
   pl.innerHTML=`<video id="vdVideo" src="${v.src}" poster="${v.poster}" playsinline preload="metadata"></video>
-    <div class="vd-prod"><img src="${pr.img}" alt=""><div><div class="vp-name">${L(pr,"name")}</div><div class="vp-price">${fmt(pr.price)}</div></div><button class="btn btn-blue" id="vdAdd" type="button">${t("qv_add")}</button></div>
+    <div class="vd-prod"><img src="${pr.img}" alt=""><div><div class="vp-name">${L(pr,"name")}</div><div class="vp-price">${fmt(pr.price)}</div></div><button class="btn btn-brand" id="vdAdd" type="button">${t("qv_add")}</button></div>
     <div class="vd-ctl"><button class="vd-btn" id="vdPlay" type="button" aria-label="Play or pause">▶</button><button class="vd-btn" id="vdMute" type="button" aria-label="Sound">🔊</button><button class="vd-btn" id="vdFull" type="button" aria-label="Fullscreen">⤢</button></div>`;
   const vid=$("vdVideo");
   vid.onplay=()=>{$("vdPlay").textContent="❚❚";};
@@ -392,7 +392,7 @@ function t(k){return (T[lang]&&T[lang][k])||T.en[k]||k;}
 /* ================= I18N apply ================= */
 const SEL=[
 [".hero .cta-row .btn-line","cta_videos"],
-[".cta-row .btn-blue","cta_shop"],
+[".cta-row .btn-brand","cta_shop"],
 [".hv-chip.c1 b","chip1b"],[".hv-chip.c1 span","chip1s"],[".hv-chip.c2 b","chip2b"],[".hv-chip.c2 span","chip2s"],[".hv-tag","aitag"],
 ["#shop .eyebrow","shop_eyeb"],["#shop h2.sec","shop_h2"],["#shop .sec-sub","shop_sub"],
 ["#wishDrawer h3","wish_t"],["#bagDrawer h3","bag_t"],[".dr-total span","total_lbl"],["#checkoutBtn","checkout_btn"],
@@ -496,7 +496,7 @@ $("openCmp").onclick=()=>{
   const items=cmp.map(id=>P.find(p=>p.id===id));
   const rows=[["",[""].concat(items.map(p=>`<img src="${p.img}" alt="${L(p,"name")}">`))],
     [t("cmp_piece"),[""].concat(items.map(p=>`<span class="cmp-name">${L(p,"name")}</span>`))],
-    [t("cmp_price"),[""].concat(items.map(p=>`<b class="mono" style="color:var(--blue)">${fmt(p.price)}</b>`))],
+    [t("cmp_price"),[""].concat(items.map(p=>`<b class="mono" style="color:var(--brand)">${fmt(p.price)}</b>`))],
     [t("cmp_cat"),[""].concat(items.map(p=>catName(p.cat)))],
     [t("cmp_fit"),[""].concat(items.map(p=>L(p,"fit")))],
     [t("cmp_mat"),[""].concat(items.map(p=>((lang==="ar"&&p.mats_ar)?p.mats_ar:p.mats)[0][1]))],

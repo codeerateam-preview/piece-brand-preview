@@ -52,7 +52,7 @@
     var hero = SECTIONS.hero;
     if (hero) {
       if (!applyHeroItems(hero.settings || {})) applyHeroVideo(hero.settings || {});
-      var cta = document.querySelector('.cta-row .btn-blue');
+      var cta = document.querySelector('.cta-row .btn-brand');
       var label = pick(hero, 'cta_label');
       if (cta && label) { cta.textContent = label; if (hero.cta_url) cta.setAttribute('href', hero.cta_url); }
       var st = hero.settings || {};
